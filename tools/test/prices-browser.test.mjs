@@ -60,6 +60,15 @@ test('3 vehicles or more use the "3 or more" price, with no upper limit', () => 
   assert.deepEqual(quoteBuggy(50, 'atv'), { total: 3750, perVehicle: 75, vehicles: 50 });
 });
 
+test('a cell on offer is read at the price outside its crossed-out <s>', () => {
+  const prices = loadSitePrices();
+  const node = (nodeName, textContent) => ({ nodeName, textContent });
+  assert.equal(prices.parseCell({ childNodes: [node('S', 'US$1,000'), node('#text', ' US$900')] }), 900);
+  assert.equal(prices.parseCell({ childNodes: [node('#text', '+US$30')] }), 30);
+  assert.equal(prices.parseCell({ childNodes: [node('S', 'US$40')] }), null, 'only a crossed-out price: no price');
+  assert.equal(prices.parseCell(null), null);
+});
+
 test('no quote without seats, without a covering column or without a price', () => {
   const prices = loadSitePrices();
   const columns = [{ min: 1, max: 2 }, { min: 3, max: null }];

@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  parsePriceTables, minPrice, maxPrice, priceCount, scopePricing, formatUsd, fillPriceFrom, formTablesHtml
+  parsePriceTables, minPrice, maxPrice, priceCount, scopePricing, formatUsd, fillPriceFrom, formTablesHtml,
+  minWasPrice, wasPriceErrors
 } from '../lib/prices.mjs';
 
 const FIXTURE = `
@@ -151,4 +152,60 @@ test('nameKey is the first data-i18n of the row header, on every kind of table',
   assert.equal(tables.find((table) => table.id === 'boat-a').rows[0].nameKey, 'price.to');
   assert.equal(tables.find((table) => table.id === 'falls').rows[0].nameKey, null);
   assert.equal(tables.find((table) => table.id === 'falls').rows[0].option, null);
+});
+
+/** A per-person table and a boat on offer: the regular price crossed out before the price charged. */
+const OFFER = `
+<table class="prices" data-prices="falls" data-deposit-percent="50">
+  <thead><tr><th scope="col">Grupo</th><th scope="col" data-option="zipline">Con zipline</th><th scope="col" data-option="basic">Sin zipline</th></tr></thead>
+  <tbody>
+    <tr data-min="1" data-max="5"><th scope="row">1 a 5</th><td><s>US$140</s> US$120</td><td><s>US$120</s> US$100</td></tr>
+    <tr data-min="6" data-max="50"><th scope="row">6 a 50</th><td><s>US$75</s> US$70</td><td><s>US$55</s> US$50</td></tr>
+  </tbody>
+</table>
+<table class="prices" data-prices="boat-a" data-tour="boats" data-pricing="charter" data-deposit="400">
+  <thead><tr><th scope="col">Grupo</th><th scope="col" data-option="basic">Precio del barco</th></tr></thead>
+  <tbody>
+    <tr data-min="1" data-max="15" data-charge="flat"><th scope="row">1 a 15</th><td><s>US$1,000</s> US$900</td></tr>
+    <tr data-min="16" data-charge="extra"><th scope="row">Persona adicional</th><td>+US$30</td></tr>
+  </tbody>
+</table>
+<table class="prices" data-prices="city" data-deposit-percent="50">
+  <thead><tr><th scope="col">Grupo</th><th scope="col" data-option="basic">Precio</th></tr></thead>
+  <tbody><tr data-min="1" data-max="50"><th scope="row">1 a 50</th><td>US$12</td></tr></tbody>
+</table>`;
+
+test('a cell on offer charges the price outside the <s>, and keeps the crossed-out one apart', () => {
+  const tables = parsePriceTables(OFFER);
+  const falls = tables.find((table) => table.id === 'falls');
+  assert.deepEqual(falls.rows[0].cells, [120, 100]);
+  assert.deepEqual(falls.rows[0].was, [140, 120]);
+  assert.deepEqual(tables.find((table) => table.id === 'boat-a').rows.map((row) => [row.cells, row.was]), [[[900], [1000]], [[30], [null]]]);
+  assert.equal(minPrice(tables, 'falls'), 50);
+  assert.equal(maxPrice(tables, 'falls'), 120);
+  assert.equal(minPrice(tables, 'boats'), 900);
+});
+
+test('minWasPrice is the regular price of the "from" price, only when that one is on offer', () => {
+  const tables = parsePriceTables(OFFER);
+  assert.equal(minWasPrice(tables, 'falls'), 55);
+  assert.equal(minWasPrice(tables, 'boats'), 1000);
+  assert.equal(minWasPrice(tables, 'city'), null, 'not on offer');
+  assert.equal(minWasPrice(tables, 'all'), null, 'the lowest price of all (city) is not on offer');
+  assert.equal(minWasPrice(tables, 'nope'), null);
+});
+
+test('fillPriceFrom puts the crossed-out regular price before a "from" label on offer', () => {
+  const tables = parsePriceTables(OFFER);
+  const html = '<strong data-price-from="falls">?</strong> · <span data-price-from="city">?</span>';
+  assert.equal(fillPriceFrom(html, tables).html,
+    '<s class="price-was">US$55</s> <strong data-price-from="falls">US$50</strong> · <span data-price-from="city">US$12</span>');
+});
+
+test('wasPriceErrors lists regular prices that are not above the price charged', () => {
+  assert.deepEqual(wasPriceErrors(parsePriceTables(OFFER)), []);
+  const wrong = OFFER.replace('<s>US$55</s> US$50', '<s>US$50</s> US$50').replace('<s>US$75</s> US$70', '<s>US$60</s> US$70');
+  assert.deepEqual(wasPriceErrors(parsePriceTables(wrong)), ['falls: US$60 → US$70', 'falls: US$50 → US$50']);
+  // A wrong regular price is never shown.
+  assert.equal(minWasPrice(parsePriceTables(wrong), 'falls'), null);
 });

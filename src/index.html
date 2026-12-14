@@ -28,6 +28,10 @@
   deposit in data-deposit (USD; keep it equal to the amount in that boat's note).
   Per-person tours are booked with a share of the total: data-deposit-percent on their table (keep it
   equal to the "tours.deposit" note under each card, in the 4 languages).
+  Year-end offer: a cell on offer puts its regular price first, crossed out: <td><s>US$140</s> US$120</td>.
+  Only the price outside the <s> is charged; the build writes the crossed-out "from" prices. Every card whose
+  table has an <s> shows the offer badge (p.offer-badge, "price.offer") above its title, and so does the hero
+  card; to end the offer, remove the <s> and the badges (the tests check they go together).
   Styles: assets/css/styles.css · Behaviour: assets/js/*.js · Icons adapted from Lucide (ISC License).
 -->
 <html lang="es">
@@ -97,6 +101,7 @@
           </div>
         </div>
         <aside class="hero__card" data-hero-item style="--delay: 320ms" aria-labelledby="hero-card-price">
+          <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
           <p class="hero__card-label" data-i18n="hero.card.label">Excursiones desde</p>
           <p class="hero__card-price" id="hero-card-price"><span data-price-from="all">US$12</span> <span class="hero__card-unit" data-i18n="price.perPerson">por persona</span></p>
           <ul class="checks">
@@ -278,6 +283,7 @@
                 <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="damajagua">US$50</strong></span>
               </div>
               <div>
+                <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
                 <h3 class="tour-card__title" data-i18n="tours.damajagua.title">Charcos de Damajagua</h3>
                 <p class="tour-card__desc" data-i18n="tours.damajagua.desc">Salta, nada y deslízate en los 27 Charcos de Damajagua, las cascadas naturales más famosas del norte de la isla. Súmale el zipline y vuela sobre la selva.</p>
               </div>
@@ -287,10 +293,10 @@
                   <tr><th scope="col" data-i18n="price.group">Grupo</th><th scope="col" data-option="zipline" data-i18n="price.zipline">Con zipline</th><th scope="col" data-option="basic" data-i18n="price.noZipline">Sin zipline</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td>US$120</td><td>US$100</td></tr>
-                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td>US$100</td><td>US$75</td></tr>
-                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td>US$80</td><td>US$65</td></tr>
-                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td>US$70</td><td>US$50</td></tr>
+                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td><s>US$140</s> US$120</td><td><s>US$120</s> US$100</td></tr>
+                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td><s>US$115</s> US$100</td><td><s>US$90</s> US$75</td></tr>
+                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td><s>US$85</s> US$80</td><td><s>US$70</s> US$65</td></tr>
+                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td><s>US$75</s> US$70</td><td><s>US$55</s> US$50</td></tr>
                 </tbody>
               </table>
               <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
@@ -333,6 +339,7 @@
                 <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="city">US$12</strong></span>
               </div>
               <div>
+                <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
                 <h3 class="tour-card__title" data-i18n="tours.city.title">City Tour Puerto Plata</h3>
                 <p class="tour-card__desc" data-i18n="tours.city.desc">Recorre con guía lo mejor de la ciudad y termina con tiempo libre en Playa Dorada.</p>
               </div>
@@ -351,10 +358,10 @@
                   <tr><th scope="col" data-i18n="price.group">Grupo</th><th scope="col" data-option="basic" data-i18n="price.perPersonCol">Por persona</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td>US$30</td></tr>
-                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td>US$20</td></tr>
-                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td>US$15</td></tr>
-                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td>US$12</td></tr>
+                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td><s>US$40</s> US$30</td></tr>
+                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td><s>US$25</s> US$20</td></tr>
+                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td><s>US$20</s> US$15</td></tr>
+                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td><s>US$15</s> US$12</td></tr>
                 </tbody>
               </table>
               <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
@@ -388,6 +395,7 @@
                 <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="horse">US$60</strong></span>
               </div>
               <div>
+                <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
                 <h3 class="tour-card__title" data-i18n="tours.horse.title">Cabalgata</h3>
                 <p class="tour-card__desc" data-i18n="tours.horse.desc">Hora y media a caballo por la playa y el campo de Puerto Plata, hasta entrar al mar.</p>
               </div>
@@ -397,10 +405,10 @@
                   <tr><th scope="col" data-i18n="price.group">Grupo</th><th scope="col" data-option="basic" data-i18n="price.perPersonCol">Por persona</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td>US$85</td></tr>
-                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td>US$70</td></tr>
-                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td>US$65</td></tr>
-                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td>US$60</td></tr>
+                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td><s>US$100</s> US$85</td></tr>
+                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td><s>US$80</s> US$70</td></tr>
+                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td><s>US$70</s> US$65</td></tr>
+                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td><s>US$65</s> US$60</td></tr>
                 </tbody>
               </table>
               <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
@@ -434,6 +442,7 @@
                 <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="buggy">US$75</strong> <span data-i18n="price.perVehicle">por vehículo</span></span>
               </div>
               <div>
+                <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
                 <h3 class="tour-card__title" data-i18n="tours.buggy.title">Buggies y ATV</h3>
                 <p class="tour-card__desc" data-i18n="tours.buggy.desc">Dos horas en ATV o buggy por caminos de tierra, lodo y campo, con una parada en la playa y otra en una casa típica dominicana donde pruebas café, chocolate y cigarro.</p>
               </div>
@@ -443,10 +452,10 @@
                   <tr><th scope="col" data-i18n="price.vehicle">Vehículo</th><th scope="col" data-min="1" data-max="2" data-i18n="price.v1">1 a 2 vehículos</th><th scope="col" data-min="3" data-i18n="price.v2">3 o más</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-option="atv" data-seats="1"><th scope="row"><span data-i18n="tours.buggy.atv">ATV sencillo</span> <span class="prices__seats" data-i18n="price.seats1">1 persona</span></th><td>US$90</td><td>US$75</td></tr>
-                  <tr data-option="atv-double" data-seats="2"><th scope="row"><span data-i18n="tours.buggy.atv-double">ATV doble</span> <span class="prices__seats" data-i18n="price.seats2">2 personas</span></th><td>US$100</td><td>US$85</td></tr>
-                  <tr data-option="buggy" data-seats="2"><th scope="row"><span data-i18n="tours.buggy.buggy">Buggy</span> <span class="prices__seats" data-i18n="price.seats2">2 personas</span></th><td>US$120</td><td>US$100</td></tr>
-                  <tr data-option="buggy-family" data-seats="4"><th scope="row"><span data-i18n="tours.buggy.buggy-family">Buggy familiar</span> <span class="prices__seats" data-i18n="price.seats4">4 personas</span></th><td>US$160</td><td>US$140</td></tr>
+                  <tr data-option="atv" data-seats="1"><th scope="row"><span data-i18n="tours.buggy.atv">ATV sencillo</span> <span class="prices__seats" data-i18n="price.seats1">1 persona</span></th><td><s>US$115</s> US$90</td><td><s>US$95</s> US$75</td></tr>
+                  <tr data-option="atv-double" data-seats="2"><th scope="row"><span data-i18n="tours.buggy.atv-double">ATV doble</span> <span class="prices__seats" data-i18n="price.seats2">2 personas</span></th><td><s>US$125</s> US$100</td><td><s>US$105</s> US$85</td></tr>
+                  <tr data-option="buggy" data-seats="2"><th scope="row"><span data-i18n="tours.buggy.buggy">Buggy</span> <span class="prices__seats" data-i18n="price.seats2">2 personas</span></th><td><s>US$145</s> US$120</td><td><s>US$120</s> US$100</td></tr>
+                  <tr data-option="buggy-family" data-seats="4"><th scope="row"><span data-i18n="tours.buggy.buggy-family">Buggy familiar</span> <span class="prices__seats" data-i18n="price.seats4">4 personas</span></th><td><s>US$185</s> US$160</td><td><s>US$160</s> US$140</td></tr>
                 </tbody>
               </table>
               <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
@@ -490,6 +499,7 @@
                 <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="beach">US$15</strong></span>
               </div>
               <div>
+                <p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>
                 <h3 class="tour-card__title" data-i18n="tours.beach.title">Beach Day en Playa Dorada</h3>
                 <p class="tour-card__desc" data-i18n="tours.beach.desc">Un día de playa sin preocuparte de nada: te llevamos directo a Playa Dorada, con sombrillas y tumbonas reservadas para tu grupo, y te traemos de vuelta al puerto con tiempo de sobra.</p>
               </div>
@@ -499,10 +509,10 @@
                   <tr><th scope="col" data-i18n="price.group">Grupo</th><th scope="col" data-option="basic" data-i18n="price.perPersonCol">Por persona</th></tr>
                 </thead>
                 <tbody>
-                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td>US$50</td></tr>
-                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td>US$30</td></tr>
-                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td>US$25</td></tr>
-                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td>US$15</td></tr>
+                  <tr data-min="1" data-max="2"><th scope="row" data-i18n="price.g1">1 a 2 personas</th><td><s>US$60</s> US$50</td></tr>
+                  <tr data-min="3" data-max="5"><th scope="row" data-i18n="price.g2">3 a 5 personas</th><td><s>US$40</s> US$30</td></tr>
+                  <tr data-min="6" data-max="14"><th scope="row" data-i18n="price.g3">6 a 14 personas</th><td><s>US$30</s> US$25</td></tr>
+                  <tr data-min="15" data-max="50"><th scope="row" data-i18n="price.g4">15 a 50 personas</th><td><s>US$20</s> US$15</td></tr>
                 </tbody>
               </table>
               <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">

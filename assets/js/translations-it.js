@@ -75,6 +75,7 @@ window.SITE_TRANSLATIONS.it = {
   'spots.beach.info': 'Ombrellone, lettino e 4 ore di spiaggia',
   'spots.5.info': '6 barche private per il tuo gruppo',
   'price.from': 'da',
+  'price.offer': 'Offerta di fine anno',
 
   // Tours
   'tours.title': 'Prezzi chiari, avventure vere',

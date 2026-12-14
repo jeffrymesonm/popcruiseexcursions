@@ -75,6 +75,7 @@ window.SITE_TRANSLATIONS.fr = {
   'spots.beach.info': 'Parasol, transat et 4 heures de plage',
   'spots.5.info': '6 bateaux privés pour votre groupe',
   'price.from': 'dès',
+  'price.offer': 'Offre de fin d’année',
 
   // Tours
   'tours.title': 'Des prix clairs, de vraies aventures',

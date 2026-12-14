@@ -15,14 +15,20 @@
  *   the row's <th>) and each priced column is a range of vehicles booked (th data-min / data-max in
  *   the header; no data-max = no limit). Their prices are per vehicle: they count for their own
  *   scope, never for "all";
- * - the scope "all" means every per-person tour (charters, transfers and vehicles excluded).
+ * - the scope "all" means every per-person tour (charters, transfers and vehicles excluded);
+ * - a cell on offer puts its regular price first, crossed out: <td><s>US$140</s> US$120</td>. The price
+ *   charged is the one outside the <s> (that is what "from" prices, offers and the booking form use); the
+ *   <s> amount only goes on screen, before the "from" label of a scope whose lowest price is on offer.
+ *   Remove the <s> to end the offer.
  * The build uses it to write the "from US$…" labels into the static HTML, the JSON-LD offers,
  * the price range of the business and llms.txt.
  */
 
 /**
  * @typedef {{min: number|null, max: number|null, charge: 'flat'|'extra'|null, option: string|null,
- *   seats: number|null, nameKey: string|null, cells: Array<number|null>}} PriceRow
+ *   seats: number|null, nameKey: string|null, cells: Array<number|null>, was: Array<number|null>}} PriceRow
+ *   cells are the prices charged; was is, cell by cell, the crossed-out regular price of a cell on offer
+ *   (null when the cell is not on offer).
  *   option / seats are the row's data-option / data-seats (only vehicle rows carry them; null elsewhere).
  *   nameKey is read on every row: the first data-i18n key inside the row's first <th> (on the <th> itself
  *   or on a tag nested in it), null when it has none. On vehicle rows it names the vehicle; on other rows
@@ -43,6 +49,9 @@ const BOAT_MODELS = ['charter', 'transfer'];
 
 /** <table … class="prices" …>…</table> — 1 = opening tag attributes, 2 = contents. */
 const TABLE = /<table\b([^>]*\bclass="prices"[^>]*)>([\s\S]*?)<\/table>/g;
+
+/** <s>…</s> in a price cell: the regular price, crossed out, of a cell on offer — 1 = its contents. */
+const WAS = /<s\b[^>]*>([\s\S]*?)<\/s>/;
 
 /** <tag … data-price-from="scope" …>text</tag> — 1 = tag, 2 = attributes, 3 = scope, 5 = closing tag. */
 const PRICE_FROM = /<([a-zA-Z][a-zA-Z0-9]*)\b([^>]*\sdata-price-from="([^"]+)"[^>]*)>([^<]*)(<\/\1\s*>)/g;
@@ -70,13 +79,32 @@ function wholeNumber(attrs, name) {
 }
 
 /**
- * Parses a price cell such as "US$100", "US$1,000" or "+US$25" (tags and symbols are ignored).
- * @param {string} cell - Inner HTML of a <td>.
+ * Reads an amount such as "US$100", "US$1,000" or "+US$25" (tags and symbols are ignored).
+ * @param {string} markup - HTML holding one amount.
+ * @returns {number|null} The amount in USD, or null when there is no number.
+ */
+function parseAmount(markup) {
+  const amount = parseFloat(markup.replace(/<[^>]*>/g, '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(amount) ? amount : null;
+}
+
+/**
+ * Price charged by a cell: its amount outside the crossed-out regular price, if it has one.
+ * @param {string} cell - Inner HTML of a <td>, e.g. "US$120" or "<s>US$140</s> US$120".
  * @returns {number|null} The amount in USD, or null when the cell has no number.
  */
 function parseCell(cell) {
-  const amount = parseFloat(cell.replace(/<[^>]*>/g, '').replace(/[^0-9.]/g, ''));
-  return Number.isFinite(amount) ? amount : null;
+  return parseAmount(cell.replace(new RegExp(WAS.source, 'g'), ''));
+}
+
+/**
+ * Regular price of a cell on offer (the amount in its <s>).
+ * @param {string} cell - Inner HTML of a <td>.
+ * @returns {number|null} The amount in USD, or null when the cell is not on offer.
+ */
+function parseWas(cell) {
+  const match = cell.match(WAS);
+  return match ? parseAmount(match[1]) : null;
 }
 
 /**
@@ -98,7 +126,8 @@ export function parsePriceTables(html) {
       option: attribute(rowAttrs, 'data-option'),
       seats: wholeNumber(rowAttrs, 'data-seats'),
       nameKey: attribute((rowHtml.match(/<th\b[\s\S]*?<\/th>/) || [''])[0], 'data-i18n'),
-      cells: [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => parseCell(match[1]))
+      cells: [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => parseCell(match[1])),
+      was: [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => parseWas(match[1]))
     }));
     // Vehicle tables are turned around: their options are the rows and their header cells are vehicle counts.
     const isVehicle = pricing === 'vehicle';
@@ -146,15 +175,28 @@ function scopeTables(tables, scope) {
 }
 
 /**
+ * Cells a scope can be booked at: every priced cell of its non-extra rows.
+ * @param {PriceTable[]} tables - Parsed tables.
+ * @param {string} scope - Table id (data-prices), group (data-tour) or "all" (per-person tours only).
+ * @returns {Array<{price: number, was: number|null}>} Price charged and regular price (null when not
+ *   on offer) of each cell, in table order.
+ */
+function scopeCells(tables, scope) {
+  return scopeTables(tables, scope).flatMap((table) => table.rows
+    .filter((row) => row.charge !== 'extra')
+    .flatMap((row) => row.cells
+      .map((price, index) => ({ price, was: row.was[index] }))
+      .filter((cell) => cell.price !== null)));
+}
+
+/**
  * Prices a scope can be booked at: every cell of its non-extra rows.
  * @param {PriceTable[]} tables - Parsed tables.
  * @param {string} scope - Table id (data-prices), group (data-tour) or "all" (per-person tours only).
  * @returns {number[]} The amounts, in table order.
  */
 function scopePrices(tables, scope) {
-  return scopeTables(tables, scope).flatMap((table) => table.rows
-    .filter((row) => row.charge !== 'extra')
-    .flatMap((row) => row.cells.filter((cell) => cell !== null)));
+  return scopeCells(tables, scope).map((cell) => cell.price);
 }
 
 /**
@@ -166,6 +208,34 @@ function scopePrices(tables, scope) {
 export function minPrice(tables, scope) {
   const prices = scopePrices(tables, scope);
   return prices.length ? Math.min(...prices) : null;
+}
+
+/**
+ * Regular price of the lowest bookable price of a scope, when that price is on offer: the crossed-out
+ * amount shown before its "from" label.
+ * @param {PriceTable[]} tables - Parsed tables.
+ * @param {string} scope - Table id, data-tour group or "all".
+ * @returns {number|null} USD, or null when the "from" price is not on offer (or the scope has no price).
+ */
+export function minWasPrice(tables, scope) {
+  const low = minPrice(tables, scope);
+  const offers = scopeCells(tables, scope)
+    .filter((cell) => cell.price === low && cell.was !== null && cell.was > cell.price)
+    .map((cell) => cell.was);
+  return offers.length ? Math.min(...offers) : null;
+}
+
+/**
+ * Cells whose crossed-out regular price is not above the price charged (an editing mistake: the offer
+ * would show a "discount" that is none).
+ * @param {PriceTable[]} tables - Parsed tables.
+ * @returns {string[]} One "table id: US$was → US$price" entry per wrong cell, in table order.
+ */
+export function wasPriceErrors(tables) {
+  return tables.flatMap((table) => table.rows.flatMap((row) => row.cells
+    .map((price, index) => ({ price, was: row.was[index] }))
+    .filter((cell) => cell.was !== null && !(cell.price !== null && cell.was > cell.price))
+    .map((cell) => `${table.id}: ${cell.was === null ? '' : formatUsd(cell.was)} → ${cell.price === null ? 'no price' : formatUsd(cell.price)}`)));
 }
 
 /**
@@ -213,7 +283,8 @@ export function formatUsd(amount) {
 
 /**
  * Writes the "from" price of every [data-price-from] element into the markup, so the static HTML
- * shows the right price without JavaScript.
+ * shows the right price without JavaScript. When that price is on offer, its regular price goes right
+ * before the element, crossed out: <s class="price-was">US$55</s> <strong data-price-from…>US$50</strong>.
  * @param {string} html - Page markup.
  * @param {PriceTable[]} tables - Parsed tables (from src/index.html).
  * @returns {{html: string, unknown: string[]}} Filled markup, and the scopes without a price (sorted, unique).
@@ -226,7 +297,9 @@ export function fillPriceFrom(html, tables) {
       unknown.add(scope);
       return match;
     }
-    return `<${tag}${attrs}>${formatUsd(amount)}${closing}`;
+    const filled = `<${tag}${attrs}>${formatUsd(amount)}${closing}`;
+    const was = minWasPrice(tables, scope);
+    return was === null ? filled : `<s class="price-was">${formatUsd(was)}</s> ${filled}`;
   });
   return { html: output, unknown: [...unknown].sort() };
 }

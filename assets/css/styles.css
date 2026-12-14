@@ -1525,6 +1525,64 @@ button {
   font-weight: 700;
 }
 
+/*
+ * Year-end offer: the badge above each card's title (and in the hero card and the port pages), and the
+ * regular price crossed out before the price charged: <s> in the price tables, s.price-was (written by
+ * the build) before the "from" labels. width: fit-content keeps the badge its own size in flex columns.
+ */
+.offer-badge {
+  width: fit-content;
+  margin-bottom: 0.75rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-sun);
+  color: var(--color-fg);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.hero__card .offer-badge,
+.section-head .offer-badge {
+  margin-bottom: 0;
+}
+
+.prices s,
+.price-was {
+  color: var(--color-muted-fg);
+  font-weight: 400;
+}
+
+.prices s {
+  margin-right: 0.3rem;
+  font-size: 0.8125rem;
+}
+
+/* Phones: the regular price goes above the price charged, so three-column tables still fit 360px. */
+@media (max-width: 599px) {
+  .prices s {
+    display: block;
+    margin-right: 0;
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+}
+
+/* On dark surfaces (the "from" pill, the route), the light text a little dimmer. */
+.tour-card__from .price-was,
+.spot__info .price-was {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.hero__card-price .price-was {
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
 .tour-card__title {
   font-size: 1.875rem;
   font-weight: 600;

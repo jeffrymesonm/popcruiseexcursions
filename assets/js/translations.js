@@ -155,6 +155,7 @@ window.SITE_TRANSLATIONS = {
     'spots.beach.info': 'Umbrella, lounger and 4 hours at the beach',
     'spots.5.info': '6 private boats for your group',
     'price.from': 'from',
+    'price.offer': 'Year-end sale',
 
     // Tours
     'tours.title': 'Clear prices, real adventures',

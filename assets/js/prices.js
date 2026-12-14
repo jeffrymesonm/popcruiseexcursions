@@ -20,6 +20,8 @@
  * vehicles booked (thead th data-min / data-max; no data-max = no limit). A group books
  * ceil(people / seats) vehicles of one kind and pays that many times the price of its column.
  * Vehicle prices are per vehicle, so they never count for the per-person "all" scope.
+ * A cell on offer puts its regular price first, crossed out (<td><s>US$140</s> US$120</td>): only the
+ * amount outside the <s> is charged. The build writes the crossed-out "from" prices; this script leaves them.
  * This script fills every [data-price-from="id"] (a table id, a data-tour group, or "all" for
  * per-person tours only) with the lowest price, and exposes window.SitePrices for booking.js.
  * Edit a price in its table and the "from" labels, the hero card and the booking estimate follow.
@@ -61,13 +63,18 @@
   }
 
   /**
-   * Parses a price cell such as "US$100", "US$1,000" or "+US$25".
+   * Parses a price cell such as "US$100", "US$1,000" or "+US$25". A crossed-out regular price
+   * (<s>US$140</s> US$120, a cell on offer) is skipped: the price charged is the other one.
    * @param {HTMLTableCellElement|null} cell - Body cell.
    * @returns {number|null} The amount in USD, or null if the cell is missing or has no number.
    */
   function parseCell(cell) {
     if (!cell) return null;
-    var amount = parseFloat((cell.textContent || '').replace(/[^0-9.]/g, ''));
+    var text = '';
+    Array.prototype.forEach.call(cell.childNodes || [], function (node) {
+      if (node.nodeName !== 'S') text += node.textContent || '';
+    });
+    var amount = parseFloat(text.replace(/[^0-9.]/g, ''));
     return isFinite(amount) ? amount : null;
   }
 
@@ -319,6 +326,6 @@
   window.SitePrices = {
     options: options, quote: quote, maxPeople: maxPeople, minPrice: minPrice,
     deposit: deposit, depositPercent: depositPercent, format: format,
-    transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal
+    transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell
   };
 })();

@@ -34,7 +34,8 @@ import {
   versionAssetUrls, stripComments
 } from './lib/template.mjs';
 import {
-  parsePriceTables, minPrice, maxPrice, priceCount, scopePricing, formatUsd, fillPriceFrom, formTablesHtml
+  parsePriceTables, minPrice, maxPrice, priceCount, scopePricing, formatUsd, fillPriceFrom, formTablesHtml,
+  wasPriceErrors
 } from './lib/prices.mjs';
 import { seoHeadTags, sitemapXml, jsonLdScript, llmsTxt, absoluteUrl } from './lib/seo.mjs';
 import { buildGraph } from './lib/schema.mjs';
@@ -688,6 +689,8 @@ export async function build({ root, outDir = root }) {
   // Never publish fake payments: the sandbox PayPal Client ID with Formspree set fails the build.
   errors.push(...paypalConfigErrors(readPartial('booking.html')));
   const tables = parsePriceTables(mainTemplate);
+  // A crossed-out regular price must be above the price charged, or the offer shows a discount that is none.
+  errors.push(...wasPriceErrors(tables).map((entry) => `regular price not above the price charged: ${entry}`));
   const mainBase = extractBaseDictionary(mainTemplate).dict;
   const site = { ...config.SITE, priceRange: priceRange(tables), languages: Object.keys(homePage().versions) };
   const rendered = new Map();

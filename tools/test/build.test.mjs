@@ -834,7 +834,8 @@ test('a price changed in a price table reaches the pages, the JSON-LD and llms.t
     const low = minPrice(parsePriceTables(html), 'damajagua');
     lowered = low - 5;
     return html.replace(/<table\b[^>]*data-prices="damajagua"[\s\S]*?<\/table>/, (table) =>
-      table.replaceAll(`<td>${formatUsd(low)}</td>`, `<td>${formatUsd(lowered)}</td>`));
+      // The price charged ends its cell, with or without a crossed-out regular price before it.
+      table.replaceAll(` ${formatUsd(low)}</td>`, ` ${formatUsd(lowered)}</td>`).replaceAll(`<td>${formatUsd(low)}</td>`, `<td>${formatUsd(lowered)}</td>`));
   });
   const target = makeTempDir();
   const changed = await build({ root, outDir: target });
@@ -869,4 +870,47 @@ test('stale generated files are deleted; nothing without the banner on line 2 is
   assert.ok(!fs.existsSync(path.join(target, 'old-page')), 'emptied folder removed');
   assert.ok(!fs.existsSync(path.join(target, 'es', 'old-page')), 'emptied sub-folder removed');
   assert.deepEqual(listFiles(target), [...rebuilt.files, ...Object.keys(kept)].sort());
+});
+
+test('year-end offer: crossed-out regular prices before the "from" labels, charged prices everywhere else', () => {
+  const es = read('es/index.html');
+  assert.ok(es.includes('<s class="price-was">US$55</s> <strong data-price-from="damajagua">US$50</strong>'), 'Damajagua card');
+  assert.ok(es.includes('<s class="price-was">US$1,000</s> <strong data-price-from="catamaran">US$900</strong>'), 'boats card');
+  assert.ok(es.includes('<s class="price-was">US$95</s> <strong data-price-from="buggy">US$75</strong>'), 'buggy card');
+  assert.ok(es.includes('<s class="price-was">US$15</s> <span data-price-from="all">US$12</span>'), 'hero card');
+  assert.ok(es.includes('<td><s>US$140</s> US$120</td>'), 'tables keep the regular price');
+  assert.match(read('amber-cove-excursions/index.html'), /<s class="price-was">US\$1,000<\/s> <strong data-price-from="catamaran">US\$900</);
+  assert.ok(read('puerto-plata-catamaran/index.html').includes('<s class="price-was">US$1,100</s> <span data-price-from="boat-ocean-king">US$1,000</span>'));
+  // What is charged and published as the price stays the price outside the <s>.
+  const graph = graphOf(read('index.html'));
+  const falls = graph.find((node) => node['@id'] === 'https://popcruiseexcursions.com/#tour-damajagua');
+  assert.deepEqual([falls.offers.lowPrice, falls.offers.highPrice], [50, 120]);
+  assert.equal(graph.find((node) => node['@type'] === 'TravelAgency').priceRange, 'US$12–US$1,300');
+  assert.ok(read('llms.txt').includes('1 to 2 people: US$120 with zipline, US$100 no zipline'));
+});
+
+test('year-end offer: every card with a crossed-out price shows the badge, and only those', () => {
+  for (const file of MAIN_PAGES) {
+    // One piece per card: from its <li> to the next card, the last one up to the end of the tours section.
+    const cards = read(file).split(/(?=<li class="tour-card[^"]*" id="tour-)/).slice(1).map((piece) => piece.split('</section>')[0]);
+    assert.equal(cards.length, 6, `${file}: six tour cards`);
+    for (const card of cards) {
+      const id = card.match(/id="(tour-[^"]+)"/)[1];
+      const onOffer = /<td><s>/.test(card);
+      assert.equal(card.includes('class="offer-badge"'), onOffer, `${file} #${id}: badge ${onOffer ? 'missing' : 'without an offer'}`);
+    }
+  }
+  assert.ok(read('puerto-plata-catamaran/index.html').includes('class="offer-badge"'), 'catamaran page: boats badge');
+  assert.ok(read('es/index.html').includes('<p class="offer-badge" data-i18n="price.offer">Oferta de fin de año</p>'));
+  assert.ok(read('index.html').includes('data-i18n="price.offer">Year-end sale</p>'));
+  assert.ok(read('fr/index.html').includes('data-i18n="price.offer">Offre de fin d’année</p>'));
+  assert.ok(read('it/index.html').includes('data-i18n="price.offer">Offerta di fine anno</p>'));
+});
+
+test('a regular price that is not above the price charged stops the build', async () => {
+  const root = copySources();
+  editSource(root, 'src/index.html', (html) => html.replace(/<table\b[^>]*data-prices="damajagua"[\s\S]*?<\/table>/, (table) =>
+    table.replace('<td><s>US$140</s> US$120</td>', '<td><s>US$110</s> US$120</td>')));
+  const result = await build({ root, outDir: makeTempDir() });
+  assert.ok(result.errors.some((error) => error.includes('regular price not above the price charged: damajagua: US$110 → US$120')), result.errors.join('\n'));
 });
