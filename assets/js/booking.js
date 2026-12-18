@@ -672,8 +672,10 @@
     var format = window.SitePrices.format;
     var priceLine = tm('booking.msg.toConfirm');
     if (result.state === 'priced' && result.price.extraPerPerson !== undefined && result.price.vehicles) {
-      priceLine = fill(tm('booking.msg.comboVehicle'), {
-        price: format(result.price.perVehicle), extra: format(result.price.extraPerPerson), total: format(result.price.total)
+      // With the waterfall the line names its price per vehicle too, so the parts add up to the total.
+      priceLine = fill(tm(result.price.addonPerVehicle > 0 ? 'booking.msg.comboVehicleAddon' : 'booking.msg.comboVehicle'), {
+        price: format(result.price.perVehicle), addon: format(result.price.addonPerVehicle),
+        extra: format(result.price.extraPerPerson), total: format(result.price.total)
       });
     } else if (result.state === 'priced' && result.price.perPerson !== null) {
       priceLine = format(result.price.perPerson) + ' ' + tm('price.perPerson') + ', ' + tm('booking.msg.total') + ' ' + format(result.price.total);

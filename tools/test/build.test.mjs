@@ -1002,3 +1002,18 @@ test('booking terms and the payment FAQ say combos are confirmed first and not p
   }
   assert.ok(read('llms.txt').includes('Combos and boats are confirmed first'));
 });
+
+test('llms.txt names the four combos and what each is priced on', () => {
+  const llms = read('llms.txt');
+  assert.ok(llms.includes('  - Combos: City Tour + Buggy, Buggy + Beach Day, City Tour + Horseback Riding, Horseback Riding + Beach Day\n'), llms);
+  assert.ok(llms.includes('  - City Tour + Buggy and Buggy + Beach Day: the price of a vehicle of the Buggies & ATVs tour or of a Can-Am route, plus the extra per person\n'));
+  assert.ok(llms.includes('  - City Tour + Horseback Riding and Horseback Riding + Beach Day: the Horseback riding price per person, plus the extra per person\n'));
+});
+
+test('the booking message can add up a combo with the waterfall (its own price line in es and en)', () => {
+  const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
+  for (const lang of ['es', 'en']) {
+    const line = dicts[lang]['booking.msg.comboVehicleAddon'] || '';
+    for (const placeholder of ['{price}', '{addon}', '{extra}', '{total}']) assert.ok(line.includes(placeholder), `${lang}: ${placeholder} in "${line}"`);
+  }
+});
