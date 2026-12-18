@@ -594,6 +594,36 @@ function priceLines(scope, tables, dict, boatNames) {
 }
 
 /**
+ * Price lines of the combos for llms.txt: the extra per person by group size (the data-pricing="combo" table),
+ * one line per Can-Am route (the data-tour="canam" tables, with their per-vehicle extras) and how they are booked.
+ * A route's name and duration are the English texts combos.route-<x>.name / .time, where x is its table id
+ * without "canam-".
+ * @param {Array<object>} tables - Parsed price tables.
+ * @param {Record<string, string>} dict - English dictionary.
+ * @returns {string[]} The lines ([] when there is no combo table).
+ */
+function comboPriceLines(tables, dict) {
+  const combo = tables.find((table) => table.pricing === 'combo');
+  if (!combo) return [];
+  const extras = combo.rows
+    .filter((row) => row.min !== null && row.max !== null && row.cells[0] !== null)
+    .map((row) => `${row.min} to ${row.max} people: +${formatUsd(row.cells[0])} per person`);
+  const routes = tables.filter((table) => table.tour === 'canam').flatMap((table) => {
+    const vehicle = table.rows.find((row) => row.charge !== 'extra' && row.cells[0] !== null);
+    if (!vehicle) return [];
+    const key = `combos.route-${table.id.replace(/^canam-/, '')}`;
+    const addOns = table.extras
+      .filter((extra) => extra.price !== null)
+      .map((extra) => `; optional ${(dict[extra.nameKey] || extra.option).toLowerCase()}: +${formatUsd(extra.price)} per Can-Am`);
+    return [`${dict[`${key}.name`] || table.id} (${dict[`${key}.time`] || ''}, up to ${vehicle.seats} people): ${formatUsd(vehicle.cells[0])} per Can-Am${addOns.join('')}`];
+  });
+  const booking = combo.depositPercent
+    ? [`Subject to availability, confirmed before you pay; ${combo.depositPercent}% of the total to book`]
+    : [];
+  return [...extras, ...routes, ...booking];
+}
+
+/**
  * Boat names of the booking form's boat picker, as written on a rendered page.
  * @param {string} html - Rendered page (English).
  * @returns {Record<string, string>} Boat id → name.
@@ -628,6 +658,17 @@ function buildLlms({ site, dictEn, tables, mainTemplate, templates, rendered, er
       priceLines: priceLines(definition.scope, tables, dictEn, boatNames)
     };
   });
+  // The combos are not a TOURS entry (they stay out of the JSON-LD): one more entry, after the tours.
+  const comboFrom = minPrice(tables, 'combo');
+  if (comboFrom !== null) {
+    tours.push({
+      name: textOf(dictEn, 'combos.title', errors, where),
+      url: `${absoluteUrl(site.origin, homePath(config.DEFAULT_LANG))}#combos`,
+      description: textOf(dictEn, 'combos.lead', errors, where),
+      from: `${formatUsd(comboFrom)} per person on top of the activity price`,
+      priceLines: comboPriceLines(tables, dictEn)
+    });
+  }
   // Links to the English version of one kind of page (port pages, legal pages), with its rendered title.
   const englishLinks = (isKind) => config.PAGES.filter((page) => isKind(page) && page.versions[config.DEFAULT_LANG])
     .map((page) => ({

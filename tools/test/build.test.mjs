@@ -976,3 +976,14 @@ test('booking form: combos with their combo, vehicle or route, waterfall and ava
     for (const key of ['booking.msg.comboVehicle', 'booking.msg.withWaterfall', 'booking.msg.withoutWaterfall']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
   }
 });
+
+test('llms.txt lists the combos with the extra per person and the Can-Am routes', () => {
+  const llms = read('llms.txt');
+  assert.ok(llms.includes('- [Combos: two adventures in one day](https://popcruiseexcursions.com/#combos): '), llms);
+  assert.ok(llms.includes('From US$10 per person on top of the activity price.'));
+  assert.ok(llms.includes('  - 1 to 2 people: +US$20 per person\n'));
+  assert.ok(llms.includes('  - 15 to 50 people: +US$10 per person\n'));
+  assert.ok(llms.includes('  - Route B (2 hours, up to 4 people): US$275 per Can-Am\n'));
+  assert.ok(llms.includes('  - Route E · Jamao (4 hours, up to 4 people): US$425 per Can-Am; optional waterfall: +US$50 per Can-Am\n'));
+  assert.ok(llms.includes('  - Subject to availability, confirmed before you pay; 50% of the total to book\n'));
+});
