@@ -162,11 +162,11 @@ export function parsePriceTables(html) {
 }
 
 /**
- * Markup of every per-person and vehicle price table of a page (neither charter nor transfer), exactly
+ * Markup of every per-person, vehicle and combo price table of a page (neither charter nor transfer), exactly
  * as written. The build copies them, hidden, into pages that have the booking form but not the tour
  * cards (the catamaran page, which already has the boat tables), so the form can price every tour there too.
  * @param {string} html - Page or template markup.
- * @returns {string[]} One "<table …>…</table>" string per per-person or vehicle table, in document order.
+ * @returns {string[]} One "<table …>…</table>" string per per-person, vehicle or combo table, in document order.
  */
 export function formTablesHtml(html) {
   return [...html.matchAll(TABLE)]
@@ -281,7 +281,7 @@ export function priceCount(tables, scope) {
  * Pricing model of a scope (what one of its prices buys: a person, a whole boat, a vehicle).
  * @param {PriceTable[]} tables - Parsed tables.
  * @param {string} scope - Table id, data-tour group or "all".
- * @returns {'person'|'charter'|'vehicle'|null} The model its bookable tables share, or null when the
+ * @returns {'person'|'charter'|'vehicle'|'combo'|null} The model its bookable tables share, or null when the
  *   scope has no table or mixes models.
  */
 export function scopePricing(tables, scope) {

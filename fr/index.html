@@ -18,7 +18,7 @@
   </script>
 
   <link rel="preload" href="../assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/styles.css?v=fcdf5f21">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=e05a5e99">
   <title data-i18n="meta.title">Excursions à Puerto Plata depuis Amber Cove et Taíno Bay</title>
   <meta name="description" content="Excursions pour croisiéristes à Puerto Plata : cascades de Damajagua, City Tour, journée à Playa Dorada et bateaux privés. Départ d’Amber Cove et de Taíno Bay." data-i18n-content="meta.description">
   <meta property="og:type" content="website">
@@ -954,6 +954,9 @@
             </div>
             <h3 class="combo-card__title" data-i18n="combos.city-buggy.title">City Tour + Buggy</h3>
             <p class="combo-card__desc" data-i18n="combos.city-buggy.desc">Visitez Puerto Plata avec un guide, puis montez en quad, en buggy ou en Can-Am.</p>
+            <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transport aller-retour depuis le port</span></li>
+            </ul>
             <p class="combo-card__price"><span data-i18n="combos.price.vehicle">Véhicule ou Can-Am +</span> <span data-i18n="price.from">dès</span> <strong data-price-from="combo">US$10</strong> <span data-i18n="price.perPerson">par personne</span></p>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-buggy" data-i18n="combos.book">Réserver ce combo</a>
           </li>
@@ -964,6 +967,9 @@
             </div>
             <h3 class="combo-card__title" data-i18n="combos.buggy-beach.title">Buggy + Journée plage</h3>
             <p class="combo-card__desc" data-i18n="combos.buggy-beach.desc">L’aventure en quad, en buggy ou en Can-Am, puis la plage à Playa Dorada.</p>
+            <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transport aller-retour depuis le port</span></li>
+            </ul>
             <p class="combo-card__price"><span data-i18n="combos.price.vehicle">Véhicule ou Can-Am +</span> <span data-i18n="price.from">dès</span> <strong data-price-from="combo">US$10</strong> <span data-i18n="price.perPerson">par personne</span></p>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="buggy-beach" data-i18n="combos.book">Réserver ce combo</a>
           </li>
@@ -974,6 +980,9 @@
             </div>
             <h3 class="combo-card__title" data-i18n="combos.city-horse.title">City Tour + Balade à cheval</h3>
             <p class="combo-card__desc" data-i18n="combos.city-horse.desc">Visitez Puerto Plata avec un guide, puis partez à cheval sur la plage et dans la campagne.</p>
+            <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transport aller-retour depuis le port</span></li>
+            </ul>
             <p class="combo-card__price"><span data-i18n="price.from">dès</span> <strong data-price-from="horse+combo">US$70</strong> <span data-i18n="price.perPerson">par personne</span></p>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-horse" data-i18n="combos.book">Réserver ce combo</a>
           </li>
@@ -984,6 +993,9 @@
             </div>
             <h3 class="combo-card__title" data-i18n="combos.horse-beach.title">Balade à cheval + Journée plage</h3>
             <p class="combo-card__desc" data-i18n="combos.horse-beach.desc">À cheval sur la plage et dans la campagne, puis la plage à Playa Dorada.</p>
+            <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transport aller-retour depuis le port</span></li>
+            </ul>
             <p class="combo-card__price"><span data-i18n="price.from">dès</span> <strong data-price-from="horse+combo">US$70</strong> <span data-i18n="price.perPerson">par personne</span></p>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="horse-beach" data-i18n="combos.book">Réserver ce combo</a>
           </li>
@@ -1008,7 +1020,7 @@
 
         <div class="combos__routes">
           <h3 class="combos__subtitle" id="canam-title" data-i18n="combos.canam.title">Itinéraires en Can-Am</h3>
-          <p class="combos__lead" data-i18n="combos.canam.lead">Dans les combos avec buggy, vous pouvez aussi rouler en Can-Am. Chacun transporte jusqu’à 4 personnes et comprend un guide, un casque, de l’eau et une glacière.</p>
+          <p class="combos__lead" data-i18n="combos.canam.lead">Dans les combos avec buggy, vous pouvez aussi rouler en Can-Am, jusqu’à 4 personnes.</p>
           <ul class="route-grid" aria-labelledby="canam-title">
             <li class="route-card" id="route-b" data-reveal>
               <img class="route-card__photo" src="../assets/img/combo-route-b.webp" alt="Can-Am bleu avec deux personnes au bord de la rivière Los Ciruelos" data-i18n-alt="combos.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
@@ -1018,6 +1030,10 @@
                 <ul class="route-card__stops" aria-label="Étapes" data-i18n-aria-label="combos.stops">
                   <li data-i18n="combos.stop.bergantin">Plage de Bergantín</li>
                   <li data-i18n="combos.stop.ciruelos">Rivière Los Ciruelos</li>
+                </ul>
+                <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guide et casque</span></li>
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Eau et glacière</span></li>
                 </ul>
                 <table class="prices" data-prices="canam-b" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
                   <caption class="visually-hidden" data-i18n="combos.route-b.caption">Prix de l’itinéraire B par Can-Am</caption>
@@ -1039,6 +1055,10 @@
                   <li data-i18n="combos.stop.bergantin">Plage de Bergantín</li>
                   <li data-i18n="combos.stop.ciruelos">Rivière Los Ciruelos</li>
                   <li data-i18n="combos.stop.martinico">Rivière Martinico</li>
+                </ul>
+                <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guide et casque</span></li>
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Eau et glacière</span></li>
                 </ul>
                 <table class="prices" data-prices="canam-c" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
                   <caption class="visually-hidden" data-i18n="combos.route-c.caption">Prix de l’itinéraire C par Can-Am</caption>
@@ -1062,7 +1082,11 @@
                   <li data-i18n="combos.stop.represa">Barrage de Jamao</li>
                   <li data-i18n="combos.stop.chorro">Chorro de Jamao</li>
                 </ul>
-                <p class="route-card__extra" data-i18n="combos.route-e.lunch">Déjeuner inclus</p>
+                <ul class="includes" aria-label="Inclus" data-i18n-aria-label="tours.includes">
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guide et casque</span></li>
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Eau et glacière</span></li>
+                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.route-e.lunch">Déjeuner</span></li>
+                </ul>
                 <table class="prices" data-prices="canam-e" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
                   <caption class="visually-hidden" data-i18n="combos.route-e.caption">Prix de l’itinéraire E par Can-Am</caption>
                   <thead>
@@ -1483,7 +1507,18 @@
           <img data-booking-photo="buggy:buggy" src="../assets/img/tour-buggy.webp" alt="Buggy rouge biplace sur une plage de sable gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="buggy:buggy-family" src="../assets/img/tour-buggy-family.webp" alt="Buggy familial rouge à quatre places sur une plage de sable gris" data-i18n-alt="tours.buggy.alt5" width="1280" height="853" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="beach" src="../assets/img/tour-beach.webp" alt="Transats blancs et parasols verts face à la mer à Playa Dorada" data-i18n-alt="tours.beach.alt" width="1030" height="786" loading="lazy" decoding="async" hidden>
-          <img data-booking-photo="combo" src="../assets/img/tour-buggy.webp" alt="Buggy rouge biplace sur une plage de sable gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
+          <div class="contact__frame" data-booking-photo="canam-b" hidden>
+            <img class="contact__frame-bg" src="../assets/img/combo-route-b.webp" alt="" width="460" height="220" loading="lazy" decoding="async">
+            <img src="../assets/img/combo-route-b.webp" alt="Can-Am bleu avec deux personnes au bord de la rivière Los Ciruelos" data-i18n-alt="combos.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-c" hidden>
+            <img class="contact__frame-bg" src="../assets/img/combo-route-c.webp" alt="" width="324" height="230" loading="lazy" decoding="async">
+            <img src="../assets/img/combo-route-c.webp" alt="Un visiteur au bord de l’eau verte de la rivière Martinico, entre les arbres" data-i18n-alt="combos.route-c.alt" width="324" height="230" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-e" hidden>
+            <img class="contact__frame-bg" src="../assets/img/combo-route-e.webp" alt="" width="318" height="280" loading="lazy" decoding="async">
+            <img src="../assets/img/combo-route-e.webp" alt="La cascade de Jamao tombant dans un bassin turquoise, supplément optionnel de l’itinéraire E" data-i18n-alt="combos.route-e.alt" width="318" height="280" loading="lazy" decoding="async">
+          </div>
           <img data-booking-photo="catamaran:viking" src="../assets/img/boat-viking.webp" alt="Yacht Viking blanc ancré dans une eau turquoise" data-i18n-alt="boats.viking.alt" width="1000" height="750" loading="lazy" decoding="async" style="--focus: 62% 50%" hidden>
           <img data-booking-photo="catamaran:yacht-jacuzzi" src="../assets/img/boat-yacht-jacuzzi.webp" alt="Yacht à coque bleue ancré près de la côte" data-i18n-alt="boats.yacht-jacuzzi.alt" width="722" height="1000" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="catamaran:fp43" src="../assets/img/boat-fp43.webp" alt="Catamaran blanc naviguant au large de Puerto Plata, vu du ciel" data-i18n-alt="boats.fp43.alt" width="720" height="960" loading="lazy" decoding="async" hidden>
@@ -1562,8 +1597,8 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="../assets/js/translations.js?v=b4808fff" defer></script>
-  <script src="../assets/js/translations-fr.js?v=5d173983" defer></script>
+  <script src="../assets/js/translations.js?v=350725aa" defer></script>
+  <script src="../assets/js/translations-fr.js?v=449b03a8" defer></script>
   <script src="../assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="../assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="../assets/js/hero-slides.js?v=36998a75" defer></script>
@@ -1576,7 +1611,7 @@
   <script src="../assets/js/reveal.js?v=b6e3c9c3" defer></script>
   <script src="../assets/js/whatsapp.js?v=660d3e5a" defer></script>
   <script src="../assets/js/prices.js?v=2f5e5058" defer></script>
-  <script src="../assets/js/booking.js?v=7fdaccf9" defer></script>
+  <script src="../assets/js/booking.js?v=966d63e0" defer></script>
   <script src="../assets/js/paypal-checkout.js?v=611e46f9" defer></script>
   <script src="../assets/js/footer-year.js?v=d34a11d1" defer></script>
 </body>

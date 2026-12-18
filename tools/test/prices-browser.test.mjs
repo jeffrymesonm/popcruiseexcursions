@@ -12,7 +12,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { parsePriceTables } from '../lib/prices.mjs';
+import { parsePriceTables, formTablesHtml } from '../lib/prices.mjs';
+import { fakeDocument } from './fake-dom.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -118,4 +119,39 @@ test('the real combo table: extra per person by group size, and the Route E wate
   assert.deepEqual(combo.rows.map((row) => [row.min, row.max, row.cells[0]]), [[1, 2, 20], [3, 5, 15], [6, 14, 12], [15, 50, 10]]);
   assert.deepEqual(tables.find((table) => table.id === 'canam-e').extras.map((extra) => extra.price), [50]);
   assert.deepEqual(tables.find((table) => table.id === 'canam-c').rows.map((row) => row.cells[0]), [375]);
+});
+
+/**
+ * Loads assets/js/prices.js against a fake document holding the real per-person, vehicle and combo tables
+ * (src/index.html and the combos partial), so its DOM rules are tested, not only its arithmetic.
+ * @returns {object} window.SitePrices of the sandbox.
+ */
+function loadSitePricesOnRealTables() {
+  const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8')
+    + fs.readFileSync(path.join(ROOT, 'src/partials/combos.html'), 'utf8');
+  const script = fs.readFileSync(path.join(ROOT, 'assets/js/prices.js'), 'utf8');
+  const context = vm.createContext({ document: fakeDocument(formTablesHtml(html).join('\n')) });
+  context.window = context;
+  vm.runInContext(script, context);
+  return context.SitePrices;
+}
+
+test('in the page, "all" leaves the combo extra out and "a+b" adds the lowest prices', () => {
+  const prices = loadSitePricesOnRealTables();
+  assert.equal(prices.minPrice('all'), 12);
+  assert.equal(prices.minPrice('combo'), 10);
+  assert.equal(prices.minPrice('horse+combo'), 70);
+  assert.equal(prices.minPrice('horse+nope'), null);
+});
+
+test('in the page, a Can-Am table offers its route, not its extra row, and prices the extra per vehicle', () => {
+  const prices = loadSitePricesOnRealTables();
+  assert.deepEqual([...prices.options('canam-e')], ['route-e']);
+  assert.deepEqual([...prices.options('buggy')], ['atv', 'atv-double', 'buggy', 'buggy-family']);
+  assert.deepEqual({ ...prices.vehicleExtra('canam-e') }, { id: 'waterfall', price: 50 });
+  assert.equal(prices.vehicleExtra('buggy'), null);
+  assert.equal(prices.vehicleExtra('horse'), null);
+  assert.equal(prices.quote('canam-e', 6, 'waterfall'), null);
+  const quote = prices.quote('canam-e', 6, 'route-e');
+  assert.deepEqual([quote.total, quote.vehicles], [850, 2]);
 });

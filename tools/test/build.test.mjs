@@ -961,7 +961,7 @@ test('booking form: combos with their combo, vehicle or route, waterfall and ava
       assert.ok(html.includes(hidden), `${file}: ${hidden}`);
     }
     for (const id of ['combo', 'canam-b', 'canam-c', 'canam-e']) assert.ok(html.includes(`data-prices="${id}"`), `${file}: table ${id}`);
-    assert.ok(html.includes('data-booking-photo="combo"'), `${file}: combo photo`);
+    assert.ok(html.includes('data-booking-photo="canam-e"'), `${file}: Can-Am route photo`);
   }
   for (const [file, start] of [['es/index.html', 'Sujeto a disponibilidad'], ['index.html', 'Subject to availability'],
     ['fr/index.html', 'Sous réserve de disponibilité'], ['it/index.html', 'Soggetto a disponibilità']]) {
@@ -1015,5 +1015,34 @@ test('the booking message can add up a combo with the waterfall (its own price l
   for (const lang of ['es', 'en']) {
     const line = dicts[lang]['booking.msg.comboVehicleAddon'] || '';
     for (const placeholder of ['{price}', '{addon}', '{extra}', '{total}']) assert.ok(line.includes(placeholder), `${lang}: ${placeholder} in "${line}"`);
+  }
+});
+
+test('combos say what they include: transport on every combo card, guide, helmet, water and cooler on every route', () => {
+  for (const file of MAIN_PAGES) {
+    const section = (read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/) || [''])[0];
+    const cards = section.split('<li class="combo-card"').slice(1).map((piece) => piece.split('data-book="combo"')[0]);
+    assert.equal(cards.length, 4, `${file}: four combo cards`);
+    for (const card of cards) assert.match(card, /<ul class="includes"[^>]*>[\s\S]*data-i18n="tours\.buggy\.inc1"/, `${file}: transport in every combo card`);
+    const routes = section.split('<li class="route-card"').slice(1);
+    assert.equal(routes.length, 3, `${file}: three route cards`);
+    for (const route of routes) {
+      assert.match(route, /<ul class="includes"[^>]*>[\s\S]*data-i18n="combos\.canam\.inc1"[\s\S]*data-i18n="combos\.canam\.inc2"/, `${file}: guide, helmet, water and cooler`);
+    }
+    assert.match(routes[2], /data-i18n="combos\.canam\.inc2"[\s\S]*data-i18n="combos\.route-e\.lunch"/, `${file}: Route E lunch in its list`);
+  }
+});
+
+test('booking form: a Can-Am route shows its own photo, sharp on a blurred copy of itself', () => {
+  for (const file of ['es/index.html', 'puerto-plata-catamaran/index.html']) {
+    const html = read(file);
+    for (const route of ['b', 'c', 'e']) {
+      const frame = (html.match(new RegExp(`<div class="contact__frame" data-booking-photo="canam-${route}" hidden>[\\s\\S]*?</div>`)) || [''])[0];
+      assert.ok(frame, `${file}: route ${route} frame`);
+      assert.equal((frame.match(new RegExp(`combo-route-${route}\\.webp`, 'g')) || []).length, 2, `${file}: route ${route} photo twice`);
+      assert.match(frame, /<img class="contact__frame-bg"[^>]*alt=""/, `${file}: decorative blurred copy`);
+      assert.ok(frame.includes(`data-i18n-alt="combos.route-${route}.alt"`), `${file}: route ${route} alt`);
+    }
+    assert.ok(!html.includes('data-booking-photo="combo"'), `${file}: no buggy stand-in for the routes`);
   }
 });

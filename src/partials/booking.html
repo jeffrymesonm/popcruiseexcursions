@@ -197,7 +197,8 @@
         </div>
         <!-- Photo of what is being booked (booking.js): the one whose data-booking-photo is "tour:boat" or
              "tour:vehicle", else "tour", else "default" (also the photo without JS). For a combo: "table:vehicle" of its
-             base (e.g. "buggy:atv"), else that table ("horse"), else "combo". Hidden photos are lazy, so
+             base (e.g. "buggy:atv"), else that table ("horse", "canam-e": a frame holding the route photo), else
+             "default". Hidden photos are lazy, so
              only the one shown downloads. Same files and alt keys as the tour cards and the boat picker. -->
         <div class="contact__media" data-reveal style="--delay: 120ms">
           <img data-booking-photo="default" src="assets/img/contact.webp" alt="Palmeras altas bajo un cielo azul" data-i18n-alt="booking.alt" width="1400" height="934" loading="lazy" decoding="async">
@@ -209,9 +210,21 @@
           <img data-booking-photo="buggy:buggy" src="assets/img/tour-buggy.webp" alt="Buggy rojo de dos plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="buggy:buggy-family" src="assets/img/tour-buggy-family.webp" alt="Buggy familiar rojo de cuatro plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt5" width="1280" height="853" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="beach" src="assets/img/tour-beach.webp" alt="Tumbonas blancas y sombrillas verdes frente al mar en Playa Dorada" data-i18n-alt="tours.beach.alt" width="1030" height="786" loading="lazy" decoding="async" hidden>
-          <!-- Combos: a vehicle of the buggy card shows its photo and a horseback combo the horses; a Can-Am route shows
-               this one (the route crops are too small for this box). -->
-          <img data-booking-photo="combo" src="assets/img/tour-buggy.webp" alt="Buggy rojo de dos plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
+          <!-- Combos: a vehicle of the buggy card shows its photo and a horseback combo the horses. A Can-Am route shows
+               its card's photo, a crop too small for this box: sharp and whole in the middle of a frame, on a blurred copy
+               of itself (decorative, alt="") that fills the box. Same files, sizes and alt keys as src/partials/combos.html. -->
+          <div class="contact__frame" data-booking-photo="canam-b" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-b.webp" alt="" width="460" height="220" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-b.webp" alt="Can-Am azul con dos personas junto al Río Los Ciruelos" data-i18n-alt="combos.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-c" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-c.webp" alt="" width="324" height="230" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-c.webp" alt="Visitante junto al agua verde del Río Martinico, entre árboles" data-i18n-alt="combos.route-c.alt" width="324" height="230" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-e" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-e.webp" alt="" width="318" height="280" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-e.webp" alt="La cascada de Jamao cayendo a una poza turquesa, extra opcional de la Ruta E" data-i18n-alt="combos.route-e.alt" width="318" height="280" loading="lazy" decoding="async">
+          </div>
           <img data-booking-photo="catamaran:viking" src="assets/img/boat-viking.webp" alt="Yate Viking blanco anclado en aguas turquesa" data-i18n-alt="boats.viking.alt" width="1000" height="750" loading="lazy" decoding="async" style="--focus: 62% 50%" hidden>
           <img data-booking-photo="catamaran:yacht-jacuzzi" src="assets/img/boat-yacht-jacuzzi.webp" alt="Yate de casco azul anclado frente a la costa" data-i18n-alt="boats.yacht-jacuzzi.alt" width="722" height="1000" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="catamaran:fp43" src="assets/img/boat-fp43.webp" alt="Catamarán blanco navegando frente a la costa de Puerto Plata, visto desde el aire" data-i18n-alt="boats.fp43.alt" width="720" height="960" loading="lazy" decoding="async" hidden>

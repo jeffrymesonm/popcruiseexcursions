@@ -37,7 +37,7 @@
  *   can name its own tour with data-default-tour (the catamaran page: data-default-tour="catamaran").
  * - The photo next to the form follows the selection: the chosen boat or vehicle, else the tour
  *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A combo shows
- *   its base ("buggy:atv", "horse"), else "combo".
+ *   its base ("buggy:atv", "horse", or the frame of a Can-Am route's photo, "canam-e").
  * Dates: the earliest allowed date is "today" in Puerto Plata (America/Santo_Domingo), because
  * the tour happens there, whatever the visitor's own time zone is.
  */
@@ -505,7 +505,7 @@
     if (tour === VEHICLE_TOUR) wanted.unshift(tour + ':' + vehicleSelect.value);
     if (tour === COMBO_TOUR) {
       var base = comboBase();
-      wanted = [base.tableId + ':' + base.option, base.tableId, tour, 'default'];
+      wanted = [base.tableId + ':' + base.option, base.tableId, 'default'];
     }
     var shown = null;
     for (var i = 0; i < wanted.length && !shown; i++) {

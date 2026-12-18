@@ -118,7 +118,7 @@ function tourUrl(tourId, lang) {
 }
 
 /**
- * Replaces the {{price-tables}} marker of a template with hidden copies of the per-person and vehicle price tables
+ * Replaces the {{price-tables}} marker of a template with hidden copies of the per-person, vehicle and combo price tables
  * of the main template, before translation (so they are translated like the rest of the page). Pages
  * with the booking form but without the tour cards (the catamaran page) use it so the form can price
  * every tour; prices still live only in src/index.html.
@@ -129,7 +129,7 @@ function tourUrl(tourId, lang) {
 function withPriceTables(template, mainTemplate) {
   if (!template.includes('{{price-tables}}')) return template;
   const block = [
-    '    <!-- Per-person and vehicle price tables copied by tools/build.mjs from src/index.html (hidden): the booking form prices every tour with them. -->',
+    '    <!-- Per-person, vehicle and combo price tables copied by tools/build.mjs from src/index.html (hidden): the booking form prices every tour with them. -->',
     '    <div hidden data-price-tables>',
     ...formTablesHtml(mainTemplate),
     '    </div>'

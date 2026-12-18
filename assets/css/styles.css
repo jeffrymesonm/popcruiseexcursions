@@ -2601,7 +2601,7 @@ html:not(.js) .faq__icon {
   gap: 0.2rem;
 }
 
-/* Boats only: subject to availability, confirm before paying. Same sun accent as .boat-availability, on dark. */
+/* Boats and combos only: subject to availability, confirm before paying. Same sun accent as .boat-availability, on dark. */
 .estimate__notice {
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
@@ -2772,6 +2772,28 @@ html:not(.js) .faq__icon {
 
 .contact__media img[hidden] {
   display: none;
+}
+
+/* A Can-Am route's photo (a small crop of the client's route graphic): whole and sharp in the middle, on a blurred
+   copy of itself that fills the box, so it is never blown up. booking.js shows or hides the frame like a photo. */
+.contact__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.contact__frame img {
+  position: relative;
+  object-fit: contain;
+}
+
+.contact__frame .contact__frame-bg {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  filter: blur(24px) saturate(1.15);
+  transform: scale(1.15);
 }
 
 @keyframes booking-photo-in {
@@ -3143,6 +3165,7 @@ html:not(.js) .faq__icon {
 
 .combo-card__title,
 .combo-card__desc,
+.combo-card .includes,
 .combo-card__price {
   padding-inline: 0.5rem;
 }
@@ -3261,10 +3284,6 @@ html:not(.js) .faq__icon {
   border-radius: var(--radius-pill);
   background: var(--color-tag);
   font-size: 0.875rem;
-}
-
-.route-card__extra {
-  font-weight: 600;
 }
 
 /* The price table closes every card at the same height. */
