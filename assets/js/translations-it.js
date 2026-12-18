@@ -328,7 +328,7 @@ window.SITE_TRANSLATIONS.it = {
   'faq.7.q': 'Qual è la politica di cancellazione?',
   'faq.7.a': 'Se cancelli con 10 o più giorni di anticipo, ti rimborsiamo il 100% di quanto pagato; con meno di 10 giorni, il 50%. Se la tua nave da crociera non arriva a Puerto Plata, ti rimborsiamo il 90%.',
   'faq.11.q': 'Come si paga?',
-  'faq.11.a': 'Prenoti con un acconto tramite PayPal, Zelle o Cash App: il 50% del totale per le escursioni e un importo fisso per catamarani e yacht (lo trovi nella scheda di ogni barca). Il resto lo paghi di persona il giorno dell’escursione. Per le escursioni puoi anche pagare tutto in anticipo.',
+  'faq.11.a': 'Prenoti con un acconto tramite PayPal, Zelle o Cash App: il 50% del totale per le escursioni e i combo, e un importo fisso per catamarani e yacht (lo trovi nella scheda di ogni barca). Il resto lo paghi di persona il giorno dell’escursione. Per le escursioni puoi anche pagare tutto in anticipo. I combo e le barche si confermano prima: paghi l’acconto quando ti confermiamo la disponibilità.',
   'faq.8.q': 'Venite a prenderci ad Amber Cove e a Taíno Bay?',
   'faq.8.a': 'Sì. Ti veniamo a prendere al porto dove attracca la tua nave, Amber Cove o Taíno Bay, e ti riportiamo lì alla fine dell’escursione. Ti confermiamo il punto d’incontro esatto su WhatsApp o via e-mail quando prenoti. Per catamarani e yacht, il trasporto fino a Sosúa è opzionale, con un prezzo in base al gruppo.',
   'faq.9.q': 'In quale porto attraccherà la mia nave?',

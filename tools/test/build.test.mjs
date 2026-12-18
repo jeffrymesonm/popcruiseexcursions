@@ -987,3 +987,18 @@ test('llms.txt lists the combos with the extra per person and the Can-Am routes'
   assert.ok(llms.includes('  - Route E · Jamao (4 hours, up to 4 people): US$425 per Can-Am; optional waterfall: +US$50 per Can-Am\n'));
   assert.ok(llms.includes('  - Subject to availability, confirmed before you pay; 50% of the total to book\n'));
 });
+
+test('booking terms and the payment FAQ say combos are confirmed first and not paid on the website', () => {
+  const termsEs = read('es/terminos-de-reserva/index.html');
+  const termsEn = read('booking-terms/index.html');
+  assert.ok(termsEs.includes('y los combos de la de sus dos actividades'));
+  assert.ok(termsEs.includes('los combos no se pagan desde la página'));
+  assert.ok(termsEn.includes('combos on the availability of both their activities'));
+  assert.ok(termsEn.includes('combos are not paid on the website'));
+  assert.ok(termsEn.includes('Last updated: December 18, 2026.'));
+  for (const [file, word] of [['es/index.html', 'combos'], ['index.html', 'combos'], ['fr/index.html', 'combo'], ['it/index.html', 'combo']]) {
+    const answer = (read(file).match(/data-i18n="faq\.11\.a">([^<]*)</) || [])[1] || '';
+    assert.ok(answer.includes(word), `${file}: FAQ 11 mentions the combos`);
+  }
+  assert.ok(read('llms.txt').includes('Combos and boats are confirmed first'));
+});

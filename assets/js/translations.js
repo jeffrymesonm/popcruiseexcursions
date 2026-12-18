@@ -413,7 +413,7 @@ window.SITE_TRANSLATIONS = {
     'faq.7.q': 'What is your cancellation policy?',
     'faq.7.a': 'Cancel 10 or more days before your tour and we refund 100% of what you paid; with less than 10 days’ notice, we refund 50%. If your cruise ship doesn’t reach Puerto Plata, we refund 90%.',
     'faq.11.q': 'How do I pay?',
-    'faq.11.a': 'You book with a deposit via PayPal, Zelle or Cash App: 50% of the total for the tours, and a fixed amount for catamarans and yachts (shown in each boat’s details). You pay the rest in person on the day of the tour. For the tours, you can also pay the full price in advance.',
+    'faq.11.a': 'You book with a deposit via PayPal, Zelle or Cash App: 50% of the total for the tours and combos, and a fixed amount for catamarans and yachts (shown in each boat’s details). You pay the rest in person on the day of the tour. For the tours, you can also pay the full price in advance. Combos and boats are confirmed first: you pay the deposit once we confirm availability.',
     'faq.8.q': 'Do you pick up at Amber Cove and Taíno Bay?',
     'faq.8.a': 'Yes. We pick you up at whichever port your ship docks at, Amber Cove or Taíno Bay, and bring you back when the tour ends. We confirm the exact meeting point on WhatsApp or by email when you book. For catamarans and yachts, transport to Sosúa is optional and priced by group size.',
     'faq.9.q': 'Which port will my cruise ship dock at?',

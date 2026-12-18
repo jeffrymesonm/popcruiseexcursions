@@ -328,7 +328,7 @@ window.SITE_TRANSLATIONS.fr = {
   'faq.7.q': 'Quelle est votre politique d’annulation\u202f?',
   'faq.7.a': 'Si vous annulez 10 jours ou plus avant la date, nous vous remboursons 100\u00a0% du montant payé. Moins de 10 jours avant, nous remboursons 50\u00a0%. Si votre navire de croisière n’arrive pas à Puerto Plata, nous vous remboursons 90\u00a0%.',
   'faq.11.q': 'Comment payer\u202f?',
-  'faq.11.a': 'Vous réservez avec un acompte par PayPal, Zelle ou Cash App\u00a0: 50\u00a0% du total pour les excursions, et un montant fixe pour les catamarans et les yachts (indiqué dans la fiche de chaque bateau). Vous payez le reste sur place, le jour de l’excursion. Pour les excursions, vous pouvez aussi payer la totalité à l’avance.',
+  'faq.11.a': 'Vous réservez avec un acompte par PayPal, Zelle ou Cash App\u00a0: 50\u00a0% du total pour les excursions et les combos, et un montant fixe pour les catamarans et les yachts (indiqué dans la fiche de chaque bateau). Vous payez le reste sur place, le jour de l’excursion. Pour les excursions, vous pouvez aussi payer la totalité à l’avance. Les combos et les bateaux sont confirmés d’abord\u00a0: vous payez l’acompte une fois la disponibilité confirmée.',
   'faq.8.q': 'Venez-vous nous chercher à Amber Cove et à Taíno Bay\u202f?',
   'faq.8.a': 'Oui. Nous venons vous chercher au port où accoste votre navire, Amber Cove ou Taíno Bay, et vous y ramenons à la fin de l’excursion. Nous vous confirmons le point de rendez-vous exact sur WhatsApp ou par e-mail lors de la réservation. Pour les catamarans et les yachts, le transport jusqu’à Sosúa est en option, avec un prix selon la taille du groupe.',
   'faq.9.q': 'Dans quel port mon navire va-t-il accoster\u202f?',
