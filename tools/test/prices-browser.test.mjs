@@ -76,3 +76,19 @@ test('no quote without seats, without a covering column or without a price', () 
   assert.equal(prices.vehicleTotal(5, 1, [{ min: 1, max: 2 }], [90]), null);
   assert.equal(prices.vehicleTotal(1, 1, columns, [null, 75]), null);
 });
+
+test('a combo adds the extra per person, and a per-vehicle add-on, to the base quote', () => {
+  const prices = loadSitePrices();
+  const canAms = { total: 750, perPerson: null, perVehicle: 375, vehicles: 2, seats: 4 };
+  assert.deepEqual({ ...prices.comboTotal(canAms, 12, 6, 0) },
+    { total: 822, perPerson: null, perVehicle: 375, vehicles: 2, seats: 4, extraPerPerson: 12, addonPerVehicle: 0 });
+  assert.equal(prices.comboTotal({ total: 850, perPerson: null, perVehicle: 425, vehicles: 2, seats: 4 }, 12, 6, 50).total, 1022);
+  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, 20, 2, 0) },
+    { total: 210, perPerson: 105, perVehicle: null, vehicles: null, seats: null, extraPerPerson: 20, addonPerVehicle: 0 });
+});
+
+test('no combo price without a base quote or an extra', () => {
+  const prices = loadSitePrices();
+  assert.equal(prices.comboTotal(null, 20, 2, 0), null);
+  assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2, 0), null);
+});

@@ -16,14 +16,19 @@
   Prices live ONLY in the .prices tables of this page: the per-person ones below and the boat ones in
   src/partials/boats.html (card 06, included below and on the catamaran page). The build (tools/lib/prices.mjs),
   prices.js and booking.js read them from there.
-  Four kinds of table: per person (default), data-pricing="charter" (one per boat in the
+  Five kinds of table: per person (default), data-pricing="charter" (one per boat in the
   "catamaran or yacht" card: a flat price for the whole boat up to the "flat" row's data-max, plus
   a price per extra person; the extra row has no data-max, so there is no group limit),
   data-pricing="transfer" (the boats' optional round-trip transport, one price per group range: an
   add-on, never a "from" price) and data-pricing="vehicle" (Buggies & ATVs, card 04: priced per vehicle,
   turned around: one row per vehicle with data-option = its id and data-seats = people it carries, one
   column per range of vehicles booked, th data-min / data-max, no data-max = no limit; the form books
-  ceil(people / seats) vehicles of the chosen kind; never part of the per-person "all" price).
+  ceil(people / seats) vehicles of the chosen kind; never part of the per-person "all" price; a row with
+  data-charge="extra" and no data-seats is not a vehicle but an optional add-on charged per vehicle, like the
+  Can-Am waterfall) and data-pricing="combo" (the combos' extra per person, one price per group range like a
+  per-person table: an add-on to the combo's base, never part of "all").
+  A "from" label may name parts joined by "+" (data-price-from="horse+combo"): it shows the sum of their lowest
+  prices, never crossed out.
   Boat tables are data-prices="boat-<id>", grouped by data-tour="catamaran", with the booking
   deposit in data-deposit (USD; keep it equal to the amount in that boat's note).
   Per-person tours are booked with a share of the total: data-deposit-percent on their table (keep it
