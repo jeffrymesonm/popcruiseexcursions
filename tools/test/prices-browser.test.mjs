@@ -1,8 +1,9 @@
 /**
- * prices-browser.test.mjs — Tests for the per-vehicle arithmetic of the browser price reader
- * (assets/js/prices.js): how many vehicles a group books and which price column applies. The script runs
- * in a sandbox with an empty document; the prices come from the real buggy table of src/index.html, read
- * by the build reader, so both readers are checked against the same table.
+ * prices-browser.test.mjs — Tests for the per-vehicle and combo arithmetic of the browser price reader
+ * (assets/js/prices.js): how many vehicles a group books, which price column applies and what a combo adds. The
+ * script runs in a sandbox with an empty document; the prices come from the real buggy and Can-Am tables of
+ * src/index.html and src/partials/combos.html, read by the build reader, so both readers are checked against the
+ * same tables.
  * Run with: node --test "tools/test/*.test.mjs"
  */
 import { test } from 'node:test';
@@ -30,34 +31,45 @@ function loadSitePrices() {
 }
 
 /**
- * Quotes one vehicle of the real buggy table with the browser arithmetic.
+ * The real price tables: src/index.html plus the combos partial (its Can-Am and combo tables; the raw template
+ * only names it in an {{include}}).
+ * @returns {Array<object>} Parsed tables (tools/lib/prices.mjs).
+ */
+function realTables() {
+  const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8')
+    + fs.readFileSync(path.join(ROOT, 'src/partials/combos.html'), 'utf8');
+  return parsePriceTables(html);
+}
+
+/**
+ * Quotes one vehicle of a real vehicle table with the browser arithmetic.
  * @param {number} people - Group size.
+ * @param {string} tableId - Vehicle table id, e.g. "buggy" or "canam-b".
  * @param {string} vehicle - Row id, e.g. "buggy".
  * @returns {{total: number, perVehicle: number, vehicles: number}|null} The quote (main fields), or null.
  */
-function quoteBuggy(people, vehicle) {
-  const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8');
-  const table = parsePriceTables(html).find((candidate) => candidate.id === 'buggy');
+function quoteVehicle(people, tableId, vehicle) {
+  const table = realTables().find((candidate) => candidate.id === tableId);
   const row = table.rows.find((candidate) => candidate.option === vehicle);
   const result = loadSitePrices().vehicleTotal(people, row.seats, table.columns, row.cells);
   return result && { total: result.total, perVehicle: result.perVehicle, vehicles: result.vehicles };
 }
 
 test('one vehicle per seat count, at the 1-to-2-vehicles price', () => {
-  assert.deepEqual(quoteBuggy(1, 'atv'), { total: 90, perVehicle: 90, vehicles: 1 });
-  assert.deepEqual(quoteBuggy(2, 'atv-double'), { total: 100, perVehicle: 100, vehicles: 1 });
-  assert.deepEqual(quoteBuggy(4, 'buggy-family'), { total: 160, perVehicle: 160, vehicles: 1 });
+  assert.deepEqual(quoteVehicle(1, 'buggy', 'atv'), { total: 90, perVehicle: 90, vehicles: 1 });
+  assert.deepEqual(quoteVehicle(2, 'buggy', 'atv-double'), { total: 100, perVehicle: 100, vehicles: 1 });
+  assert.deepEqual(quoteVehicle(4, 'buggy', 'buggy-family'), { total: 160, perVehicle: 160, vehicles: 1 });
 });
 
 test('a group that needs more vehicles rounds up and keeps the 1-to-2 price until 3 vehicles', () => {
-  assert.deepEqual(quoteBuggy(3, 'atv-double'), { total: 200, perVehicle: 100, vehicles: 2 });
-  assert.deepEqual(quoteBuggy(4, 'buggy'), { total: 240, perVehicle: 120, vehicles: 2 });
+  assert.deepEqual(quoteVehicle(3, 'buggy', 'atv-double'), { total: 200, perVehicle: 100, vehicles: 2 });
+  assert.deepEqual(quoteVehicle(4, 'buggy', 'buggy'), { total: 240, perVehicle: 120, vehicles: 2 });
 });
 
 test('3 vehicles or more use the "3 or more" price, with no upper limit', () => {
-  assert.deepEqual(quoteBuggy(5, 'buggy'), { total: 300, perVehicle: 100, vehicles: 3 });
-  assert.deepEqual(quoteBuggy(9, 'buggy-family'), { total: 420, perVehicle: 140, vehicles: 3 });
-  assert.deepEqual(quoteBuggy(50, 'atv'), { total: 3750, perVehicle: 75, vehicles: 50 });
+  assert.deepEqual(quoteVehicle(5, 'buggy', 'buggy'), { total: 300, perVehicle: 100, vehicles: 3 });
+  assert.deepEqual(quoteVehicle(9, 'buggy', 'buggy-family'), { total: 420, perVehicle: 140, vehicles: 3 });
+  assert.deepEqual(quoteVehicle(50, 'buggy', 'atv'), { total: 3750, perVehicle: 75, vehicles: 50 });
 });
 
 test('a cell on offer is read at the price outside its crossed-out <s>', () => {
@@ -91,4 +103,19 @@ test('no combo price without a base quote or an extra', () => {
   const prices = loadSitePrices();
   assert.equal(prices.comboTotal(null, 20, 2, 0), null);
   assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2, 0), null);
+});
+
+test('Can-Am routes: one Can-Am per 4 people, at the route price', () => {
+  assert.deepEqual(quoteVehicle(4, 'canam-b', 'route-b'), { total: 275, perVehicle: 275, vehicles: 1 });
+  assert.deepEqual(quoteVehicle(5, 'canam-b', 'route-b'), { total: 550, perVehicle: 275, vehicles: 2 });
+  assert.deepEqual(quoteVehicle(9, 'canam-b', 'route-b'), { total: 825, perVehicle: 275, vehicles: 3 });
+  assert.deepEqual(quoteVehicle(6, 'canam-e', 'route-e'), { total: 850, perVehicle: 425, vehicles: 2 });
+});
+
+test('the real combo table: extra per person by group size, and the Route E waterfall', () => {
+  const tables = realTables();
+  const combo = tables.find((table) => table.id === 'combo');
+  assert.deepEqual(combo.rows.map((row) => [row.min, row.max, row.cells[0]]), [[1, 2, 20], [3, 5, 15], [6, 14, 12], [15, 50, 10]]);
+  assert.deepEqual(tables.find((table) => table.id === 'canam-e').extras.map((extra) => extra.price), [50]);
+  assert.deepEqual(tables.find((table) => table.id === 'canam-c').rows.map((row) => row.cells[0]), [375]);
 });

@@ -914,3 +914,31 @@ test('a regular price that is not above the price charged stops the build', asyn
   const result = await build({ root, outDir: makeTempDir() });
   assert.ok(result.errors.some((error) => error.includes('regular price not above the price charged: damajagua: US$110 → US$120')), result.errors.join('\n'));
 });
+
+test('combos section: four combos, the extra per person and three Can-Am routes, in every main version', () => {
+  for (const file of MAIN_PAGES) {
+    const section = (read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/) || [''])[0];
+    assert.ok(section, `${file}: section`);
+    for (const id of ['city-buggy', 'buggy-beach', 'city-horse', 'horse-beach']) {
+      assert.ok(section.includes(`data-book="combo" data-book-combo="${id}"`), `${file}: ${id}`);
+    }
+    assert.ok(section.includes('data-prices="combo" data-pricing="combo" data-deposit-percent="50"'), `${file}: extra table`);
+    for (const [route, price] of [['b', 275], ['c', 375], ['e', 425]]) {
+      assert.ok(section.includes(`data-prices="canam-${route}" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50"`), `${file}: route ${route}`);
+      assert.ok(section.includes(`<td>US$${price}</td>`), `${file}: route ${route} price`);
+      assert.ok(section.includes(`src="${file === 'index.html' ? '' : '../'}assets/img/combo-route-${route}.webp"`), `${file}: route ${route} photo`);
+    }
+    assert.ok(section.includes('<tr data-option="waterfall" data-charge="extra">'), `${file}: waterfall`);
+    assert.equal((section.match(/data-price-from="horse\+combo">US\$70</g) || []).length, 2, `${file}: horseback combos from US$70`);
+    assert.equal((section.match(/data-price-from="combo">US\$10</g) || []).length, 2, `${file}: buggy combos + US$10`);
+    assert.ok(!/<s>|price-was|offer-badge/.test(section), `${file}: no year-end offer in the combos`);
+  }
+  const trips = graphOf(read('index.html')).filter((node) => node['@type'] === 'TouristTrip');
+  assert.equal(trips.length, 6, 'combos stay out of the JSON-LD');
+});
+
+test('the menu links the combos section on every page with the menu', () => {
+  for (const file of [...MAIN_PAGES, 'amber-cove-excursions/index.html', 'es/catamaran-puerto-plata/index.html']) {
+    assert.match(read(file), /href="[^"]*#combos" data-menu-link><span class="menu__label" data-i18n="nav\.combos">/, file);
+  }
+});
