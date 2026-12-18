@@ -11,7 +11,13 @@
  *   books the tour (a boat's fixed amount, or a share of the total for the other tours), which
  *   the message repeats. For a boat, the visitor can add the round-trip transport port ↔ Sosúa
  *   (switch off by default; price from the transfer table, more than its largest group = "we quote it").
- * - Pay with PayPal: for the tours booked with a share of the total (not boats), the [data-paypal] block under
+ * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, for a combo on a vehicle, the
+ *   vehicle or Can-Am route (each option names its price table in data-table), plus the Route E waterfall when the
+ *   chosen table has a per-vehicle extra. A combo costs its base (vehicles × price per vehicle, or the horseback price
+ *   per person), plus the extra per person of the data-pricing="combo" table, plus the extra per vehicle when booked
+ *   (SitePrices.comboTotal). Like the boats they depend on availability: the form shows a notice, offers no online
+ *   payment, and the message carries the 50% deposit of the combo table.
+ * - Pay with PayPal: for the tours booked with a share of the total (not boats, not combos), the [data-paypal] block under
  *   the estimate lets the visitor pick the deposit or the full price (both amounts shown). Hidden unless the block
  *   has a PayPal Client ID and a Formspree endpoint, and until paypal-checkout.js runs (enablePayPal), so it
  *   never shows without buttons. The payment itself is paypal-checkout.js, through
@@ -26,11 +32,12 @@
  *   server (only after an approved PayPal payment does paypal-checkout.js email the booking through
  *   Formspree) and nothing the visitor types is logged.
  * - "Book this tour" buttons ([data-book]) preselect their tour before jumping to the form;
- *   "Book this boat" buttons also carry data-book-boat and preselect the boat. Links from other
- *   pages (the port pages) do the same with ?tour=<id>&boat=<id> in the URL. Without ?tour=, a page
+ *   "Book this boat" buttons also carry data-book-boat and preselect the boat, and "Book this combo" buttons
+ *   data-book-combo. Links from other pages (the port pages) do the same with ?tour=<id>&boat=<id>&combo=<id> in the URL. Without ?tour=, a page
  *   can name its own tour with data-default-tour (the catamaran page: data-default-tour="catamaran").
  * - The photo next to the form follows the selection: the chosen boat or vehicle, else the tour
- *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches).
+ *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A combo shows
+ *   its base ("buggy:atv", "horse"), else "combo".
  * Dates: the earliest allowed date is "today" in Puerto Plata (America/Santo_Domingo), because
  * the tour happens there, whatever the visitor's own time zone is.
  */
@@ -85,6 +92,10 @@
   var BOAT_TOUR = 'catamaran';
   /** Tour priced per vehicle: its options are the vehicles of the "vehicle" field. */
   var VEHICLE_TOUR = 'buggy';
+  /** Tour made of two activities, priced on the combo of the "combo" field (src/partials/combos.html). */
+  var COMBO_TOUR = 'combo';
+  /** Price table of the combos' extra per person (data-pricing="combo"); it also holds their deposit percent. */
+  var COMBO_TABLE = 'combo';
 
   var tourSelect = form.elements.tour;
   var boatSelect = form.elements.boat;
@@ -95,12 +106,19 @@
   var ziplineField = form.querySelector('[data-zipline-field]');
   var transferInput = form.elements.transfer;
   var transferField = form.querySelector('[data-transfer-field]');
+  var comboSelect = form.elements.combo;
+  var comboField = form.querySelector('[data-combo-field]');
+  var comboVehicleSelect = form.elements.comboVehicle;
+  var comboVehicleField = form.querySelector('[data-combo-vehicle-field]');
+  var waterfallInput = form.elements.waterfall;
+  var waterfallField = form.querySelector('[data-waterfall-field]');
   var peopleInput = form.elements.people;
   var dateInput = form.elements.date;
   var estimateValue = form.querySelector('[data-estimate-value]');
   var estimateDetail = form.querySelector('[data-estimate-detail]');
   var estimateDeposit = form.querySelector('[data-estimate-deposit]');
   var boatNotice = form.querySelector('[data-boat-notice]');
+  var comboNotice = form.querySelector('[data-combo-notice]');
   var statusElement = form.querySelector('[data-form-status]');
   var emailButton = form.querySelector('[data-booking-email]');
   var payBlock = form.querySelector('[data-paypal]');
@@ -222,10 +240,12 @@
 
   /**
    * Price table that applies to the current selection: the chosen boat's table for the boat
-   * tour, otherwise the tour's own table.
-   * @returns {string} Table id (data-prices), e.g. "horse" or "boat-libreterre".
+   * tour, the combo table for a combo (its deposit percent; the price itself is comboQuote()'s), otherwise
+   * the tour's own table.
+   * @returns {string} Table id (data-prices), e.g. "horse", "boat-libreterre" or "combo".
    */
   function priceTableId() {
+    if (tourSelect.value === COMBO_TOUR) return COMBO_TABLE;
     return tourSelect.value === BOAT_TOUR ? 'boat-' + boatSelect.value : tourSelect.value;
   }
 
@@ -239,6 +259,47 @@
     var tourOptions = window.SitePrices.options(priceTableId());
     if (tourOptions.indexOf('zipline') > -1 && ziplineInput.checked) return 'zipline';
     return tourOptions.indexOf('basic') > -1 ? 'basic' : (tourOptions[0] || 'basic');
+  }
+
+  /**
+   * What the chosen combo is priced on (its data-combo-base): the vehicle or Can-Am route of the combo vehicle
+   * field (its table is that option's data-table), or a per-person tour (the table data-combo-base names).
+   * @returns {{tableId: string, option: string, vehicle: boolean}} Price table id, option (vehicle id or "basic")
+   *   and whether the base is a vehicle.
+   */
+  function comboBase() {
+    var base = comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-base');
+    if (base !== 'vehicle') return { tableId: base, option: 'basic', vehicle: false };
+    var vehicle = comboVehicleSelect.options[comboVehicleSelect.selectedIndex];
+    return { tableId: vehicle.getAttribute('data-table'), option: vehicle.value, vehicle: true };
+  }
+
+  /**
+   * Whether the combo's per-vehicle extra (the Route E waterfall) is booked: a combo on a vehicle whose table has
+   * one, with the switch on. The only source for the price, its detail and the message, so a switch left on for
+   * another route or a horseback combo never adds anything.
+   * @returns {boolean} True when the extra is added.
+   */
+  function waterfallActive() {
+    if (tourSelect.value !== COMBO_TOUR) return false;
+    var base = comboBase();
+    return base.vehicle && window.SitePrices.vehicleExtra(base.tableId) !== null && waterfallInput.checked;
+  }
+
+  /**
+   * Price of a combo for a group: its base, plus the extra per person, plus the per-vehicle extra when booked.
+   * @param {number} count - Group size (1 to MAX_PEOPLE).
+   * @returns {{state: string, price?: Object, count?: number, max?: number|null}} Same shape as currentQuote():
+   *   "priced" (price = SitePrices.comboTotal() result) or "large" (no row covers that group).
+   */
+  function comboQuote(count) {
+    var prices = window.SitePrices;
+    var base = comboBase();
+    var extra = prices.quote(COMBO_TABLE, count, 'basic');
+    var price = prices.comboTotal(prices.quote(base.tableId, count, base.option), extra && extra.perPerson, count,
+      waterfallActive() ? prices.vehicleExtra(base.tableId).price : 0);
+    if (!price) return { state: 'large', max: prices.maxPeople(COMBO_TABLE) };
+    return { state: 'priced', price: price, count: count };
   }
 
   /**
@@ -332,6 +393,7 @@
     // Above the form's limit no price is shown (vehicle and boat tables have no upper row, so they
     // would price any group, while sending says "1 to 50"): the group is quoted on request instead.
     if (count > MAX_PEOPLE) return { state: 'large', max: MAX_PEOPLE };
+    if (tourSelect.value === COMBO_TOUR) return comboQuote(count);
     var tableId = priceTableId();
     if (!window.SitePrices.options(tableId).length) return { state: 'quote' };
     var price = window.SitePrices.quote(tableId, count, currentOption());
@@ -353,11 +415,25 @@
    * @param {Object} price - SitePrices.quote() result.
    * @param {number} count - Group size.
    * @returns {string} e.g. "US$65 por persona × 8 personas", "3 × Buggy · US$100 por vehículo
-   *   (5 personas)", "Barco privado completo, hasta 15 personas" or "US$1,000 por el barco + 2 ×
-   *   US$25 por persona adicional".
+   *   (5 personas)", "Barco privado completo, hasta 15 personas", "US$1,000 por el barco + 2 ×
+   *   US$25 por persona adicional" or, for a combo on a vehicle, "2 × Can-Am · Ruta E · Jamao (4 h) · US$425 por
+   *   vehículo + 6 × US$12 por persona + 2 × US$50 cascada" (a horseback combo reads like a per-person tour).
    */
   function priceDetail(price, count) {
     var format = window.SitePrices.format;
+    if (price.extraPerPerson !== undefined && price.vehicles) {
+      var detail = fill(t('booking.estimate.comboVehicle'), {
+        count: price.vehicles,
+        vehicle: comboVehicleSelect.options[comboVehicleSelect.selectedIndex].textContent.trim(),
+        price: format(price.perVehicle),
+        persons: count,
+        extra: format(price.extraPerPerson)
+      });
+      if (price.addonPerVehicle > 0) {
+        detail += ' ' + fill(t('booking.estimate.comboAddon'), { count: price.vehicles, price: format(price.addonPerVehicle) });
+      }
+      return detail;
+    }
     if (price.perPerson !== null) {
       return format(price.perPerson) + ' ' + t('price.perPerson') + ' × ' + peopleLabel(count);
     }
@@ -427,6 +503,10 @@
     var wanted = [tour, 'default'];
     if (tour === BOAT_TOUR) wanted.unshift(tour + ':' + boatSelect.value);
     if (tour === VEHICLE_TOUR) wanted.unshift(tour + ':' + vehicleSelect.value);
+    if (tour === COMBO_TOUR) {
+      var base = comboBase();
+      wanted = [base.tableId + ':' + base.option, base.tableId, tour, 'default'];
+    }
     var shown = null;
     for (var i = 0; i < wanted.length && !shown; i++) {
       for (var j = 0; j < photos.length && !shown; j++) {
@@ -439,8 +519,8 @@
   }
 
   /**
-   * Refreshes the boat and vehicle fields, the zipline and transport switches, the boats' availability notice,
-   * the photo and the live estimate.
+   * Refreshes the boat, vehicle and combo fields, the zipline, transport and waterfall switches, the availability
+   * notices (boats, combos), the photo and the live estimate.
    * @returns {void}
    */
   function renderEstimate() {
@@ -448,6 +528,11 @@
     boatField.hidden = tourSelect.value !== BOAT_TOUR;
     boatNotice.hidden = tourSelect.value !== BOAT_TOUR;
     vehicleField.hidden = tourSelect.value !== VEHICLE_TOUR;
+    var isCombo = tourSelect.value === COMBO_TOUR;
+    comboField.hidden = !isCombo;
+    comboNotice.hidden = !isCombo;
+    comboVehicleField.hidden = !isCombo || !comboBase().vehicle;
+    waterfallField.hidden = comboVehicleField.hidden || window.SitePrices.vehicleExtra(comboBase().tableId) === null;
     // Only for a boat, and only when the page has the transport price table.
     transferField.hidden = tourSelect.value !== BOAT_TOUR || window.SitePrices.transferMax() === null;
     ziplineField.hidden = window.SitePrices.options(priceTableId()).indexOf('zipline') === -1;
@@ -496,12 +581,12 @@
 
   /**
    * Amounts the visitor can pay online for the current selection. Only a share-of-the-total deposit is
-   * paid online: boats (fixed deposit) are confirmed first.
+   * paid online: boats (fixed deposit) and combos (both activities must be free) are confirmed first.
    * @returns {{deposit: number, total: number, percent: number}|null} USD amounts and the deposit percent, or
-   *   null for boats, groups without a price, or once the booking is paid.
+   *   null for boats, combos, groups without a price, or once the booking is paid.
    */
   function payableAmounts() {
-    if (paidResult) return null;
+    if (paidResult || tourSelect.value === COMBO_TOUR) return null;
     var percent = window.SitePrices.depositPercent(priceTableId());
     var total = quotedTotal(currentQuote());
     if (percent === null || total === null) return null;
@@ -547,9 +632,10 @@
   }
 
   /**
-   * Names what is being booked, in the message language: the tour plus the boat or vehicle and
-   * the zipline choice when the form shows those fields.
-   * @returns {string} e.g. "Buggies y ATV — Buggy" or "Charcos de Damajagua (con zipline)".
+   * Names what is being booked, in the message language: the tour plus the boat, vehicle or combo (and its
+   * vehicle) and the zipline or waterfall choice when the form shows those fields.
+   * @returns {string} e.g. "Buggies y ATV — Buggy", "Charcos de Damajagua (con zipline)" or "Combos (dos
+   *   actividades) — Buggy + Beach Day — Can-Am · Ruta E · Jamao (4 h) (con la cascada)".
    */
   function messageTourName() {
     var tourName = messageText(tourSelect.options[tourSelect.selectedIndex]);
@@ -558,6 +644,15 @@
     }
     if (!vehicleField.hidden) {
       tourName += ' — ' + messageText(vehicleSelect.options[vehicleSelect.selectedIndex]);
+    }
+    if (!comboField.hidden) {
+      tourName += ' — ' + messageText(comboSelect.options[comboSelect.selectedIndex]);
+    }
+    if (!comboVehicleField.hidden) {
+      tourName += ' — ' + messageText(comboVehicleSelect.options[comboVehicleSelect.selectedIndex]);
+    }
+    if (!waterfallField.hidden) {
+      tourName += ' (' + tm(waterfallActive() ? 'booking.msg.withWaterfall' : 'booking.msg.withoutWaterfall') + ')';
     }
     if (!ziplineField.hidden) {
       tourName += ' (' + tm(ziplineInput.checked ? 'booking.msg.withZipline' : 'booking.msg.withoutZipline') + ')';
@@ -576,7 +671,11 @@
     var result = currentQuote();
     var format = window.SitePrices.format;
     var priceLine = tm('booking.msg.toConfirm');
-    if (result.state === 'priced' && result.price.perPerson !== null) {
+    if (result.state === 'priced' && result.price.extraPerPerson !== undefined && result.price.vehicles) {
+      priceLine = fill(tm('booking.msg.comboVehicle'), {
+        price: format(result.price.perVehicle), extra: format(result.price.extraPerPerson), total: format(result.price.total)
+      });
+    } else if (result.state === 'priced' && result.price.perPerson !== null) {
       priceLine = format(result.price.perPerson) + ' ' + tm('price.perPerson') + ', ' + tm('booking.msg.total') + ' ' + format(result.price.total);
     } else if (result.state === 'priced' && result.price.vehicles) {
       priceLine = fill(tm('booking.msg.perVehicle'), { price: format(result.price.perVehicle), total: format(result.price.total) });
@@ -718,22 +817,24 @@
   }
 
   /**
-   * Preselects a tour (and, for the catamaran or yacht, a boat) and refreshes the estimate.
-   * Ids the form does not offer are ignored.
+   * Preselects a tour (and, for the catamaran or yacht, a boat; for the combos, a combo) and refreshes the
+   * estimate. Ids the form does not offer are ignored (the field keeps its value: the first combo on page load).
    * @param {string|null} tourId - Tour option value, e.g. "damajagua".
    * @param {string|null} boatId - Boat option value, e.g. "libreterre".
+   * @param {string|null} [comboId] - Combo option value, e.g. "city-buggy".
    * @returns {boolean} True when the form offers that tour (and it is now selected).
    */
-  function preselect(tourId, boatId) {
+  function preselect(tourId, boatId, comboId) {
     if (!hasOption(tourSelect, tourId)) return false;
     tourSelect.value = tourId;
     if (hasOption(boatSelect, boatId)) boatSelect.value = boatId;
+    if (hasOption(comboSelect, comboId)) comboSelect.value = comboId;
     renderEstimate();
     return true;
   }
 
   /**
-   * Preselects the tour named in the URL (?tour=<id>&boat=<id>), as the port pages link here; when
+   * Preselects the tour named in the URL (?tour=<id>&boat=<id>&combo=<id>), as the port pages link here; when
    * the URL names none, the page's own tour (data-default-tour, e.g. on the catamaran page).
    * @returns {void}
    */
@@ -741,15 +842,17 @@
     var holder = document.querySelector('[data-default-tour]');
     var tourId = null;
     var boatId = null;
+    var comboId = null;
     try {
       var params = new URLSearchParams(window.location.search);
       tourId = params.get('tour');
       boatId = params.get('boat');
+      comboId = params.get('combo');
     } catch (error) {
       // Very old browsers without URLSearchParams: only the page default applies.
     }
     // A missing or unknown ?tour= falls back to the page's own tour (if it has one).
-    if (!preselect(tourId, boatId) && holder) preselect(holder.getAttribute('data-default-tour'), boatId);
+    if (!preselect(tourId, boatId, comboId) && holder) preselect(holder.getAttribute('data-default-tour'), boatId);
   }
 
   // The Boat field follows the boat the visitor is looking at in the picker (boat-tabs.js fires
@@ -765,11 +868,13 @@
     renderEstimate();
   });
 
-  // "Book this tour" / "Book this boat" buttons preselect their tour (and boat); the link itself
-  // then scrolls to the form.
+  // "Book this tour" / "Book this boat" / "Book this combo" buttons preselect their tour (and boat or combo); the
+  // link itself then scrolls to the form.
   document.addEventListener('click', function (event) {
     var button = event.target.closest('[data-book]');
-    if (button) preselect(button.getAttribute('data-book'), button.getAttribute('data-book-boat'));
+    if (button) {
+      preselect(button.getAttribute('data-book'), button.getAttribute('data-book-boat'), button.getAttribute('data-book-combo'));
+    }
   });
 
   /**

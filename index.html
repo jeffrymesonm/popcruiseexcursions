@@ -1352,6 +1352,7 @@
                 <option value="buggy" data-i18n="tours.buggy.title">Buggies &amp; ATVs</option>
                 <option value="beach" data-i18n="tours.beach.title">Playa Dorada Beach Day</option>
                 <option value="catamaran" data-i18n="tours.catamaran.title">Private catamaran or yacht</option>
+                <option value="combo" data-i18n="combos.option">Combos (two activities)</option>
               </select>
             </div>
 
@@ -1376,6 +1377,35 @@
                 <option value="buggy-family" data-i18n="tours.buggy.buggy-family">Family buggy</option>
               </select>
             </div>
+
+            <div class="field" data-combo-field hidden>
+              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
+              <select class="field__input field__input--select" id="booking-combo" name="combo">
+                <option value="city-buggy" data-combo-base="vehicle" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="buggy-beach" data-combo-base="vehicle" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Horseback Riding</option>
+                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Horseback Riding + Beach Day</option>
+              </select>
+            </div>
+
+            <div class="field" data-combo-vehicle-field hidden>
+              <label class="field__label" for="booking-combo-vehicle" data-i18n="booking.comboVehicle">Vehicle or Can-Am route</label>
+              <select class="field__input field__input--select" id="booking-combo-vehicle" name="comboVehicle">
+                <option value="atv" data-table="buggy" data-i18n="tours.buggy.atv">Single ATV</option>
+                <option value="atv-double" data-table="buggy" data-i18n="tours.buggy.atv-double">Double ATV</option>
+                <option value="buggy" data-table="buggy" data-i18n="tours.buggy.buggy">Buggy</option>
+                <option value="buggy-family" data-table="buggy" data-i18n="tours.buggy.buggy-family">Family buggy</option>
+                <option value="route-b" data-table="canam-b" data-i18n="combos.route-b.option">Can-Am · Route B (2 h)</option>
+                <option value="route-c" data-table="canam-c" data-i18n="combos.route-c.option">Can-Am · Route C (3 h)</option>
+                <option value="route-e" data-table="canam-e" data-i18n="combos.route-e.option">Can-Am · Route E · Jamao (4 h)</option>
+              </select>
+            </div>
+
+            <label class="switch" data-waterfall-field hidden>
+              <input class="switch__input" type="checkbox" name="waterfall">
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+              <span class="switch__label" data-i18n="booking.waterfall">Add the waterfall (Route E only)</span>
+            </label>
 
             <label class="switch" data-zipline-field>
               <input class="switch__input" type="checkbox" name="zipline">
@@ -1425,6 +1455,7 @@
                 <p class="estimate__detail" data-estimate-detail></p>
                 <p class="estimate__deposit" data-estimate-deposit hidden></p>
                 <p class="estimate__notice" data-boat-notice data-i18n="booking.boatNotice" hidden>Subject to availability: send us your booking on WhatsApp or by email and we’ll confirm the boat is free on your date before you pay the deposit.</p>
+                <p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>Subject to availability: send us your booking on WhatsApp or by email and we’ll confirm both activities on your date before you pay the deposit.</p>
               </div>
               <div class="estimate__pay" data-paypal data-paypal-client-id="BAA3_hAuFKz1WLXkOsfir17jTVtriMKlp4U9GM4uQ-QhSAYZBRxxplEnQAGLF2SFW2aJqYzp2-8eNAZFkE" data-formspree-endpoint="https://formspree.io/f/xzerjbpg" hidden>
                 <fieldset class="estimate__pay-choice">
@@ -1472,6 +1503,7 @@
           <img data-booking-photo="buggy:buggy" src="assets/img/tour-buggy.webp" alt="Red two-seat buggy on a grey-sand beach" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="buggy:buggy-family" src="assets/img/tour-buggy-family.webp" alt="Red four-seat family buggy on a grey-sand beach" data-i18n-alt="tours.buggy.alt5" width="1280" height="853" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="beach" src="assets/img/tour-beach.webp" alt="White loungers and green umbrellas facing the sea at Playa Dorada" data-i18n-alt="tours.beach.alt" width="1030" height="786" loading="lazy" decoding="async" hidden>
+          <img data-booking-photo="combo" src="assets/img/tour-buggy.webp" alt="Red two-seat buggy on a grey-sand beach" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="catamaran:viking" src="assets/img/boat-viking.webp" alt="White Viking yacht anchored in turquoise water" data-i18n-alt="boats.viking.alt" width="1000" height="750" loading="lazy" decoding="async" style="--focus: 62% 50%" hidden>
           <img data-booking-photo="catamaran:yacht-jacuzzi" src="assets/img/boat-yacht-jacuzzi.webp" alt="Blue-hulled yacht anchored off the coast" data-i18n-alt="boats.yacht-jacuzzi.alt" width="722" height="1000" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="catamaran:fp43" src="assets/img/boat-fp43.webp" alt="White catamaran sailing off the Puerto Plata coast, seen from the air" data-i18n-alt="boats.fp43.alt" width="720" height="960" loading="lazy" decoding="async" hidden>
@@ -1550,7 +1582,7 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="assets/js/translations.js?v=a2f3a137" defer></script>
+  <script src="assets/js/translations.js?v=5cdc7329" defer></script>
   <script src="assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="assets/js/hero-slides.js?v=36998a75" defer></script>
@@ -1563,7 +1595,7 @@
   <script src="assets/js/reveal.js?v=b6e3c9c3" defer></script>
   <script src="assets/js/whatsapp.js?v=660d3e5a" defer></script>
   <script src="assets/js/prices.js?v=2f5e5058" defer></script>
-  <script src="assets/js/booking.js?v=48c52c6b" defer></script>
+  <script src="assets/js/booking.js?v=c350a282" defer></script>
   <script src="assets/js/paypal-checkout.js?v=611e46f9" defer></script>
   <script src="assets/js/footer-year.js?v=d34a11d1" defer></script>
 </body>

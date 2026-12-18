@@ -15,7 +15,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { build, assetVersion } from '../build.mjs';
 import { parsePriceTables, minPrice, formatUsd } from '../lib/prices.mjs';
-import { PAGES } from '../site.config.mjs';
+import { PAGES, DICTIONARY_FILES } from '../site.config.mjs';
+import { loadDictionaries } from '../lib/dictionaries.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGIN = 'https://popcruiseexcursions.com';
@@ -940,5 +941,38 @@ test('combos section: four combos, the extra per person and three Can-Am routes,
 test('the menu links the combos section on every page with the menu', () => {
   for (const file of [...MAIN_PAGES, 'amber-cove-excursions/index.html', 'es/catamaran-puerto-plata/index.html']) {
     assert.match(read(file), /href="[^"]*#combos" data-menu-link><span class="menu__label" data-i18n="nav\.combos">/, file);
+  }
+});
+
+test('booking form: combos with their combo, vehicle or route, waterfall and availability notice', () => {
+  const options = (html, id) => [...((html.match(new RegExp(`<select[^>]*id="${id}"[\\s\\S]*?</select>`)) || [''])[0])
+    .matchAll(/<option value="([^"]+)"([^>]*)>/g)];
+  const attr = (attrs, name) => (attrs.match(new RegExp(`${name}="([^"]+)"`)) || [])[1];
+  for (const file of ['es/index.html', 'fr/index.html', 'puerto-plata-catamaran/index.html']) {
+    const html = read(file);
+    assert.ok(options(html, 'booking-tour').some(([, value]) => value === 'combo'), `${file}: combo tour`);
+    assert.deepEqual(options(html, 'booking-combo').map(([, value, attrs]) => [value, attr(attrs, 'data-combo-base')]),
+      [['city-buggy', 'vehicle'], ['buggy-beach', 'vehicle'], ['city-horse', 'horse'], ['horse-beach', 'horse']], file);
+    assert.deepEqual(options(html, 'booking-combo-vehicle').map(([, value, attrs]) => [value, attr(attrs, 'data-table')]),
+      [['atv', 'buggy'], ['atv-double', 'buggy'], ['buggy', 'buggy'], ['buggy-family', 'buggy'],
+        ['route-b', 'canam-b'], ['route-c', 'canam-c'], ['route-e', 'canam-e']], file);
+    for (const hidden of ['<div class="field" data-combo-field hidden>', '<div class="field" data-combo-vehicle-field hidden>',
+      '<label class="switch" data-waterfall-field hidden>', '<p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>']) {
+      assert.ok(html.includes(hidden), `${file}: ${hidden}`);
+    }
+    for (const id of ['combo', 'canam-b', 'canam-c', 'canam-e']) assert.ok(html.includes(`data-prices="${id}"`), `${file}: table ${id}`);
+    assert.ok(html.includes('data-booking-photo="combo"'), `${file}: combo photo`);
+  }
+  for (const [file, start] of [['es/index.html', 'Sujeto a disponibilidad'], ['index.html', 'Subject to availability'],
+    ['fr/index.html', 'Sous réserve de disponibilité'], ['it/index.html', 'Soggetto a disponibilità']]) {
+    const notice = (read(file).match(/data-combo-notice[^>]*>([^<]*)</) || [])[1] || '';
+    assert.ok(notice.startsWith(start), `${file}: combo notice in the page language, got "${notice}"`);
+  }
+  const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
+  for (const lang of ['es', 'en', 'fr', 'it']) {
+    for (const key of ['booking.estimate.comboVehicle', 'booking.estimate.comboAddon']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
+  }
+  for (const lang of ['es', 'en']) {
+    for (const key of ['booking.msg.comboVehicle', 'booking.msg.withWaterfall', 'booking.msg.withoutWaterfall']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
   }
 });
