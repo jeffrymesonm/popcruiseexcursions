@@ -14,7 +14,7 @@
   French in translations-fr.js and Italian in translations-it.js (WhatsApp messages from FR/IT go out in English).
   A key without a translation stops the build.
   Prices live ONLY in the .prices tables of this page: the per-person ones below and the boat ones in
-  src/partials/boats.html (card 06, included below and on the catamaran page). The build (tools/lib/prices.mjs),
+  src/partials/boats.html (card 07, included below and on the catamaran page). The build (tools/lib/prices.mjs),
   prices.js and booking.js read them from there.
   Five kinds of table: per person (default), data-pricing="charter" (one per boat in the
   "catamaran or yacht" card: a flat price for the whole boat up to the "flat" row's data-max, plus
@@ -128,6 +128,7 @@
           <li data-i18n="marquee.2">City Tour Puerto Plata</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.3">Cabalgatas</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.4">Buggies y ATV</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
+          <li data-i18n="marquee.7">Tours en Can-Am</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.6">Catamarán o yate privado</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.5">Playa Dorada</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
         </ul>
@@ -136,6 +137,7 @@
           <li data-i18n="marquee.2">City Tour Puerto Plata</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.3">Cabalgatas</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.4">Buggies y ATV</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
+          <li data-i18n="marquee.7">Tours en Can-Am</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.6">Catamarán o yate privado</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
           <li data-i18n="marquee.5">Playa Dorada</li><li class="marquee__star"><svg><use href="#icon-asterisk"/></svg></li>
         </ul>
@@ -165,7 +167,7 @@
             <p class="about__lead" data-i18n="about.lead">Puerto Plata Cruise Excursions es un operador local de excursiones en Puerto Plata, República Dominicana. Recogemos a los pasajeros de crucero en Amber Cove y Taíno Bay, organizamos el día según la hora del barco y atendemos en español e inglés.</p>
             <ul class="checks about__facts">
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="about.fact.1">Recogida en Amber Cove y Taíno Bay</span></li>
-              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span><span data-i18n="about.fact.2">6 excursiones desde</span> <span data-price-from="all">US$12</span> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span><span data-i18n="about.fact.2">7 excursiones desde</span> <span data-price-from="all">US$12</span> <span data-i18n="price.perPerson">por persona</span></span></li>
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="hero.card.2">Servicio en español e inglés</span></li>
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><a class="about__link" href="https://wa.me/18296277733" target="_blank" rel="noopener" data-wa-link data-i18n="about.fact.4">Reservas por WhatsApp: +1 (829) 627-7733</a></li>
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><a class="about__link" href="mailto:popcruiseexcursions@gmail.com" data-i18n="about.fact.5">Reservas por correo: popcruiseexcursions@gmail.com</a></li>
@@ -256,6 +258,13 @@
               <p class="spot__info"><span data-i18n="spots.beach.info">Sombrilla, tumbona y 4 horas de playa</span> · <span data-i18n="price.from">desde</span> <span data-price-from="beach">US$15</span></p>
             </li>
             <li class="spot spot--6">
+              <a class="spot__card" href="#tour-canam">
+                <img src="assets/img/spot-canam.webp" alt="" width="290" height="362" loading="lazy" decoding="async">
+                <span class="spot__name" data-i18n="tours.canam.short">Can-Am</span>
+              </a>
+              <p class="spot__info"><span data-i18n="spots.canam.info">5 rutas por ríos y playas</span> · <span data-i18n="price.from">desde</span> <span data-price-from="canam">US$275</span> <span data-i18n="price.perVehicle">por vehículo</span></p>
+            </li>
+            <li class="spot spot--7">
               <a class="spot__card" href="#tour-catamaran">
                 <img src="assets/img/spot-catamaran.webp" alt="" width="720" height="900" loading="lazy" decoding="async">
                 <span class="spot__name" data-i18n="tours.catamaran.short">Catamarán o yate</span>
@@ -276,7 +285,7 @@
       <div class="container">
         <header class="section-head" data-reveal>
           <h2 class="section-head__title" id="tours-title" data-i18n="tours.title">Precios claros, aventuras de verdad</h2>
-          <p class="section-head__lead" data-i18n="tours.lead">Precios en dólares (USD), por persona; los buggies y ATV, por vehículo, y los barcos se alquilan completos. Mientras más grande el grupo, menor el precio.</p>
+          <p class="section-head__lead" data-i18n="tours.lead">Precios en dólares (USD), por persona; los buggies, ATV y Can-Am, por vehículo, y los barcos se alquilan completos. Mientras más grande el grupo, menor el precio.</p>
         </header>
         <ol class="stack" data-stack>
 
@@ -546,8 +555,80 @@
             </div>
           </li>
 
+          <!-- 06 · Can-Am tours: priced per Can-Am by their hours. The prices live in the tables of the five routes
+               (src/partials/canam.html): this card reads one route of each duration. Its photos are the client's whole graphics
+               (tours menu and routes), so each one sits in a .photo-frame: whole, on a blurred copy of itself that fills the
+               box (gallery.js switches frames like photos). -->
+          <li class="tour-card" id="tour-canam" data-stack-card>
+            <div class="tour-card__text">
+              <div class="tour-card__top">
+                <span class="tour-card__index" aria-hidden="true">(06)</span>
+                <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="canam">US$275</strong> <span data-i18n="price.perVehicle">por vehículo</span></span>
+              </div>
+              <div>
+                <h3 class="tour-card__title" data-i18n="tours.canam.title">Tours en Can-Am</h3>
+                <p class="tour-card__desc" data-i18n="tours.canam.desc">Cruza ríos, playas y caminos de campo en un Can-Am para hasta 4 personas. Elige entre 5 rutas de 2, 3 o 4 horas.</p>
+              </div>
+              <div class="rates">
+                <p class="rates__unit" data-i18n="canam.unit">Precio por Can-Am, hasta 4 personas</p>
+                <ul>
+                  <li><span data-i18n="canam.route-a.time">2 horas</span> <strong data-price-from="canam-a">US$275</strong></li>
+                  <li><span data-i18n="canam.route-c.time">3 horas</span> <strong data-price-from="canam-c">US$375</strong></li>
+                  <li><span data-i18n="canam.route-e.time">4 horas</span> <strong data-price-from="canam-e">US$425</strong></li>
+                </ul>
+              </div>
+              <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
+                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transporte ida y vuelta desde el puerto</span></li>
+                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="canam.inc1">Guía y casco</span></li>
+                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="canam.inc2">Agua y nevera con hielo</span></li>
+              </ul>
+              <div class="tour-card__actions">
+                <a class="btn btn--sun" href="#booking" data-book="canam" data-i18n="tours.book">Reservar este tour</a>
+                <a class="btn btn--primary" href="#canam" data-i18n="canam.see">Ver las 5 rutas</a>
+                <p class="tour-card__note" data-i18n="canam.note">Sujeto a disponibilidad: se reserva con el 50% del total, después de confirmarte.</p>
+              </div>
+            </div>
+            <div class="tour-card__visual">
+              <div class="tour-card__media" data-photos="canam">
+                <div class="photo-frame" data-photo="1">
+                  <img class="photo-frame__bg" src="assets/img/tour-canam-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/tour-canam.webp" srcset="assets/img/tour-canam-640.webp 640w, assets/img/tour-canam.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Menú de tours en Can-Am según su duración: 2, 3 y 4 horas" data-i18n-alt="tours.canam.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <div class="photo-frame" data-photo="2" hidden>
+                  <img class="photo-frame__bg" src="assets/img/canam-route-a-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/canam-route-a.webp" srcset="assets/img/canam-route-a-640.webp 640w, assets/img/canam-route-a.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta A en Can-Am, 2 horas: mapa del recorrido y fotos de la Represa Madre Vieja y el Río Martinico" data-i18n-alt="canam.route-a.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <div class="photo-frame" data-photo="3" hidden>
+                  <img class="photo-frame__bg" src="assets/img/canam-route-b-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/canam-route-b.webp" srcset="assets/img/canam-route-b-640.webp 640w, assets/img/canam-route-b.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta B en Can-Am, 2 horas: mapa del recorrido y fotos de Playa Bergantín y el Río Los Ciruelos" data-i18n-alt="canam.route-b.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <div class="photo-frame" data-photo="4" hidden>
+                  <img class="photo-frame__bg" src="assets/img/canam-route-c-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/canam-route-c.webp" srcset="assets/img/canam-route-c-640.webp 640w, assets/img/canam-route-c.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta C en Can-Am, 3 horas: mapa del recorrido y fotos de Playa Bergantín, el Río Los Ciruelos y el Río Martinico" data-i18n-alt="canam.route-c.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <div class="photo-frame" data-photo="5" hidden>
+                  <img class="photo-frame__bg" src="assets/img/canam-route-d-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/canam-route-d.webp" srcset="assets/img/canam-route-d-640.webp 640w, assets/img/canam-route-d.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta D en Can-Am, 4 horas: mapa del recorrido y fotos de Playa Bergantín, el Río Martinico, la Represa Madre Vieja y el Río Los Ciruelos" data-i18n-alt="canam.route-d.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <div class="photo-frame" data-photo="6" hidden>
+                  <img class="photo-frame__bg" src="assets/img/canam-route-e-640.webp" alt="" width="640" height="360" loading="lazy" decoding="async">
+                  <img src="assets/img/canam-route-e.webp" srcset="assets/img/canam-route-e-640.webp 640w, assets/img/canam-route-e.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta E en Can-Am a Jamao, 4 horas: mapa del recorrido y fotos de los ríos El Paraíso y Las Espinas, la represa, el chorro y la cascada opcional" data-i18n-alt="canam.route-e.alt" width="1344" height="756" loading="lazy" decoding="async">
+                </div>
+                <span class="tour-card__kicker" data-i18n="tours.canam.kicker">Adrenalina · Ríos</span>
+              </div>
+              <div class="thumbs" role="group" aria-label="Fotos de la excursión" data-i18n-aria-label="tours.photos" data-shots="canam">
+                <button class="thumb" type="button" aria-pressed="true" data-shot="1"><img src="assets/img/tour-canam-1-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 1</span></button>
+                <button class="thumb" type="button" aria-pressed="false" data-shot="2"><img src="assets/img/tour-canam-2-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 2</span></button>
+                <button class="thumb" type="button" aria-pressed="false" data-shot="3"><img src="assets/img/tour-canam-3-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 3</span></button>
+                <button class="thumb" type="button" aria-pressed="false" data-shot="4"><img src="assets/img/tour-canam-4-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 4</span></button>
+                <button class="thumb" type="button" aria-pressed="false" data-shot="5"><img src="assets/img/tour-canam-5-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 5</span></button>
+                <button class="thumb" type="button" aria-pressed="false" data-shot="6"><img src="assets/img/tour-canam-6-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 6</span></button>
+              </div>
+            </div>
+          </li>
+
           <!--
-            06 · Private catamaran or yacht: six boats, one .boat-panel each. Kept as the LAST card: it is
+            07 · Private catamaran or yacht: six boats, one .boat-panel each. Kept as the LAST card: it is
             taller than the screen, and a card stacked after it would cover its lower half.
             Each panel has its own charter table (data-prices="boat-<id>", grouped by data-tour="catamaran"
             for the "from" price): the data-charge="flat" row is the whole boat up to its data-max, the
@@ -560,6 +641,8 @@
         </ol>
       </div>
     </section>
+
+{{include:canam.html}}
 
 {{include:combos.html}}
 
@@ -717,7 +800,7 @@
               </h3>
               <div class="faq__panel" id="faq-a3" role="region" aria-labelledby="faq-q3">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.3.a">El precio por persona depende de cuántos viajan juntos: de 1 a 2, de 3 a 5, de 6 a 14 o de 15 a 50 personas. Mientras más grande el grupo, menos paga cada uno. Los buggies y ATV se cobran por vehículo, y salen más baratos desde 3 vehículos. Los catamaranes y yates son distintos: se alquila el barco completo por un precio fijo para hasta 15 o 20 personas, según el barco, y cada persona adicional paga un extra.</p>
+                  <p class="faq__answer" data-i18n="faq.3.a">El precio por persona depende de cuántos viajan juntos: de 1 a 2, de 3 a 5, de 6 a 14 o de 15 a 50 personas. Mientras más grande el grupo, menos paga cada uno. Los buggies, ATV y Can-Am se cobran por vehículo; los buggies y ATV salen más baratos desde 3 vehículos. Los catamaranes y yates son distintos: se alquila el barco completo por un precio fijo para hasta 15 o 20 personas, según el barco, y cada persona adicional paga un extra.</p>
                 </div>
               </div>
             </div>
@@ -797,7 +880,7 @@
               </h3>
               <div class="faq__panel" id="faq-a11" role="region" aria-labelledby="faq-q11">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y los combos, y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones también puedes pagar el total por adelantado. Los combos y los barcos se confirman primero: pagas el depósito cuando te confirmamos la disponibilidad.</p>
+                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y los combos, y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones también puedes pagar el total por adelantado. Los tours en Can-Am, los combos y los barcos se confirman primero: pagas el depósito cuando te confirmamos la disponibilidad.</p>
                 </div>
               </div>
             </div>

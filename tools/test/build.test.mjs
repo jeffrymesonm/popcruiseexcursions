@@ -231,14 +231,16 @@ test('from prices are filled without JavaScript', () => {
   assert.ok(html.includes('data-price-from="catamaran">US$900<'));
 });
 
-test('JSON-LD describes the business, six tours and the FAQ', () => {
+test('JSON-LD describes the business, seven tours and the FAQ', () => {
   const graph = graphOf(read('index.html'));
   const business = graph.find((node) => node['@type'] === 'TravelAgency');
   assert.equal(business['@id'], 'https://popcruiseexcursions.com/#org');
   assert.equal(business.priceRange, 'US$12–US$1,300');
   assert.equal(business.paymentAccepted, 'PayPal, Zelle, Cash App');
   const trips = graph.filter((node) => node['@type'] === 'TouristTrip');
-  assert.equal(trips.length, 6);
+  assert.equal(trips.length, 7);
+  const canam = trips.find((trip) => trip['@id'].endsWith('#tour-canam'));
+  assert.deepEqual([canam.offers.lowPrice, canam.offers.highPrice, canam.offers.offerCount], [275, 425, 5]);
   const falls = trips.find((trip) => trip['@id'].endsWith('#tour-damajagua'));
   assert.equal(falls.offers.lowPrice, 50);
   assert.equal(falls.offers.highPrice, 120);
@@ -894,7 +896,7 @@ test('year-end offer: every card with a crossed-out price shows the badge, and o
   for (const file of MAIN_PAGES) {
     // One piece per card: from its <li> to the next card, the last one up to the end of the tours section.
     const cards = read(file).split(/(?=<li class="tour-card[^"]*" id="tour-)/).slice(1).map((piece) => piece.split('</section>')[0]);
-    assert.equal(cards.length, 6, `${file}: six tour cards`);
+    assert.equal(cards.length, 7, `${file}: seven tour cards`);
     for (const card of cards) {
       const id = card.match(/id="(tour-[^"]+)"/)[1];
       const onOffer = /<td><s>/.test(card);
@@ -916,26 +918,21 @@ test('a regular price that is not above the price charged stops the build', asyn
   assert.ok(result.errors.some((error) => error.includes('regular price not above the price charged: damajagua: US$110 → US$120')), result.errors.join('\n'));
 });
 
-test('combos section: four combos, the extra per person and five Can-Am routes, in every main version', () => {
+test('combos section: four combos and the extra per person, in every main version', () => {
   for (const file of MAIN_PAGES) {
     const section = (read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/) || [''])[0];
     assert.ok(section, `${file}: section`);
-    for (const id of ['city-buggy', 'canam-beach', 'city-horse', 'horse-beach']) {
+    for (const id of ['city-buggy', 'buggy-beach', 'city-horse', 'horse-beach']) {
       assert.ok(section.includes(`data-book="combo" data-book-combo="${id}"`), `${file}: ${id}`);
     }
     assert.ok(section.includes('data-prices="combo" data-pricing="combo" data-deposit-percent="50"'), `${file}: extra table`);
-    for (const [route, price] of [['a', 275], ['b', 275], ['c', 375], ['d', 425], ['e', 425]]) {
-      assert.ok(section.includes(`data-prices="canam-${route}" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50"`), `${file}: route ${route}`);
-      assert.ok(section.split(`data-prices="canam-${route}"`)[1].split('</table>')[0].includes(`<td>US$${price}</td>`), `${file}: route ${route} price`);
-      assert.ok(section.includes(`src="${file === 'index.html' ? '' : '../'}assets/img/combo-route-${route}.webp"`), `${file}: route ${route} photo`);
-    }
-    assert.ok(section.includes('<tr data-option="waterfall" data-charge="extra">'), `${file}: waterfall`);
+    assert.ok(!/canam|Can-Am/i.test(section), `${file}: the Can-Am is another excursion`);
     assert.equal((section.match(/data-price-from="horse\+combo"[^>]*>US\$70</g) || []).length, 2, `${file}: horseback combos from US$70`);
     assert.equal((section.match(/data-price-from="combo"[^>]*>US\$10</g) || []).length, 4, `${file}: every combo + US$10`);
     assert.ok(!/<s>|price-was|offer-badge/.test(section), `${file}: no year-end offer in the combos`);
   }
   const trips = graphOf(read('index.html')).filter((node) => node['@type'] === 'TouristTrip');
-  assert.equal(trips.length, 6, 'combos stay out of the JSON-LD');
+  assert.equal(trips.length, 7, 'combos stay out of the JSON-LD');
 });
 
 test('the menu links the combos section on every page with the menu', () => {
@@ -944,20 +941,22 @@ test('the menu links the combos section on every page with the menu', () => {
   }
 });
 
-test('booking form: combos with their combo, vehicle or route, waterfall and availability notice', () => {
+test('booking form: combos with their combo and vehicle, the Can-Am with its route and waterfall, both confirmed first', () => {
   const options = (html, id) => [...((html.match(new RegExp(`<select[^>]*id="${id}"[\\s\\S]*?</select>`)) || [''])[0])
     .matchAll(/<option value="([^"]+)"([^>]*)>/g)];
   const attr = (attrs, name) => (attrs.match(new RegExp(`${name}="([^"]+)"`)) || [])[1];
   for (const file of ['es/index.html', 'fr/index.html', 'puerto-plata-catamaran/index.html']) {
     const html = read(file);
-    assert.ok(options(html, 'booking-tour').some(([, value]) => value === 'combo'), `${file}: combo tour`);
+    assert.deepEqual(options(html, 'booking-tour').map(([, value]) => value),
+      ['damajagua', 'city', 'horse', 'buggy', 'beach', 'canam', 'catamaran', 'combo'], `${file}: tours in page order`);
     assert.deepEqual(options(html, 'booking-combo').map(([, value, attrs]) => [value, attr(attrs, 'data-combo-base')]),
-      [['city-buggy', 'buggy'], ['canam-beach', 'canam'], ['city-horse', 'horse'], ['horse-beach', 'horse']], file);
-    assert.deepEqual(options(html, 'booking-combo-vehicle').map(([, value, attrs]) => [value, attr(attrs, 'data-table')]),
+      [['city-buggy', 'buggy'], ['buggy-beach', 'buggy'], ['city-horse', 'horse'], ['horse-beach', 'horse']], file);
+    assert.deepEqual(options(html, 'booking-route').map(([, value, attrs]) => [value, attr(attrs, 'data-table')]),
       ['a', 'b', 'c', 'd', 'e'].map((route) => [`route-${route}`, `canam-${route}`]), `${file}: the Can-Am routes`);
     assert.ok(html.indexOf('data-combo-field') < html.indexOf('data-vehicle-field'), `${file}: the combo is asked before its vehicle`);
-    for (const hidden of ['<div class="field" data-combo-field hidden>', '<div class="field" data-combo-vehicle-field hidden>',
-      '<label class="switch" data-waterfall-field hidden>', '<p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>']) {
+    for (const hidden of ['<div class="field" data-combo-field hidden>', '<div class="field" data-route-field hidden>',
+      '<label class="switch" data-waterfall-field hidden>', '<p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>',
+      '<p class="estimate__notice" data-canam-notice data-i18n="booking.canamNotice" hidden>']) {
       assert.ok(html.includes(hidden), `${file}: ${hidden}`);
     }
     for (const id of ['combo', 'canam-a', 'canam-b', 'canam-c', 'canam-d', 'canam-e']) assert.ok(html.includes(`data-prices="${id}"`), `${file}: table ${id}`);
@@ -967,25 +966,24 @@ test('booking form: combos with their combo, vehicle or route, waterfall and ava
     ['fr/index.html', 'Sous réserve de disponibilité'], ['it/index.html', 'Soggetto a disponibilità']]) {
     const notice = (read(file).match(/data-combo-notice[^>]*>([^<]*)</) || [])[1] || '';
     assert.ok(notice.startsWith(start), `${file}: combo notice in the page language, got "${notice}"`);
+    const canam = (read(file).match(/data-canam-notice[^>]*>([^<]*)</) || [])[1] || '';
+    assert.ok(canam.startsWith(start), `${file}: Can-Am notice in the page language, got "${canam}"`);
   }
   const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
   for (const lang of ['es', 'en', 'fr', 'it']) {
-    for (const key of ['booking.estimate.comboVehicle', 'booking.estimate.comboAddon']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
+    for (const key of ['booking.estimate.comboVehicle', 'booking.estimate.vehicleAddon']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
   }
   for (const lang of ['es', 'en']) {
     for (const key of ['booking.msg.comboVehicle', 'booking.msg.withWaterfall', 'booking.msg.withoutWaterfall']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
   }
 });
 
-test('llms.txt lists the combos with the extra per person and the Can-Am routes', () => {
+test('llms.txt lists the combos with the extra per person', () => {
   const llms = read('llms.txt');
   assert.ok(llms.includes('- [Combos: two adventures in one day](https://popcruiseexcursions.com/#combos): '), llms);
   assert.ok(llms.includes('From US$10 per person on top of the activity price.'));
   assert.ok(llms.includes('  - 1 to 2 people: +US$20 per person\n'));
   assert.ok(llms.includes('  - 15 to 50 people: +US$10 per person\n'));
-  assert.ok(llms.includes('  - Route A (2 hours, up to 4 people): US$275 per Can-Am\n'));
-  assert.ok(llms.includes('  - Route D (4 hours, up to 4 people): US$425 per Can-Am\n'));
-  assert.ok(llms.includes('  - Route E · Jamao (4 hours, up to 4 people): US$425 per Can-Am; optional waterfall: +US$50 per Can-Am\n'));
   assert.ok(llms.includes('  - Subject to availability, confirmed before you pay; 50% of the total to book\n'));
 });
 
@@ -993,45 +991,43 @@ test('booking terms and the payment FAQ say combos are confirmed first and not p
   const termsEs = read('es/terminos-de-reserva/index.html');
   const termsEn = read('booking-terms/index.html');
   assert.ok(termsEs.includes('y los combos de la de sus dos actividades'));
-  assert.ok(termsEs.includes('los combos no se pagan desde la página'));
   assert.ok(termsEn.includes('combos on the availability of both their activities'));
-  assert.ok(termsEn.includes('combos are not paid on the website'));
-  assert.ok(termsEn.includes('Last updated: December 18, 2026.'));
+  assert.ok(termsEn.includes('Last updated: December 19, 2026.'));
   for (const [file, word] of [['es/index.html', 'combos'], ['index.html', 'combos'], ['fr/index.html', 'combo'], ['it/index.html', 'combo']]) {
     const answer = (read(file).match(/data-i18n="faq\.11\.a">([^<]*)</) || [])[1] || '';
     assert.ok(answer.includes(word), `${file}: FAQ 11 mentions the combos`);
   }
-  assert.ok(read('llms.txt').includes('Combos and boats are confirmed first'));
+  assert.ok(read('llms.txt').includes('Can-Am tours, combos and boats are confirmed first'));
 });
 
 test('llms.txt names the four combos and what each is priced on', () => {
   const llms = read('llms.txt');
-  assert.ok(llms.includes('  - Combos: City Tour + Buggy, Can-Am + Beach Day, City Tour + Horseback Riding, Horseback Riding + Beach Day\n'), llms);
-  assert.ok(llms.includes('  - City Tour + Buggy: the price of a vehicle of the Buggies & ATVs tour, plus the extra per person\n'));
-  assert.ok(llms.includes('  - Can-Am + Beach Day: the price of a Can-Am route per Can-Am, plus the extra per person\n'));
+  assert.ok(llms.includes('  - Combos: City Tour + Buggy, Buggy + Beach Day, City Tour + Horseback Riding, Horseback Riding + Beach Day\n'), llms);
+  assert.ok(llms.includes('  - City Tour + Buggy and Buggy + Beach Day: the price of a vehicle of the Buggies & ATVs tour, plus the extra per person\n'));
   assert.ok(llms.includes('  - City Tour + Horseback Riding and Horseback Riding + Beach Day: the Horseback riding price per person, plus the extra per person\n'));
 });
 
-test('the booking message can add up a combo with the waterfall (its own price line in es and en)', () => {
+test('the booking message can add up a Can-Am with the waterfall (its own price line in es and en)', () => {
   const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
   for (const lang of ['es', 'en']) {
-    const line = dicts[lang]['booking.msg.comboVehicleAddon'] || '';
-    for (const placeholder of ['{price}', '{addon}', '{extra}', '{total}']) assert.ok(line.includes(placeholder), `${lang}: ${placeholder} in "${line}"`);
+    const line = dicts[lang]['booking.msg.perVehicleAddon'] || '';
+    for (const placeholder of ['{price}', '{addon}', '{total}']) assert.ok(line.includes(placeholder), `${lang}: ${placeholder} in "${line}"`);
   }
 });
 
-test('combos say what they include: transport on every combo card, guide, helmet, water and cooler on every route', () => {
+test('combos and Can-Am routes say what they include', () => {
   for (const file of MAIN_PAGES) {
     const section = (read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/) || [''])[0];
     const cards = section.split('<li class="combo-card"').slice(1).map((piece) => piece.split('data-book="combo"')[0]);
     assert.equal(cards.length, 4, `${file}: four combo cards`);
     for (const card of cards) assert.match(card, /<ul class="includes"[^>]*>[\s\S]*data-i18n="tours\.buggy\.inc1"/, `${file}: transport in every combo card`);
-    const routes = section.split('<li class="route-card"').slice(1);
+    const canam = (read(file).match(/<section class="section canam" id="canam"[\s\S]*?<\/section>/) || [''])[0];
+    const routes = canam.split('<li class="route-card"').slice(1);
     assert.equal(routes.length, 5, `${file}: five route cards`);
     for (const route of routes) {
-      assert.match(route, /<ul class="includes"[^>]*>[\s\S]*data-i18n="combos\.canam\.inc1"[\s\S]*data-i18n="combos\.canam\.inc2"/, `${file}: guide, helmet, water and cooler`);
+      assert.match(route, /<ul class="includes"[^>]*>[\s\S]*data-i18n="canam\.inc1"[\s\S]*data-i18n="canam\.inc2"/, `${file}: guide, helmet, water and cooler`);
     }
-    assert.match(routes[4], /data-i18n="combos\.canam\.inc2"[\s\S]*data-i18n="combos\.route-e\.lunch"/, `${file}: Route E lunch in its list`);
+    assert.match(routes[4], /data-i18n="canam\.inc2"[\s\S]*data-i18n="canam\.route-e\.lunch"/, `${file}: Route E lunch in its list`);
   }
 });
 
@@ -1039,67 +1035,14 @@ test('booking form: a Can-Am route shows its own photo, sharp on a blurred copy 
   for (const file of ['es/index.html', 'puerto-plata-catamaran/index.html']) {
     const html = read(file);
     for (const route of ['a', 'b', 'c', 'd', 'e']) {
-      const frame = (html.match(new RegExp(`<div class="contact__frame" data-booking-photo="canam-${route}" hidden>[\\s\\S]*?</div>`)) || [''])[0];
+      const frame = (html.match(new RegExp(`<div class="photo-frame" data-booking-photo="canam-${route}" hidden>[\\s\\S]*?</div>`)) || [''])[0];
       assert.ok(frame, `${file}: route ${route} frame`);
-      assert.equal((frame.match(new RegExp(`combo-route-${route}\\.webp`, 'g')) || []).length, 2, `${file}: route ${route} photo twice`);
-      assert.match(frame, /<img class="contact__frame-bg"[^>]*alt=""/, `${file}: decorative blurred copy`);
-      assert.ok(frame.includes(`data-i18n-alt="combos.route-${route}.alt"`), `${file}: route ${route} alt`);
+      assert.match(frame, new RegExp(`<img class="photo-frame__bg" src="[^"]*canam-route-${route}-640\\.webp" alt=""`), `${file}: route ${route} small blurred copy`);
+      assert.match(frame, new RegExp(`<img src="[^"]*canam-route-${route}\\.webp" srcset=`), `${file}: route ${route} whole image`);
+      assert.match(frame, /<img class="photo-frame__bg"[^>]*alt=""/, `${file}: decorative blurred copy`);
+      assert.ok(frame.includes(`data-i18n-alt="canam.route-${route}.alt"`), `${file}: route ${route} alt`);
     }
     assert.ok(!html.includes('data-booking-photo="combo"'), `${file}: no buggy stand-in for the routes`);
-  }
-});
-
-test('every combo card prices each activity: the buggies, the Can-Am by its hours or the ride, then "+" the second one per person', () => {
-  const CANAM = [['combos.route-a.time', 'canam-a', 'US$275'], ['combos.route-c.time', 'canam-c', 'US$375'], ['combos.route-e.time', 'canam-e', 'US$425']];
-  const HORSE = [['tours.horse.title', 'horse', 'US$60']];
-  const TOTAL = ['combos.total', 'horse+combo', 'US$70'];
-  const expected = {
-    'city-buggy': [['tours.buggy.title', 'buggy', 'US$75'], ['tours.city.short', 'combo', 'US$10']],
-    'canam-beach': [...CANAM, ['tours.beach.short', 'combo', 'US$10']],
-    'city-horse': [...HORSE, ['tours.city.short', 'combo', 'US$10'], TOTAL],
-    'horse-beach': [...HORSE, ['tours.beach.short', 'combo', 'US$10'], TOTAL]
-  };
-  for (const file of MAIN_PAGES) {
-    const html = read(file);
-    for (const [id, lines] of Object.entries(expected)) {
-      const card = (html.split(`id="combo-${id}"`)[1] || '').split('data-book="combo"')[0];
-      const list = (card.match(/<ul class="combo-card__prices">([\s\S]*)<\/ul>/) || [null, ''])[1];
-      // Each price with the name right before it (the unit words "from" / "per person" left out).
-      let name = null;
-      const found = [];
-      for (const [, key, scope, price] of list.matchAll(/data-i18n="([^"]+)"|data-price-from="([^"]+)"[^>]*>([^<]+)</g)) {
-        if (scope) found.push([name, scope, price]);
-        else if (!key.startsWith('price.')) name = key;
-      }
-      assert.deepEqual(found, lines, `${file}: ${id}`);
-      assert.equal((list.match(/>\+ </g) || []).length, 1, `${file}: ${id}: one "+"`);
-    }
-  }
-});
-
-test('Can-Am routes of the same duration cost the same, so the combo cards can price them by hours', () => {
-  const html = read('es/index.html');
-  const byHours = {};
-  for (const route of ['a', 'b', 'c', 'd', 'e']) {
-    const card = (html.split(`id="route-${route}"`)[1] || '').split('</table>')[0];
-    const hours = (card.match(/data-i18n="combos\.route-[a-e]\.time">([^<]+)</) || [])[1];
-    (byHours[hours] = byHours[hours] || new Set()).add((card.match(/<td>(US\$\d+)<\/td>/) || [])[1]);
-  }
-  assert.deepEqual(Object.entries(byHours).map(([hours, prices]) => [hours, ...prices]),
-    [['2 horas', 'US$275'], ['3 horas', 'US$375'], ['4 horas', 'US$425']]);
-});
-
-test('only the City Tour combo goes with buggies and ATVs; the Can-Am only goes with Beach Day', () => {
-  for (const file of MAIN_PAGES) {
-    const section = read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/)[0];
-    const cards = section.split('<li class="combo-card" id="combo-').slice(1);
-    for (const card of cards) {
-      const id = card.split('"')[0];
-      const body = card.split('data-book="combo"')[0];
-      const visible = body.replace(/<[^>]+>/g, ' ');
-      assert.equal(/bugg/i.test(visible) && body.includes('spot-buggy.webp'), id === 'city-buggy', `${file} ${id}: buggies`);
-      assert.equal(/Can-Am/.test(visible) && body.includes('combo-canam.webp'), id === 'canam-beach', `${file} ${id}: Can-Am`);
-    }
   }
 });
 
@@ -1135,4 +1078,122 @@ test('the privacy policy says a booking by email goes through Formspree with the
   assert.ok(!es.includes('se abre tu aplicación de correo') && !en.includes('opens your email app'), 'no email app any more');
   assert.equal(paragraph(es, 'privacy.updated'), 'Última actualización: 19 de diciembre de 2026.');
   assert.equal(paragraph(en, 'privacy.updated'), 'Last updated: December 19, 2026.');
+});
+
+test('every combo card prices its base tour, then "+" the second one per person', () => {
+  const BUGGY = ['tours.buggy.title', 'buggy', 'US$75'];
+  const HORSE = ['tours.horse.title', 'horse', 'US$60'];
+  const TOTAL = ['combos.total', 'horse+combo', 'US$70'];
+  const expected = {
+    'city-buggy': [BUGGY, ['tours.city.short', 'combo', 'US$10']],
+    'buggy-beach': [BUGGY, ['tours.beach.short', 'combo', 'US$10']],
+    'city-horse': [HORSE, ['tours.city.short', 'combo', 'US$10'], TOTAL],
+    'horse-beach': [HORSE, ['tours.beach.short', 'combo', 'US$10'], TOTAL]
+  };
+  for (const file of MAIN_PAGES) {
+    const html = read(file);
+    for (const [id, lines] of Object.entries(expected)) {
+      const card = (html.split(`id="combo-${id}"`)[1] || '').split('data-book="combo"')[0];
+      const list = (card.match(/<ul class="combo-card__prices">([\s\S]*)<\/ul>/) || [null, ''])[1];
+      // Each price with the name right before it (the unit words "from" / "per person" left out).
+      let name = null;
+      const found = [];
+      for (const [, key, scope, price] of list.matchAll(/data-i18n="([^"]+)"|data-price-from="([^"]+)"[^>]*>([^<]+)</g)) {
+        if (scope) found.push([name, scope, price]);
+        else if (!key.startsWith('price.')) name = key;
+      }
+      assert.deepEqual(found, lines, `${file}: ${id}`);
+      assert.equal((list.match(/>\+ </g) || []).length, 1, `${file}: ${id}: one "+"`);
+    }
+  }
+});
+
+test('the Can-Am is an excursion of its own: card, jeep-route stop, marquee and five bookable routes', () => {
+  const ROUTES = [['a', 275], ['b', 275], ['c', 375], ['d', 425], ['e', 425]];
+  for (const file of MAIN_PAGES) {
+    const html = read(file);
+    const ids = [...html.matchAll(/<li class="tour-card[^"]*" id="tour-([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(ids, ['damajagua', 'city', 'horse', 'buggy', 'beach', 'canam', 'catamaran'], `${file}: the boats card stays last`);
+    const indexes = [...html.matchAll(/tour-card__index" aria-hidden="true">\((\d+)\)/g)].map((match) => match[1]);
+    assert.deepEqual(indexes, ['01', '02', '03', '04', '05', '06', '07'], `${file}: cards numbered in order`);
+    const card = html.split('id="tour-canam"')[1].split('id="tour-catamaran"')[0];
+    const rates = [...card.matchAll(/data-i18n="canam\.route-([a-e])\.time">[^<]+<\/span> <strong data-price-from="canam-([a-e])">(US\$\d+)</g)];
+    assert.deepEqual(rates.map((match) => match.slice(1)), [['a', 'a', 'US$275'], ['c', 'c', 'US$375'], ['e', 'e', 'US$425']], `${file}: priced by hours`);
+    assert.ok(card.includes('data-book="canam"') && card.includes('href="#canam"'), `${file}: book it, or see the routes`);
+    const spots = [...html.matchAll(/<li class="spot spot--(\d)">\s*<a class="spot__card" href="#tour-([^"]+)"/g)].map((match) => [match[1], match[2]]);
+    assert.deepEqual(spots.slice(-2), [['6', 'canam'], ['7', 'catamaran']], `${file}: jeep route`);
+    assert.equal((html.match(/data-i18n="marquee\.7"/g) || []).length, 2, `${file}: marquee`);
+    const section = (html.match(/<section class="section canam" id="canam"[\s\S]*?<\/section>/) || [''])[0];
+    assert.ok(html.indexOf('id="tours"') < html.indexOf('id="canam"') && html.indexOf('id="canam"') < html.indexOf('id="combos"'), `${file}: between tours and combos`);
+    for (const [route, price] of ROUTES) {
+      const body = (section.split(`id="route-${route}"`)[1] || '').split('class="route-card"')[0];
+      assert.ok(body.includes(`data-prices="canam-${route}" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50"`), `${file}: route ${route} table`);
+      assert.ok(body.includes(`<td>US$${price}</td>`), `${file}: route ${route} price`);
+      assert.ok(body.includes(`src="${file === 'index.html' ? '' : '../'}assets/img/canam-route-${route}.webp"`), `${file}: route ${route} photo`);
+      assert.ok(body.includes(`data-book="canam" data-book-route="route-${route}"`), `${file}: route ${route} button`);
+    }
+    assert.ok(section.includes('<tr data-option="waterfall" data-charge="extra">'), `${file}: waterfall`);
+  }
+});
+
+test('Can-Am routes of the same duration cost the same, so its card can price them by hours', () => {
+  const html = read('es/index.html');
+  const byHours = {};
+  for (const route of ['a', 'b', 'c', 'd', 'e']) {
+    const card = (html.split(`id="route-${route}"`)[1] || '').split('</table>')[0];
+    const hours = (card.match(/data-i18n="canam\.route-[a-e]\.time">([^<]+)</) || [])[1];
+    (byHours[hours] = byHours[hours] || new Set()).add((card.match(/<td>(US\$\d+)<\/td>/) || [])[1]);
+  }
+  assert.deepEqual(Object.entries(byHours).map(([hours, prices]) => [hours, ...prices]),
+    [['2 horas', 'US$275'], ['3 horas', 'US$375'], ['4 horas', 'US$425']]);
+});
+
+test('port pages, llms.txt and the tour count include the Can-Am', () => {
+  for (const file of ['amber-cove-excursions/index.html', 'es/excursiones-amber-cove/index.html', 'taino-bay-excursions/index.html', 'es/excursiones-taino-bay/index.html']) {
+    const html = read(file);
+    assert.match(html, /\?tour=canam#booking"/, `${file}: book it`);
+    assert.match(html, /data-price-from="canam">US\$275</, `${file}: price`);
+    assert.equal((html.match(/<li class="port-tour"/g) || []).length, 7, `${file}: seven tours`);
+  }
+  for (const [file, text] of [['es/index.html', '7 excursiones desde'], ['index.html', '7 tours from'], ['fr/index.html', '7 excursions dès'], ['it/index.html', '7 escursioni da']]) {
+    assert.ok(read(file).includes(`data-i18n="about.fact.2">${text}<`), file);
+  }
+  const entry = read('llms.txt').split('#tour-canam): ')[1].split('\n- [')[0];
+  assert.match(entry, /From US\$275 per vehicle\.\n/);
+  for (const line of ['Route A (2 hours, up to 4 people): US$275 per Can-Am', 'Route D (4 hours, up to 4 people): US$425 per Can-Am',
+    'Route E · Jamao (4 hours, up to 4 people): US$425 per Can-Am; optional waterfall: +US$50 per Can-Am',
+    'Subject to availability, confirmed before you pay; 50% of the total to book']) assert.ok(entry.includes(`  - ${line}`), `${line}\n${entry}`);
+});
+
+test('terms, privacy of payment and FAQ: the Can-Am is priced per vehicle and confirmed first, like the combos', () => {
+  const termsEs = read('es/terminos-de-reserva/index.html');
+  const termsEn = read('booking-terms/index.html');
+  assert.ok(termsEs.includes('los tours en Can-Am y los combos no se pagan desde la página'));
+  assert.ok(termsEn.includes('Can-Am tours and combos are not paid on the website'));
+  for (const html of [termsEs, termsEn]) assert.match(html.match(/data-i18n="terms\.prices\.text">([^<]*)</)[1], /Can-Am/);
+  for (const file of MAIN_PAGES) {
+    for (const key of ['faq.3.a', 'faq.11.a', 'tours.lead']) {
+      assert.match(read(file).match(new RegExp(`data-i18n="${key.replace(/\./g, '\\.')}">([^<]*)<`))[1], /Can-Am/, `${file}: ${key}`);
+    }
+  }
+});
+
+test('every Can-Am route shows the client\'s whole graphic (map, stops, photos), which opens full size', () => {
+  const words = { 'es/index.html': 'mapa', 'index.html': 'map', 'fr/index.html': 'carte', 'it/index.html': 'mappa' };
+  for (const [file, word] of Object.entries(words)) {
+    const html = read(file);
+    for (const route of ['a', 'b', 'c', 'd', 'e']) {
+      const card = html.split(`id="route-${route}"`)[1].split('class="route-card__body"')[0];
+      const image = `${file === 'index.html' ? '' : '../'}assets/img/canam-route-${route}.webp`;
+      assert.ok(card.includes(`<a class="route-card__zoom" href="${image}" target="_blank" rel="noopener">`), `${file}: route ${route} opens full size`);
+      assert.match(card, /width="1344" height="756"/, `${file}: route ${route} is the whole 16:9 graphic`);
+      const alt = card.match(/ alt="([^"]+)" data-i18n-alt="canam\.route-/)[1];
+      assert.ok(alt.toLowerCase().includes(word), `${file}: route ${route} alt names the ${word}: "${alt}"`);
+      assert.match(card, /data-i18n="canam\.zoom">[^<]+</, `${file}: route ${route} says so`);
+      assert.deepEqual({ ...webpSize(path.join(ROOT, `assets/img/canam-route-${route}.webp`)) }, { width: 1344, height: 756 });
+    }
+    const gallery = html.split('data-photos="canam"')[1].split('data-shots="canam"')[0];
+    assert.deepEqual([...gallery.matchAll(/<img src="[^"]*\/([\w-]+)\.webp" srcset=/g)].map((match) => match[1]),
+      ['tour-canam', 'canam-route-a', 'canam-route-b', 'canam-route-c', 'canam-route-d', 'canam-route-e'], `${file}: the tours menu, then the routes`);
+  }
 });

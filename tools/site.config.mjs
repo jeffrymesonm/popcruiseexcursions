@@ -8,7 +8,7 @@
  *   is the dictionary key <textKey>.h1); legal + textKey = a legal page (privacy policy, booking terms;
  *   H1 <textKey>.h1): its JSON-LD is the page and its breadcrumbs only, and llms.txt links its English
  *   version under "Booking and policies". Templates link any page with {{page-url:<id>}}.
- * - TOURS: the six tours as structured data shows them (names and descriptions come from the
+ * - TOURS: the tours as structured data shows them (names and descriptions come from the
  *   dictionaries, prices from the price tables of src/index.html and its partials: the boat tables are
  *   in src/partials/boats.html).
  * - PORTS: the cruise terminals that have a landing page.
@@ -103,6 +103,7 @@ export const TOURS = [
   { id: 'horse', scope: 'horse', image: 'assets/img/tour-horse.webp' },
   { id: 'buggy', scope: 'buggy', image: 'assets/img/tour-buggy.webp' },
   { id: 'beach', scope: 'beach', image: 'assets/img/tour-beach.webp' },
+  { id: 'canam', scope: 'canam', image: 'assets/img/tour-canam.webp' },
   { id: 'catamaran', scope: 'catamaran', image: 'assets/img/boat-libreterre.webp' }
 ];
 

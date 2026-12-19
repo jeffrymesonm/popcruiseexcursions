@@ -229,8 +229,8 @@ const COMBO_FIXTURE = `
 <table class="prices" data-prices="canam-x" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
   <thead><tr><th scope="col">Can-Am</th><th scope="col" data-min="1">Por Can-Am</th></tr></thead>
   <tbody>
-    <tr data-option="route-x" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span></th><td>US$425</td></tr>
-    <tr data-option="waterfall" data-charge="extra"><th scope="row"><span data-i18n="combos.waterfall">Cascada</span></th><td>+US$50</td></tr>
+    <tr data-option="route-x" data-seats="4"><th scope="row"><span data-i18n="canam.vehicle">Can-Am</span></th><td>US$425</td></tr>
+    <tr data-option="waterfall" data-charge="extra"><th scope="row"><span data-i18n="canam.waterfall">Cascada</span></th><td>+US$50</td></tr>
   </tbody>
 </table>`;
 
@@ -244,8 +244,8 @@ test('combo tables are per-person add-ons: their own scope, never "all"', () => 
 test('a vehicle table keeps its extra rows out of its vehicles and prices', () => {
   const route = parsePriceTables(COMBO_FIXTURE).find((table) => table.id === 'canam-x');
   assert.deepEqual(route.options, ['route-x']);
-  assert.deepEqual(route.optionKeys, ['combos.canam.vehicle']);
-  assert.deepEqual(route.extras, [{ option: 'waterfall', nameKey: 'combos.waterfall', price: 50 }]);
+  assert.deepEqual(route.optionKeys, ['canam.vehicle']);
+  assert.deepEqual(route.extras, [{ option: 'waterfall', nameKey: 'canam.waterfall', price: 50 }]);
   const tables = parsePriceTables(COMBO_FIXTURE);
   assert.deepEqual([minPrice(tables, 'canam-x'), maxPrice(tables, 'canam-x'), priceCount(tables, 'canam-x')], [425, 425, 1]);
   assert.deepEqual(parsePriceTables(FIXTURE).find((table) => table.id === 'quads').extras, []);

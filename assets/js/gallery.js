@@ -1,5 +1,5 @@
 /**
- * gallery.js — Photo thumbnails of the tour cards and of each boat in tour card 06, and the video of
+ * gallery.js — Photo thumbnails of the tour cards and of each boat in tour card 07, and the video of
  * the Buggies & ATVs card.
  *
  * A gallery is one photo frame ([data-photos="id"]) holding all its items ([data-photo="n"]: an img,
@@ -150,7 +150,9 @@
         var item = frame.querySelector('[data-photo="' + button.getAttribute('data-shot') + '"]');
         if (!item) return;
         var isVideo = item.tagName === 'VIDEO';
-        var description = isVideo ? item.getAttribute('aria-label') : item.getAttribute('alt');
+        // A .photo-frame holds its photo inside (the blurred copy behind it has an empty alt).
+        var photo = item.tagName === 'DIV' ? item.querySelector('img:not([alt=""])') : item;
+        var description = isVideo ? item.getAttribute('aria-label') : photo && photo.getAttribute('alt');
         if (!description) return;
         button.setAttribute('aria-label', isVideo ? (t('gallery.video') || 'Video') + ': ' + description : description);
       });

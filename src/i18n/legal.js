@@ -47,16 +47,16 @@ window.SITE_TRANSLATIONS.en = Object.assign(window.SITE_TRANSLATIONS.en || {}, {
   'terms.intro': 'These are the terms for bookings with Puerto Plata Cruise Excursions. If anything is unclear, message us on WhatsApp at',
   'terms.introEnd': 'before you pay.',
   'terms.book.title': 'How to book',
-  'terms.book.text': 'Send us your booking on WhatsApp or by email from the form. We confirm availability, the meeting point and the time on WhatsApp or by email. Catamarans and yachts depend on the boat’s availability, and combos on the availability of both their activities: message us first and pay the deposit only once we confirm.',
+  'terms.book.text': 'Send us your booking on WhatsApp or by email from the form. We confirm availability, the meeting point and the time on WhatsApp or by email. Catamarans and yachts depend on the boat’s availability, and combos on the availability of both their activities, and Can-Am tours on that of their route: message us first and pay the deposit only once we confirm.',
   'terms.prices.title': 'Prices',
-  'terms.prices.text': 'Prices are in US dollars (US$). On the excursions, the price per person depends on how many travel together: 1 to 2, 3 to 5, 6 to 14 or 15 to 50 people. Buggies and ATVs are priced per vehicle. Catamarans and yachts are rented whole for a fixed price for up to 15 or 20 people, depending on the boat, and each extra person pays an extra fee. The price the form shows is an estimate until we confirm your booking.',
+  'terms.prices.text': 'Prices are in US dollars (US$). On the excursions, the price per person depends on how many travel together: 1 to 2, 3 to 5, 6 to 14 or 15 to 50 people. Buggies, ATVs and Can-Am are priced per vehicle. Catamarans and yachts are rented whole for a fixed price for up to 15 or 20 people, depending on the boat, and each extra person pays an extra fee. The price the form shows is an estimate until we confirm your booking.',
   'terms.transport.title': 'Transport',
   'terms.transport.text': 'The excursions include round-trip transport from the port where your cruise docks, Amber Cove or Taíno Bay. On catamarans and yachts, transport to Sosúa beach is optional and priced by group size.',
   'terms.payment.title': 'Deposit and payment',
-  'terms.payment.text': 'Your booking is secured with a deposit by PayPal, Zelle or Cash App: 50% of the total on the excursions and combos, and a fixed amount on catamarans and yachts (shown on each boat’s card). The rest is paid in person on the day of the tour. On the excursions you can also pay the full price in advance; combos are not paid on the website but once we confirm availability.',
+  'terms.payment.text': 'Your booking is secured with a deposit by PayPal, Zelle or Cash App: 50% of the total on the excursions and combos, and a fixed amount on catamarans and yachts (shown on each boat’s card). The rest is paid in person on the day of the tour. On the excursions you can also pay the full price in advance; Can-Am tours and combos are not paid on the website but once we confirm availability.',
   'terms.cancel.title': 'Cancellation and refunds',
   'terms.cancel.text': 'If you cancel 10 or more days ahead, we refund 100% of what you paid; with less than 10 days, 50%. If your cruise ship doesn’t reach Puerto Plata, we refund 90%. To cancel, message us on WhatsApp or by email.',
   'terms.timing.title': 'Timing and your ship',
   'terms.timing.text': 'We plan each tour around your ship’s departure time. When you book, tell us your ship’s name and your all-aboard time.',
-  'terms.updated': 'Last updated: December 18, 2026.'
+  'terms.updated': 'Last updated: December 19, 2026.'
 });

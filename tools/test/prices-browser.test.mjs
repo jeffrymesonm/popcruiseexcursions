@@ -38,6 +38,7 @@ function loadSitePrices() {
  */
 function realTables() {
   const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8')
+    + fs.readFileSync(path.join(ROOT, 'src/partials/canam.html'), 'utf8')
     + fs.readFileSync(path.join(ROOT, 'src/partials/combos.html'), 'utf8');
   return parsePriceTables(html);
 }
@@ -90,20 +91,28 @@ test('no quote without seats, without a covering column or without a price', () 
   assert.equal(prices.vehicleTotal(1, 1, columns, [null, 75]), null);
 });
 
-test('a combo adds the extra per person, and a per-vehicle add-on, to the base quote', () => {
+test('a combo adds the extra per person to the base quote', () => {
   const prices = loadSitePrices();
-  const canAms = { total: 750, perPerson: null, perVehicle: 375, vehicles: 2, seats: 4 };
-  assert.deepEqual({ ...prices.comboTotal(canAms, 12, 6, 0) },
-    { total: 822, perPerson: null, perVehicle: 375, vehicles: 2, seats: 4, extraPerPerson: 12, addonPerVehicle: 0 });
-  assert.equal(prices.comboTotal({ total: 850, perPerson: null, perVehicle: 425, vehicles: 2, seats: 4 }, 12, 6, 50).total, 1022);
-  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, 20, 2, 0) },
-    { total: 210, perPerson: 105, perVehicle: null, vehicles: null, seats: null, extraPerPerson: 20, addonPerVehicle: 0 });
+  const buggies = { total: 240, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2 };
+  assert.deepEqual({ ...prices.comboTotal(buggies, 15, 3) },
+    { total: 285, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2, extraPerPerson: 15 });
+  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, 20, 2) },
+    { total: 210, perPerson: 105, perVehicle: null, vehicles: null, seats: null, extraPerPerson: 20 });
 });
 
 test('no combo price without a base quote or an extra', () => {
   const prices = loadSitePrices();
-  assert.equal(prices.comboTotal(null, 20, 2, 0), null);
-  assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2, 0), null);
+  assert.equal(prices.comboTotal(null, 20, 2), null);
+  assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2), null);
+});
+
+test('a per-vehicle extra (the Can-Am waterfall) is charged once per vehicle, on a copy of the quote', () => {
+  const prices = loadSitePrices();
+  const canAms = { total: 850, perPerson: null, perVehicle: 425, vehicles: 2, seats: 4 };
+  assert.deepEqual({ ...prices.withVehicleExtra(canAms, 50) },
+    { total: 950, perPerson: null, perVehicle: 425, vehicles: 2, seats: 4, addonPerVehicle: 50 });
+  assert.equal(canAms.total, 850, 'the quote itself is left alone');
+  assert.equal(prices.withVehicleExtra(null, 50), null);
 });
 
 test('Can-Am routes: one Can-Am per 4 people, at the route price', () => {
@@ -130,6 +139,7 @@ test('the real combo table: extra per person by group size, and the Route E wate
  */
 function loadSitePricesOnRealTables() {
   const html = fs.readFileSync(path.join(ROOT, 'src/index.html'), 'utf8')
+    + fs.readFileSync(path.join(ROOT, 'src/partials/canam.html'), 'utf8')
     + fs.readFileSync(path.join(ROOT, 'src/partials/combos.html'), 'utf8');
   const script = fs.readFileSync(path.join(ROOT, 'assets/js/prices.js'), 'utf8');
   const context = vm.createContext({ document: fakeDocument(formTablesHtml(html).join('\n')) });

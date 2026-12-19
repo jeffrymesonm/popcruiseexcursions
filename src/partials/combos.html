@@ -3,25 +3,18 @@
          included by src/index.html after the tours. Subject to availability and booked with 50% of the total after the
          team confirms (never paid online): booking.js shows the availability notice and no PayPal for them.
          A combo costs its base plus the extra per person of the data-pricing="combo" table below:
-         - City Tour + Buggy: a vehicle of the "Buggies y ATV" card (table "buggy"), never a Can-Am;
-         - Can-Am + Beach Day: a Can-Am route, A to E (one data-pricing="vehicle" table per route, grouped by
-           data-tour="canam"), never a buggy or ATV;
+         - City Tour + Buggy, Buggy + Beach Day: a vehicle of the "Buggies y ATV" card (table "buggy");
          - City Tour + Horseback Riding, Horseback Riding + Beach Day: the horseback price per person (table "horse").
-         Each card prices its base, then "+" the second activity at the lowest extra per person. The Can-Am is priced by
-         its hours, read from one route of each duration (A, C, E): routes of the same duration cost the same (the tests
-         check it). The horseback cards, priced per person throughout, add the total (data-price-from="horse+combo").
+         The Can-Am is another excursion (src/partials/canam.html), never part of a combo.
+         Each card lists the "from" price of its base, then "+" the second activity at the lowest extra per person; the
+         horseback cards, priced per person throughout, add the total (data-price-from="horse+combo").
          data-price-plain keeps the year-end regular price of the base tours off these cards.
-         Each Can-Am table has one vehicle row (data-seats = people per Can-Am) and one price column (data-min="1": the
-         price does not change with the number of Can-Am); Route E adds the waterfall, a data-charge="extra" row
-         charged per Can-Am. The booking form names these tables in its combo fields (src/partials/booking.html).
-         Route photos: crops of the route graphics the client sent (originals canam-ruta-*.jpeg at the repo root, out
-         of git), without the text drawn on them; small files: the booking form frames them on a blurred copy.
          No year-end offer here: no crossed-out prices and no offer badge. -->
     <section class="section combos" id="combos" aria-labelledby="combos-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <h2 class="section-head__title" id="combos-title" data-i18n="combos.title">Combos: dos aventuras en un día</h2>
-          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el ATV o buggy, el Can-Am o la cabalgata, y un extra pequeño por persona por la segunda actividad.</p>
+          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el ATV o buggy, o la cabalgata, y un extra pequeño por persona por la segunda actividad.</p>
         </header>
 
         <ul class="combo-grid">
@@ -41,27 +34,21 @@
             </ul>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-buggy" data-i18n="combos.book">Reservar este combo</a>
           </li>
-          <li class="combo-card" id="combo-canam-beach" data-reveal style="--delay: 80ms">
+          <li class="combo-card" id="combo-buggy-beach" data-reveal style="--delay: 80ms">
             <div class="combo-card__photos" aria-hidden="true">
-              <img src="assets/img/combo-canam.webp" alt="" width="400" height="350" loading="lazy" decoding="async" style="--focus: 88% 50%">
+              <img src="assets/img/spot-buggy.webp" alt="" width="720" height="900" loading="lazy" decoding="async">
               <img src="assets/img/spot-beach.webp" alt="" width="424" height="530" loading="lazy" decoding="async">
             </div>
-            <h3 class="combo-card__title" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</h3>
-            <p class="combo-card__desc" data-i18n="combos.canam-beach.desc">Aventura en Can-Am por campo y ríos, y después playa en Playa Dorada.</p>
+            <h3 class="combo-card__title" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</h3>
+            <p class="combo-card__desc" data-i18n="combos.buggy-beach.desc">Aventura en ATV o buggy por caminos de tierra y campo, y después playa en Playa Dorada.</p>
             <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transporte ida y vuelta desde el puerto</span></li>
             </ul>
             <ul class="combo-card__prices">
-              <li><span class="combo-card__tour" data-i18n="combos.canam.vehicle">Can-Am</span> <span class="combo-card__unit" data-i18n="combos.canam.unit">por vehículo, hasta 4 personas</span>
-                <ul class="combo-card__rates">
-                  <li><span data-i18n="combos.route-a.time">2 horas</span> <strong data-price-from="canam-a" data-price-plain>US$275</strong></li>
-                  <li><span data-i18n="combos.route-c.time">3 horas</span> <strong data-price-from="canam-c" data-price-plain>US$375</strong></li>
-                  <li><span data-i18n="combos.route-e.time">4 horas</span> <strong data-price-from="canam-e" data-price-plain>US$425</strong></li>
-                </ul>
-              </li>
+              <li><span class="combo-card__tour"><span data-i18n="tours.buggy.title">Buggies y ATV</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="buggy" data-price-plain>US$75</strong> <span data-i18n="price.perVehicle">por vehículo</span></span></li>
               <li><span class="combo-card__tour">+ <span data-i18n="tours.beach.short">Beach Day</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
-            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="canam-beach" data-i18n="combos.book">Reservar este combo</a>
+            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="buggy-beach" data-i18n="combos.book">Reservar este combo</a>
           </li>
           <li class="combo-card" id="combo-city-horse" data-reveal style="--delay: 160ms">
             <div class="combo-card__photos" aria-hidden="true">
@@ -114,140 +101,6 @@
             </tbody>
           </table>
           <p class="combos__note" data-i18n="combos.note">Sujetos a disponibilidad: envíanos tu reserva y te confirmamos antes de que pagues el depósito, el 50% del total. Incluyen transporte ida y vuelta desde el puerto.</p>
-        </div>
-
-        <div class="combos__routes">
-          <h3 class="combos__subtitle" id="canam-title" data-i18n="combos.canam.title">Rutas en Can-Am</h3>
-          <p class="combos__lead" data-i18n="combos.canam.lead">Elige la ruta de tu combo con Can-Am: 5 recorridos de 2, 3 o 4 horas. Cada Can-Am lleva hasta 4 personas.</p>
-          <ul class="route-grid" aria-labelledby="canam-title">
-            <li class="route-card" id="route-a" data-reveal>
-              <img class="route-card__photo" src="assets/img/combo-route-a.webp" alt="Can-Am y guía a la orilla del agua, junto a la Represa Madre Vieja" data-i18n-alt="combos.route-a.alt" width="294" height="170" loading="lazy" decoding="async">
-              <div class="route-card__body">
-                <h4 class="route-card__title" data-i18n="combos.route-a.name">Ruta A</h4>
-                <p class="route-card__time" data-i18n="combos.route-a.time">2 horas</p>
-                <ul class="route-card__stops" aria-label="Paradas" data-i18n-aria-label="combos.stops">
-                  <li data-i18n="combos.stop.madrevieja">Represa Madre Vieja</li>
-                  <li data-i18n="combos.stop.martinico">Río Martinico</li>
-                </ul>
-                <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guía y casco</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Agua y nevera con hielo</span></li>
-                </ul>
-                <table class="prices" data-prices="canam-a" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
-                  <caption class="visually-hidden" data-i18n="combos.route-a.caption">Precio de la Ruta A por Can-Am</caption>
-                  <thead>
-                    <tr><th scope="col" data-i18n="combos.canam.vehicle">Can-Am</th><th scope="col" data-min="1" data-i18n="combos.canam.col">Por Can-Am</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr data-option="route-a" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span> <span class="prices__seats" data-i18n="combos.canam.seats">hasta 4 personas</span></th><td>US$275</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-            <li class="route-card" id="route-b" data-reveal style="--delay: 80ms">
-              <img class="route-card__photo" src="assets/img/combo-route-b.webp" alt="Can-Am azul con dos personas junto al Río Los Ciruelos" data-i18n-alt="combos.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
-              <div class="route-card__body">
-                <h4 class="route-card__title" data-i18n="combos.route-b.name">Ruta B</h4>
-                <p class="route-card__time" data-i18n="combos.route-b.time">2 horas</p>
-                <ul class="route-card__stops" aria-label="Paradas" data-i18n-aria-label="combos.stops">
-                  <li data-i18n="combos.stop.bergantin">Playa Bergantín</li>
-                  <li data-i18n="combos.stop.ciruelos">Río Los Ciruelos</li>
-                </ul>
-                <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guía y casco</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Agua y nevera con hielo</span></li>
-                </ul>
-                <table class="prices" data-prices="canam-b" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
-                  <caption class="visually-hidden" data-i18n="combos.route-b.caption">Precio de la Ruta B por Can-Am</caption>
-                  <thead>
-                    <tr><th scope="col" data-i18n="combos.canam.vehicle">Can-Am</th><th scope="col" data-min="1" data-i18n="combos.canam.col">Por Can-Am</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr data-option="route-b" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span> <span class="prices__seats" data-i18n="combos.canam.seats">hasta 4 personas</span></th><td>US$275</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-            <li class="route-card" id="route-c" data-reveal style="--delay: 160ms">
-              <img class="route-card__photo" src="assets/img/combo-route-c.webp" alt="Visitante junto al agua verde del Río Martinico, entre árboles" data-i18n-alt="combos.route-c.alt" width="324" height="230" loading="lazy" decoding="async">
-              <div class="route-card__body">
-                <h4 class="route-card__title" data-i18n="combos.route-c.name">Ruta C</h4>
-                <p class="route-card__time" data-i18n="combos.route-c.time">3 horas</p>
-                <ul class="route-card__stops" aria-label="Paradas" data-i18n-aria-label="combos.stops">
-                  <li data-i18n="combos.stop.bergantin">Playa Bergantín</li>
-                  <li data-i18n="combos.stop.ciruelos">Río Los Ciruelos</li>
-                  <li data-i18n="combos.stop.martinico">Río Martinico</li>
-                </ul>
-                <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guía y casco</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Agua y nevera con hielo</span></li>
-                </ul>
-                <table class="prices" data-prices="canam-c" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
-                  <caption class="visually-hidden" data-i18n="combos.route-c.caption">Precio de la Ruta C por Can-Am</caption>
-                  <thead>
-                    <tr><th scope="col" data-i18n="combos.canam.vehicle">Can-Am</th><th scope="col" data-min="1" data-i18n="combos.canam.col">Por Can-Am</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr data-option="route-c" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span> <span class="prices__seats" data-i18n="combos.canam.seats">hasta 4 personas</span></th><td>US$375</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-            <li class="route-card" id="route-d" data-reveal style="--delay: 240ms">
-              <img class="route-card__photo" src="assets/img/combo-route-d.webp" alt="Can-Am azul con las luces encendidas entre las palmeras de Playa Bergantín" data-i18n-alt="combos.route-d.alt" width="330" height="212" loading="lazy" decoding="async">
-              <div class="route-card__body">
-                <h4 class="route-card__title" data-i18n="combos.route-d.name">Ruta D</h4>
-                <p class="route-card__time" data-i18n="combos.route-d.time">4 horas</p>
-                <ul class="route-card__stops" aria-label="Paradas" data-i18n-aria-label="combos.stops">
-                  <li data-i18n="combos.stop.bergantin">Playa Bergantín</li>
-                  <li data-i18n="combos.stop.martinico">Río Martinico</li>
-                  <li data-i18n="combos.stop.madrevieja">Represa Madre Vieja</li>
-                  <li data-i18n="combos.stop.ciruelos">Río Los Ciruelos</li>
-                </ul>
-                <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guía y casco</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Agua y nevera con hielo</span></li>
-                </ul>
-                <table class="prices" data-prices="canam-d" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
-                  <caption class="visually-hidden" data-i18n="combos.route-d.caption">Precio de la Ruta D por Can-Am</caption>
-                  <thead>
-                    <tr><th scope="col" data-i18n="combos.canam.vehicle">Can-Am</th><th scope="col" data-min="1" data-i18n="combos.canam.col">Por Can-Am</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr data-option="route-d" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span> <span class="prices__seats" data-i18n="combos.canam.seats">hasta 4 personas</span></th><td>US$425</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-            <li class="route-card" id="route-e" data-reveal style="--delay: 320ms">
-              <img class="route-card__photo" src="assets/img/combo-route-e.webp" alt="La cascada de Jamao cayendo a una poza turquesa, extra opcional de la Ruta E" data-i18n-alt="combos.route-e.alt" width="318" height="280" loading="lazy" decoding="async">
-              <div class="route-card__body">
-                <h4 class="route-card__title" data-i18n="combos.route-e.name">Ruta E · Jamao</h4>
-                <p class="route-card__time" data-i18n="combos.route-e.time">4 horas</p>
-                <ul class="route-card__stops" aria-label="Paradas" data-i18n-aria-label="combos.stops">
-                  <li data-i18n="combos.stop.paraiso">Río El Paraíso</li>
-                  <li data-i18n="combos.stop.espinas">Río Las Espinas</li>
-                  <li data-i18n="combos.stop.represa">Represa de Jamao</li>
-                  <li data-i18n="combos.stop.chorro">Chorro de Jamao</li>
-                </ul>
-                <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc1">Guía y casco</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.canam.inc2">Agua y nevera con hielo</span></li>
-                  <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="combos.route-e.lunch">Almuerzo</span></li>
-                </ul>
-                <table class="prices" data-prices="canam-e" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
-                  <caption class="visually-hidden" data-i18n="combos.route-e.caption">Precio de la Ruta E por Can-Am</caption>
-                  <thead>
-                    <tr><th scope="col" data-i18n="combos.canam.vehicle">Can-Am</th><th scope="col" data-min="1" data-i18n="combos.canam.col">Por Can-Am</th></tr>
-                  </thead>
-                  <tbody>
-                    <tr data-option="route-e" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span> <span class="prices__seats" data-i18n="combos.canam.seats">hasta 4 personas</span></th><td>US$425</td></tr>
-                    <tr data-option="waterfall" data-charge="extra"><th scope="row"><span data-i18n="combos.waterfall">Cascada</span> <span class="prices__seats" data-i18n="combos.optional">opcional, por Can-Am</span></th><td>+US$50</td></tr>
-                  </tbody>
-                </table>
-              </div>
-            </li>
-          </ul>
         </div>
       </div>
     </section>
