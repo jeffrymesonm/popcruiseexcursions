@@ -26,11 +26,12 @@
  *   The payment status is kept in this tab's sessionStorage ("pce-paid"), so a reload shows it again instead of
  *   offering a second payment (closing the tab forgets it).
  * - Two buttons send the same booking: "Book on WhatsApp" (the submit button, also Enter) opens
- *   WhatsApp, and "Book by email" ([data-booking-email], which holds the address) opens the
- *   visitor's email app. Either way the fields are validated first (bilingual messages) and the
- *   booking is already written in the message language, ready to send. This file sends nothing to any
- *   server (only after an approved PayPal payment does paypal-checkout.js email the booking through
- *   Formspree) and nothing the visitor types is logged.
+ *   WhatsApp with the booking already written, ready to send. "Book by email" ([data-booking-email]) first asks
+ *   for the visitor's email ([data-email-step]), then emails the booking to the team through Formspree
+ *   (formspree.js) with that address as reply-to, and says on the page whether it went out. The same booking is
+ *   never sent twice. Only when Formspree cannot be used (no address set, its script did not load) does it open
+ *   the visitor's email app instead. Either way the fields are validated first and the booking is written in the
+ *   message language. Nothing is sent before the visitor asks for it, and nothing they type is logged.
  * - "Book this tour" buttons ([data-book]) preselect their tour before jumping to the form;
  *   "Book this boat" buttons also carry data-book-boat and preselect the boat, and "Book this combo" buttons
  *   data-book-combo. Links from other pages (the port pages) do the same with ?tour=<id>&boat=<id>&combo=<id> in the URL. Without ?tour=, a page
@@ -123,11 +124,22 @@
   var comboNotice = form.querySelector('[data-combo-notice]');
   var statusElement = form.querySelector('[data-form-status]');
   var emailButton = form.querySelector('[data-booking-email]');
+  var emailLabel = form.querySelector('[data-email-label]');
+  var emailStep = form.querySelector('[data-email-step]');
+  var emailInput = form.elements.email;
   var payBlock = form.querySelector('[data-paypal]');
   var payAmounts = {
     deposit: form.querySelector('[data-paypal-amount="deposit"]'),
     total: form.querySelector('[data-paypal-amount="total"]')
   };
+  /** Formspree address "Book by email" sends to, or null when it cannot be used (then the email app opens). */
+  var emailEndpoint = window.SiteFormspree && emailStep && emailInput ? window.SiteFormspree.endpoint(payBlock) : null;
+  /** True while a booking is on its way to Formspree: the button waits. */
+  var sendingEmail = false;
+  /** True after the first try to send by email: from then on the address is re-checked as the visitor types. */
+  var hasTriedEmail = false;
+  /** The last booking Formspree accepted (its fields as JSON): the same one is not sent again. */
+  var lastEmailSent = null;
   var payConfig = readPayConfig();
   /** sessionStorage key of the payment made in this tab (markPaid), shown again after a reload. */
   var PAID_KEY = 'pce-paid';
@@ -579,9 +591,8 @@
   function readPayConfig() {
     if (!payBlock || !payAmounts.deposit || !payAmounts.total || !form.elements.payKind) return null;
     var clientId = (payBlock.getAttribute('data-paypal-client-id') || '').trim();
-    var endpoint = (payBlock.getAttribute('data-formspree-endpoint') || '').trim();
-    if (!/^[A-Za-z0-9_-]{20,}$/.test(clientId)) return null;
-    if (!/^https:\/\/formspree\.io\/f\/[A-Za-z0-9_-]+$/.test(endpoint)) return null;
+    var endpoint = window.SiteFormspree ? window.SiteFormspree.endpoint(payBlock) : null;
+    if (!/^[A-Za-z0-9_-]{20,}$/.test(clientId) || !endpoint) return null;
     return { clientId: clientId, endpoint: endpoint };
   }
 
@@ -752,23 +763,101 @@
   form.addEventListener('input', function (event) {
     var name = event.target.name;
     if (hasTriedSubmit && rules[name]) renderFieldError(name, rules[name]());
+    if (hasTriedEmail && name === 'email') renderFieldError(name, emailError());
     if (statusKey) renderStatus(null);
     renderEstimate();
   });
   form.addEventListener('change', renderEstimate);
 
   /**
-   * Opens the visitor's email app with the booking written as a new email to the business.
-   * Line breaks go as CRLF, as mailto: links expect (RFC 6068).
+   * Subject of the booking email, in the message language.
+   * @returns {string} E.g. "Reserva: City Tour Puerto Plata, 30 de diciembre de 2026".
+   */
+  function emailSubject() {
+    return fill(tm('booking.msg.subject'), { tour: messageTourName(), date: formatDate(dateInput.value) });
+  }
+
+  /**
+   * Opens the visitor's email app with the booking written as a new email to the business: only when Formspree
+   * cannot be used. Line breaks go as CRLF, as mailto: links expect (RFC 6068).
    * @param {string} address - Business email address (from data-booking-email).
    * @param {string} message - Booking text from buildMessage().
    * @returns {void}
    */
   function openEmail(address, message) {
-    var subject = fill(tm('booking.msg.subject'), { tour: messageTourName(), date: formatDate(dateInput.value) });
     window.location.href = 'mailto:' + address +
-      '?subject=' + encodeURIComponent(subject) +
+      '?subject=' + encodeURIComponent(emailSubject()) +
       '&body=' + encodeURIComponent(message.replace(/\n/g, '\r\n'));
+  }
+
+  /**
+   * Checks the visitor's email. Not one of the rules: WhatsApp and PayPal do not need it.
+   * @returns {string} Error key, or '' when it is valid.
+   */
+  function emailError() {
+    return window.SiteFormspree.isEmail(emailInput.value) ? '' : 'booking.error.email';
+  }
+
+  /**
+   * Marks the email button as waiting for Formspree, or ready.
+   * @param {boolean} sending - True while the booking is on its way.
+   * @returns {void}
+   */
+  function renderEmailButton(sending) {
+    sendingEmail = sending;
+    emailButton.setAttribute('aria-disabled', String(sending));
+    if (emailLabel) emailLabel.textContent = t(sending ? 'booking.emailSending' : 'booking.emailSend');
+  }
+
+  /**
+   * Says the booking reached the team. A paid booking keeps its code in view (the payment status goes away).
+   * @param {string} address - The visitor's email, where the answer goes.
+   * @returns {void}
+   */
+  function renderEmailSent(address) {
+    var code = paidResult && paidResult.values.code;
+    renderStatus(code ? 'booking.sentEmailPaid' : 'booking.sentEmail', 'success', { email: address, code: code || '' });
+  }
+
+  /**
+   * "Book by email": once the booking is valid, shows the email field the first time; from then on, sends the
+   * booking to the team through Formspree with the visitor's address as reply-to, and shows the outcome.
+   * @returns {void}
+   */
+  function bookByEmail() {
+    if (sendingEmail || !validate()) return;
+    if (!emailEndpoint) {
+      openEmail(emailButton.getAttribute('data-booking-email'), buildMessage());
+      return;
+    }
+    if (emailStep.hidden) {
+      emailStep.hidden = false;
+      renderEmailButton(false);
+      emailInput.focus();
+      return;
+    }
+    hasTriedEmail = true;
+    renderFieldError('email', emailError());
+    if (emailError()) {
+      emailInput.focus();
+      return;
+    }
+    var fields = { _subject: emailSubject(), message: buildMessage(), email: emailInput.value.trim() };
+    var booking = JSON.stringify(fields);
+    if (booking === lastEmailSent) {
+      renderEmailSent(fields.email);
+      return;
+    }
+    renderEmailButton(true);
+    window.SiteFormspree.send(emailEndpoint, fields).then(function (sent) {
+      renderEmailButton(false);
+      if (!sent) {
+        renderStatus('booking.emailFailed', 'error');
+        return;
+      }
+      lastEmailSent = booking;
+      renderEmailSent(fields.email);
+    });
   }
 
   /**
@@ -785,30 +874,27 @@
   }
 
   /**
-   * Validates the form and, when it is valid, opens the chosen channel with the booking written.
-   * @param {'whatsapp'|'email'} channel - Where the visitor wants to send the booking.
+   * "Book on WhatsApp": validates the form and, when it is valid, opens WhatsApp with the booking written.
    * @returns {void}
    */
-  function sendBooking(channel) {
+  function bookOnWhatsApp() {
     if (!validate()) return;
-    if (channel === 'email') {
-      openEmail(emailButton.getAttribute('data-booking-email'), buildMessage());
-      renderStatus(paidResult ? null : 'booking.sentEmail', 'success');
-      return;
-    }
     window.SiteWhatsApp.open(buildMessage());
     // Once paid, "no status" shows the payment status, which keeps the booking code in view.
     renderStatus(paidResult ? null : 'booking.sent', 'success');
   }
 
-  // Submit (the WhatsApp button, or Enter in a field) → WhatsApp; the email button → email.
+  // Submit (the WhatsApp button, or Enter in a field) → WhatsApp; the email button, or Enter in its field → email.
   form.addEventListener('submit', function (event) {
     event.preventDefault();
-    sendBooking('whatsapp');
+    bookOnWhatsApp();
   });
-  if (emailButton) {
-    emailButton.addEventListener('click', function () {
-      sendBooking('email');
+  if (emailButton) emailButton.addEventListener('click', bookByEmail);
+  if (emailInput) {
+    emailInput.addEventListener('keydown', function (event) {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      bookByEmail();
     });
   }
 

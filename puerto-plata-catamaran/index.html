@@ -18,7 +18,7 @@
   </script>
 
   <link rel="preload" href="../assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/styles.css?v=da0ada59">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=619c0ccf">
   <title data-i18n="cat.meta.title">Private Catamaran &amp; Yacht Charter in Puerto Plata</title>
   <meta name="description" content="Charter a private catamaran or yacht in Puerto Plata: the whole boat for your group, not per person, for 4 hours. 6 boats that leave from Sosúa." data-i18n-content="cat.meta.description">
   <meta property="og:type" content="website">
@@ -887,9 +887,16 @@
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
               <span data-i18n="booking.submit">Book on WhatsApp</span>
             </button>
+            <div class="field" data-email-step hidden>
+              <label class="field__label" for="booking-email" data-i18n="booking.emailField">Your email</label>
+              <input class="field__input" id="booking-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"
+                placeholder="name@example.com" data-i18n-placeholder="booking.emailPlaceholder" aria-describedby="booking-email-hint booking-email-error">
+              <p class="field__hint" id="booking-email-hint" data-i18n="booking.emailHint">We’ll reply to this email to confirm your booking.</p>
+              <p class="field__error" id="booking-email-error" data-error-for="email" hidden></p>
+            </div>
             <button class="btn btn--primary btn--block" type="button" data-booking-email="popcruiseexcursions@gmail.com">
               <svg aria-hidden="true"><use href="#icon-mail"/></svg>
-              <span data-i18n="booking.submitEmail">Book by email</span>
+              <span data-email-label data-i18n="booking.submitEmail">Book by email</span>
             </button>
             <p class="form__status" role="status" aria-live="polite" data-form-status></p>
             <p class="form__legal"><span data-i18n="booking.legal.prefix">By booking you accept our</span> <a href="../booking-terms/" hreflang="en" data-i18n="booking.legal.terms">booking terms</a> <span data-i18n="booking.legal.middle">and our</span> <a href="../privacy/" hreflang="en" data-i18n="booking.legal.privacy">privacy policy</a>.</p>
@@ -1024,7 +1031,7 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="../assets/js/translations.js?v=7277da0f" defer></script>
+  <script src="../assets/js/translations.js?v=ad744674" defer></script>
   <script src="../assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="../assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="../assets/js/menu.js?v=a3e6bf1c" defer></script>
@@ -1034,8 +1041,9 @@
   <script src="../assets/js/reveal.js?v=b6e3c9c3" defer></script>
   <script src="../assets/js/whatsapp.js?v=660d3e5a" defer></script>
   <script src="../assets/js/prices.js?v=2f5e5058" defer></script>
-  <script src="../assets/js/booking.js?v=f5067efa" defer></script>
-  <script src="../assets/js/paypal-checkout.js?v=611e46f9" defer></script>
+  <script src="../assets/js/formspree.js?v=cf3d5f0e" defer></script>
+  <script src="../assets/js/booking.js?v=f4989409" defer></script>
+  <script src="../assets/js/paypal-checkout.js?v=03bf4ed7" defer></script>
   <script src="../assets/js/footer-year.js?v=d34a11d1" defer></script>
 </body>
 </html>

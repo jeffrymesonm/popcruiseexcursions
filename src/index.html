@@ -813,7 +813,8 @@
 {{include:footer.html}}
 
   <!-- Order matters: translations before i18n; i18n before the modules that read its strings;
-       whatsapp before booking (booking uses SiteWhatsApp); prices before booking (booking uses SitePrices). -->
+       whatsapp before booking (booking uses SiteWhatsApp); prices before booking (booking uses SitePrices);
+       formspree before booking and paypal-checkout (both send through SiteFormspree). -->
   <script src="assets/js/translations.js" defer></script>
   <script src="assets/js/translations-fr.js" defer data-lang-script="fr"></script>
   <script src="assets/js/translations-it.js" defer data-lang-script="it"></script>
@@ -829,6 +830,7 @@
   <script src="assets/js/reveal.js" defer></script>
   <script src="assets/js/whatsapp.js" defer></script>
   <script src="assets/js/prices.js" defer></script>
+  <script src="assets/js/formspree.js" defer></script>
   <script src="assets/js/booking.js" defer></script>
   <script src="assets/js/paypal-checkout.js" defer></script>
   <script src="assets/js/footer-year.js" defer></script>

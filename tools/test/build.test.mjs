@@ -1102,3 +1102,37 @@ test('only the City Tour combo goes with buggies and ATVs; the Can-Am only goes 
     }
   }
 });
+
+test('booking by email asks for the visitor\'s email in the form and sends through Formspree', () => {
+  const labels = { 'es/index.html': 'Tu correo', 'index.html': 'Your email', 'fr/index.html': 'Votre e-mail', 'it/index.html': 'La tua e-mail',
+    'puerto-plata-catamaran/index.html': 'Your email', 'es/catamaran-puerto-plata/index.html': 'Tu correo' };
+  for (const [file, label] of Object.entries(labels)) {
+    const html = read(file);
+    const step = (html.match(/<div class="field" data-email-step hidden>[\s\S]*?<\/div>/) || [''])[0];
+    assert.ok(step.includes(`>${label}</label>`), `${file}: label "${label}", hidden until "Book by email"`);
+    assert.match(step, /<input [^>]*id="booking-email"[^>]*type="email"[^>]*autocomplete="email"/, `${file}: email input`);
+    assert.ok(step.includes('data-error-for="email"'), `${file}: its error`);
+    assert.ok(html.indexOf('data-email-step') < html.indexOf('data-booking-email="'), `${file}: right before the email button`);
+    const script = (name) => html.search(new RegExp(`<script src="[^"]*assets/js/${name}\\.js\\?v=`));
+    assert.ok(script('formspree') > -1 && script('formspree') < script('booking') && script('booking') < script('paypal-checkout'), `${file}: script order`);
+  }
+  const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
+  for (const lang of ['es', 'en', 'fr', 'it']) {
+    for (const key of ['booking.error.email', 'booking.emailSend', 'booking.emailSending', 'booking.emailFailed']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
+    assert.ok(dicts[lang]['booking.sentEmail'].includes('{email}'), `${lang}: says where the answer goes`);
+    assert.ok(dicts[lang]['booking.sentEmailPaid'].includes('{email}') && dicts[lang]['booking.sentEmailPaid'].includes('{code}'), `${lang}: keeps the booking code of a paid booking`);
+    assert.ok(!/app|messagerie/i.test(dicts[lang]['booking.sentEmail'].replace(/WhatsApp/g, '')), `${lang}: no email app any more`);
+  }
+});
+
+test('the privacy policy says a booking by email goes through Formspree with the visitor\'s email', () => {
+  const es = read('es/privacidad/index.html');
+  const en = read('privacy/index.html');
+  const paragraph = (html, key) => (html.match(new RegExp(`data-i18n="${key.replace(/\./g, '\\.')}">([^<]*)<`)) || [])[1] || '';
+  assert.match(paragraph(es, 'privacy.data.text'), /tu correo/);
+  assert.match(paragraph(en, 'privacy.data.text'), /your email address/);
+  for (const html of [es, en]) assert.match(paragraph(html, 'privacy.channels.text'), /Formspree/);
+  assert.ok(!es.includes('se abre tu aplicación de correo') && !en.includes('opens your email app'), 'no email app any more');
+  assert.equal(paragraph(es, 'privacy.updated'), 'Última actualización: 19 de diciembre de 2026.');
+  assert.equal(paragraph(en, 'privacy.updated'), 'Last updated: December 19, 2026.');
+});

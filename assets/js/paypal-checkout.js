@@ -31,7 +31,7 @@
  *   "PayPal is reviewing your payment"). When the capture answer is lost (the connection drops), PayPal is asked
  *   for the order before showing an error, so a charged payment is never left unreported. The booking, what PayPal
  *   actually charged (with a warning when it is not the expected amount), the balance due on the tour day, the
- *   transaction, the code and the payer are POSTed to the Formspree endpoint, which emails them to the team with
+ *   transaction, the code and the payer are POSTed to the Formspree endpoint (formspree.js), which emails them to the team with
  *   a reminder to check the payment in PayPal (the email can be forged; PayPal is the proof). Either way the
  *   visitor sees the booking code, and if the email failed, is asked to send the booking on WhatsApp or by email
  *   (those messages then carry the payment lines). A DECLINED capture goes back to PayPal to pick another card;
@@ -184,14 +184,13 @@
   var config = booking && booking.payConfig();
   var payBlock = document.querySelector('[data-paypal]');
   var buttonSlot = document.querySelector('[data-paypal-button]');
-  if (!config || !i18n || !window.SitePrices || !payBlock || !buttonSlot) return;
+  // Without the Formspree sender (formspree.js) a payment could not be reported to the team: no pay block either.
+  if (!config || !i18n || !window.SitePrices || !window.SiteFormspree || !payBlock || !buttonSlot) return;
   // booking.js keeps the pay block hidden until this script is running, so it never shows without buttons.
   booking.enablePayPal();
 
   var SDK_URL = 'https://www.paypal.com/sdk/js';
   var BRAND_NAME = 'Puerto Plata Cruise Excursions';
-  /** How long to wait for Formspree before treating the email as failed. */
-  var EMAIL_TIMEOUT_MS = 15000;
   /** How long to wait for PayPal's script before showing the "PayPal unavailable" note. */
   var SDK_TIMEOUT_MS = 20000;
   /** Load PayPal when the form is this close to the screen, so the buttons are ready when the visitor gets there. */
@@ -522,7 +521,7 @@
     };
     // Kept until Formspree takes it: a reload or a closed tab sends it again on the next load.
     remember(UNSENT_EMAIL_KEY, unsent);
-    return sendEmail(payload).then(function (sent) {
+    return window.SiteFormspree.send(config.endpoint, payload).then(function (sent) {
       paying = false;
       if (sent) forget(UNSENT_EMAIL_KEY);
       booking.markPaid(sent
@@ -581,41 +580,10 @@
   function resendUnsentEmail() {
     var unsent = recall(UNSENT_EMAIL_KEY);
     if (!unsent || !unsent.payload || !unsent.key) return;
-    sendEmail(unsent.payload).then(function (sent) {
+    window.SiteFormspree.send(config.endpoint, unsent.payload).then(function (sent) {
       if (!sent) return;
       forget(UNSENT_EMAIL_KEY);
       booking.markPaid({ key: unsent.key, tone: 'success', values: { code: unsent.code }, lines: unsent.lines || [] }, { quiet: true });
-    });
-  }
-
-  /**
-   * POSTs the email to Formspree. keepalive lets the request finish if the visitor closes the tab right away. The
-   * fields go form-encoded (Formspree accepts it) with only an Accept header: a CORS "simple" request, so there is
-   * no preflight, which some browsers have refused for keepalive requests. Empty fields are left out.
-   * @param {Object} payload - emailPayload() result.
-   * @returns {Promise<boolean>} True when Formspree accepted it; false on any error, refusal or timeout.
-   */
-  function sendEmail(payload) {
-    if (typeof fetch !== 'function') return Promise.resolve(false);
-    var controller = typeof AbortController === 'function' ? new AbortController() : null;
-    var timer = controller ? setTimeout(function () { controller.abort(); }, EMAIL_TIMEOUT_MS) : null;
-    var body = new URLSearchParams();
-    Object.keys(payload).forEach(function (field) {
-      if (payload[field] != null && payload[field] !== '') body.append(field, payload[field]);
-    });
-    return fetch(config.endpoint, {
-      method: 'POST',
-      headers: { Accept: 'application/json' },
-      body: body,
-      keepalive: true,
-      signal: controller ? controller.signal : undefined
-    }).then(function (response) {
-      return response.ok;
-    }, function () {
-      return false;
-    }).then(function (sent) {
-      if (timer) clearTimeout(timer);
-      return sent;
     });
   }
 

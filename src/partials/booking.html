@@ -147,7 +147,7 @@
                      To test with the sandbox ID, empty data-formspree-endpoint or mock it:
                      tools/test/paypal-checkout.test.mjs fails if Formspree is set with the sandbox ID.
                    - data-formspree-endpoint: https://formspree.io/f/<form id> of the form that emails
-                     popcruiseexcursions@gmail.com. -->
+                     popcruiseexcursions@gmail.com. "Book by email" sends through the same form. -->
               <div class="estimate__pay" data-paypal data-paypal-client-id="BAA3_hAuFKz1WLXkOsfir17jTVtriMKlp4U9GM4uQ-QhSAYZBRxxplEnQAGLF2SFW2aJqYzp2-8eNAZFkE" data-formspree-endpoint="https://formspree.io/f/xzerjbpg" hidden>
                 <fieldset class="estimate__pay-choice">
                   <legend class="estimate__label" data-i18n="booking.pay.title">Pagar con PayPal</legend>
@@ -175,15 +175,25 @@
                 <a href="https://wa.me/18296277733" target="_blank" rel="noopener">WhatsApp +1 (829) 627-7733</a> ·
                 <a href="mailto:popcruiseexcursions@gmail.com">popcruiseexcursions@gmail.com</a></p>
             </noscript>
-            <!-- Two ways to send the same booking: WhatsApp (submit, also Enter) or email (data-booking-email holds
-                 the address booking.js writes to; keep it equal to the other mailto: links in src/). -->
+            <!-- Two ways to send the same booking: WhatsApp (submit, also Enter) or email. "Book by email" first shows the
+                 email field below, then sends the booking to the team through Formspree (data-formspree-endpoint above),
+                 with the visitor's address as reply-to: their email app never opens. data-booking-email is the team's
+                 address, for the one case Formspree cannot be used (its script did not load): then the email app opens.
+                 Keep it equal to the other mailto: links in src/. -->
             <button class="btn btn--whatsapp btn--block" type="submit">
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
               <span data-i18n="booking.submit">Reservar por WhatsApp</span>
             </button>
+            <div class="field" data-email-step hidden>
+              <label class="field__label" for="booking-email" data-i18n="booking.emailField">Tu correo</label>
+              <input class="field__input" id="booking-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"
+                placeholder="nombre@ejemplo.com" data-i18n-placeholder="booking.emailPlaceholder" aria-describedby="booking-email-hint booking-email-error">
+              <p class="field__hint" id="booking-email-hint" data-i18n="booking.emailHint">Te respondemos a este correo para confirmar tu reserva.</p>
+              <p class="field__error" id="booking-email-error" data-error-for="email" hidden></p>
+            </div>
             <button class="btn btn--primary btn--block" type="button" data-booking-email="popcruiseexcursions@gmail.com">
               <svg aria-hidden="true"><use href="#icon-mail"/></svg>
-              <span data-i18n="booking.submitEmail">Reservar por correo</span>
+              <span data-email-label data-i18n="booking.submitEmail">Reservar por correo</span>
             </button>
             <!-- Live region: always in the page (never hidden, only emptied) so screen readers announce its updates. -->
             <p class="form__status" role="status" aria-live="polite" data-form-status></p>
