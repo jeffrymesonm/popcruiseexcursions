@@ -424,17 +424,18 @@ test('the Can-Am card says transport is not in the price and what it costs: US$1
   assert.ok(read('llms.txt').includes('  - Optional round-trip transport from the port: US$125 for a group of up to 8 people, +US$25 per extra person\n'));
 });
 
-test('the Can-Am card and the FAQ say the Can-Am are not at the port: the transport waits there and takes you to them', () => {
-  const says = { 'es/index.html': ['Los Can-Am no están en el puerto', 'El transporte te espera en Amber Cove o Taíno Bay', 'Si llegas por tu cuenta, te confirmamos el punto de encuentro'],
-    'index.html': ['The Can-Am are not at the port', 'Our transport waits for you at Amber Cove or Taíno Bay', 'If you come on your own, we confirm the meeting point'],
-    'fr/index.html': ['Les Can-Am ne sont pas au port', 'Le transport vous attend à Amber Cove ou Taíno Bay', 'Si vous venez par vos propres moyens, nous vous confirmons le point de rendez-vous'],
-    'it/index.html': ['I Can-Am non sono al porto', 'Il trasporto ti aspetta ad Amber Cove o Taíno Bay', 'Se vieni per conto tuo, ti confermiamo il punto d’incontro'] };
-  for (const [file, phrases] of Object.entries(says)) {
-    const html = read(file);
-    const place = (html.split('id="tour-canam"')[1].split('data-picker="route"')[0]
-      .match(/<p class="tour-card__place">[\s\S]*?data-i18n="tours\.canam\.place">([^<]*)</) || [])[1] || '';
-    for (const phrase of phrases) assert.ok(place.includes(phrase), `${file}: card says "${phrase}", got "${place}"`);
-    assert.ok(html.match(/data-i18n="faq\.1\.a">([^<]*)</)[1].includes(phrases[0]), `${file}: FAQ 1`);
+test('the Can-Am card says, above the routes, that transport is not included and can be added', () => {
+  const says = {
+    'es/index.html': 'El transporte no está incluido. Puedes agregar el transporte ida y vuelta desde el puerto: su precio, según el tamaño del grupo, está más abajo.',
+    'index.html': 'Transport is not included. You can add round-trip transport from the port: its price, by group size, is below.',
+    'fr/index.html': 'Le transport n’est pas inclus. Vous pouvez ajouter le transport aller-retour depuis le port\u00a0: son prix, selon la taille du groupe, figure plus bas.',
+    'it/index.html': 'Il trasporto non è incluso. Puoi aggiungere il trasporto andata e ritorno dal porto: il prezzo, in base al gruppo, è più in basso.'
+  };
+  for (const [file, phrase] of Object.entries(says)) {
+    const place = read(file).split('id="tour-canam"')[1].split('data-picker="route"')[0]
+      .match(/<p class="tour-card__place">[\s\S]*?data-i18n="tours\.canam\.place">([^<]*)</);
+    assert.equal(place && place[1].replace(/&nbsp;/g, '\u00a0'), phrase, file);
+    assert.ok(!/no están en el puerto|not at the port|ne sont pas au port|non sono al porto/.test(read(file)), `${file}: the old explanation is gone`);
   }
 });
 
@@ -456,7 +457,8 @@ test('no page says boat transport is quoted separately', () => {
     'menos en los catamaranes', 'except the catamarans', 'except for catamarans', 'Transport is not included',
     'El transporte no está incluido', 'transporte no está incluido'];
   for (const file of result.files.filter((name) => name.endsWith('.html') || name === 'llms.txt')) {
-    const html = read(file);
+    // The Can-Am card does say its transport is not included (the client's words): only the other texts are checked.
+    const html = read(file).replace(/data-i18n="tours\.canam\.place">[^<]*</g, '');
     for (const phrase of stale) assert.ok(!html.includes(phrase), `${file} still says "${phrase}"`);
   }
 });
