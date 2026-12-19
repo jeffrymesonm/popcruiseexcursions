@@ -963,31 +963,25 @@
       <div class="container">
         <header class="section-head" data-reveal>
           <h2 class="section-head__title" id="combos-title" data-i18n="combos.title">Combos: two adventures in one day</h2>
-          <p class="section-head__lead" data-i18n="combos.lead">Put two tours together on your day ashore, with round-trip transport from the port. You pay the Can-Am or horseback ride, plus a small extra per person for the second activity.</p>
+          <p class="section-head__lead" data-i18n="combos.lead">Put two tours together on your day ashore, with round-trip transport from the port. You pay the ATV or buggy, the Can-Am or the horseback ride, plus a small extra per person for the second activity.</p>
         </header>
 
         <ul class="combo-grid">
-          <li class="combo-card" id="combo-city-canam" data-reveal>
+          <li class="combo-card" id="combo-city-buggy" data-reveal>
             <div class="combo-card__photos" aria-hidden="true">
               <img src="assets/img/spot-city.webp" alt="" width="800" height="1000" loading="lazy" decoding="async">
-              <img src="assets/img/combo-canam.webp" alt="" width="400" height="350" loading="lazy" decoding="async" style="--focus: 88% 50%">
+              <img src="assets/img/spot-buggy.webp" alt="" width="720" height="900" loading="lazy" decoding="async">
             </div>
-            <h3 class="combo-card__title" data-i18n="combos.city-canam.title">City Tour + Can-Am</h3>
-            <p class="combo-card__desc" data-i18n="combos.city-canam.desc">Tour Puerto Plata with a guide, then ride a Can-Am through countryside and rivers.</p>
+            <h3 class="combo-card__title" data-i18n="combos.city-buggy.title">City Tour + Buggy</h3>
+            <p class="combo-card__desc" data-i18n="combos.city-buggy.desc">Tour Puerto Plata with a guide, then ride an ATV or a buggy along dirt roads and countryside.</p>
             <ul class="includes" aria-label="Included" data-i18n-aria-label="tours.includes">
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Round-trip transport from the port</span></li>
             </ul>
             <ul class="combo-card__prices">
-              <li><span class="combo-card__tour" data-i18n="combos.canam.vehicle">Can-Am</span> <span class="combo-card__unit" data-i18n="combos.canam.unit">per vehicle, up to 4 people</span>
-                <ul class="combo-card__rates">
-                  <li><span data-i18n="combos.route-a.time">2 hours</span> <strong data-price-from="canam-a" data-price-plain>US$275</strong></li>
-                  <li><span data-i18n="combos.route-c.time">3 hours</span> <strong data-price-from="canam-c" data-price-plain>US$375</strong></li>
-                  <li><span data-i18n="combos.route-e.time">4 hours</span> <strong data-price-from="canam-e" data-price-plain>US$425</strong></li>
-                </ul>
-              </li>
+              <li><span class="combo-card__tour"><span data-i18n="tours.buggy.title">Buggies &amp; ATVs</span></span> <span class="combo-card__amount"><span data-i18n="price.from">from</span> <strong data-price-from="buggy" data-price-plain>US$75</strong> <span data-i18n="price.perVehicle">per vehicle</span></span></li>
               <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">from</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">per person</span></span></li>
             </ul>
-            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-canam" data-i18n="combos.book">Book this combo</a>
+            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-buggy" data-i18n="combos.book">Book this combo</a>
           </li>
           <li class="combo-card" id="combo-canam-beach" data-reveal style="--delay: 80ms">
             <div class="combo-card__photos" aria-hidden="true">
@@ -1468,6 +1462,16 @@
               </select>
             </div>
 
+            <div class="field" data-combo-field hidden>
+              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
+              <select class="field__input field__input--select" id="booking-combo" name="combo">
+                <option value="city-buggy" data-combo-base="buggy" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="canam-beach" data-combo-base="canam" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Horseback Riding</option>
+                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Horseback Riding + Beach Day</option>
+              </select>
+            </div>
+
             <div class="field" data-vehicle-field hidden>
               <label class="field__label" for="booking-vehicle" data-i18n="booking.vehicle">Vehicle</label>
               <select class="field__input field__input--select" id="booking-vehicle" name="vehicle">
@@ -1475,16 +1479,6 @@
                 <option value="atv-double" data-i18n="tours.buggy.atv-double">Double ATV</option>
                 <option value="buggy" data-i18n="tours.buggy.buggy">Buggy</option>
                 <option value="buggy-family" data-i18n="tours.buggy.buggy-family">Family buggy</option>
-              </select>
-            </div>
-
-            <div class="field" data-combo-field hidden>
-              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
-              <select class="field__input field__input--select" id="booking-combo" name="combo">
-                <option value="city-canam" data-combo-base="vehicle" data-i18n="combos.city-canam.title">City Tour + Can-Am</option>
-                <option value="canam-beach" data-combo-base="vehicle" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</option>
-                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Horseback Riding</option>
-                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Horseback Riding + Beach Day</option>
               </select>
             </div>
 
@@ -1699,7 +1693,7 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="assets/js/translations.js?v=3ccac1f8" defer></script>
+  <script src="assets/js/translations.js?v=7277da0f" defer></script>
   <script src="assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="assets/js/hero-slides.js?v=36998a75" defer></script>
@@ -1712,7 +1706,7 @@
   <script src="assets/js/reveal.js?v=b6e3c9c3" defer></script>
   <script src="assets/js/whatsapp.js?v=660d3e5a" defer></script>
   <script src="assets/js/prices.js?v=2f5e5058" defer></script>
-  <script src="assets/js/booking.js?v=2d433aad" defer></script>
+  <script src="assets/js/booking.js?v=f5067efa" defer></script>
   <script src="assets/js/paypal-checkout.js?v=611e46f9" defer></script>
   <script src="assets/js/footer-year.js?v=d34a11d1" defer></script>
 </body>

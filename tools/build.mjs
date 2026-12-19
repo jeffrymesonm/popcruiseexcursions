@@ -607,13 +607,15 @@ function priceLines(scope, tables, dict, boatNames) {
 function comboPriceLines(tables, dict, combos) {
   const combo = tables.find((table) => table.pricing === 'combo');
   if (!combo) return [];
-  // Combos on a Can-Am route ("vehicle") first, then those on a per-person tour, grouped by that tour's table.
+  // Grouped by what they are priced on: a vehicle of the buggy tour, a Can-Am route, or a per-person tour's table.
+  const vehicleBases = {
+    buggy: `the price of a vehicle of the ${dict['tours.buggy.title']} tour`,
+    canam: 'the price of a Can-Am route per Can-Am'
+  };
   const bases = [...new Set(combos.map((item) => item.base))];
   const kinds = bases.map((base) => {
     const names = combos.filter((item) => item.base === base).map((item) => item.name).join(' and ');
-    const pricedOn = base === 'vehicle'
-      ? 'the price of a Can-Am route per Can-Am'
-      : `the ${dict[`tours.${base}.title`] || base} price per person`;
+    const pricedOn = vehicleBases[base] || `the ${dict[`tours.${base}.title`] || base} price per person`;
     return `${names}: ${pricedOn}, plus the extra per person`;
   });
   const names = combos.length ? [`Combos: ${combos.map((item) => item.name).join(', ')}`] : [];
@@ -638,7 +640,7 @@ function comboPriceLines(tables, dict, combos) {
 /**
  * Combos of the booking form's combo picker, as written on a rendered page.
  * @param {string} html - Rendered page (English).
- * @returns {Array<{name: string, base: string}>} Each combo's name and data-combo-base ("vehicle" or a table id), in order.
+ * @returns {Array<{name: string, base: string}>} Each combo's name and data-combo-base ("buggy", "canam" or a per-person table id), in order.
  */
 function comboOptionsOf(html) {
   const select = (html.match(/<select\b[^>]*\bid="booking-combo"[^>]*>([\s\S]*?)<\/select>/) || [null, ''])[1];

@@ -3,7 +3,7 @@
  *
  * - The visitor picks a tour, zipline (only for tours whose table has a zipline column), the boat
  *   (only for the "catamaran or yacht" tour: each boat has its own table, data-prices="boat-<id>"),
- *   the vehicle (only for "Buggies & ATVs": a row of its data-pricing="vehicle" table), group size,
+ *   the vehicle (only for "Buggies & ATVs" and the combo built on it: a row of its data-pricing="vehicle" table), group size,
  *   date, name and optionally the ship. A live estimate shows the total and how it is made up
  *   (price per person × people, boat price + extra people for a boat, or vehicles × price per
  *   vehicle for buggies, with as many vehicles as the group needs),
@@ -11,9 +11,9 @@
  *   books the tour (a boat's fixed amount, or a share of the total for the other tours), which
  *   the message repeats. For a boat, the visitor can add the round-trip transport port ↔ Sosúa
  *   (switch off by default; price from the transfer table, more than its largest group = "we quote it").
- * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, for a combo on a vehicle, the
- *   Can-Am route (each option names its price table in data-table), plus the Route E waterfall when the
- *   chosen table has a per-vehicle extra. A combo costs its base (vehicles × price per vehicle, or the horseback price
+ * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, for City Tour + Buggy, the
+ *   vehicle (the same field as "Buggies & ATVs") or, for Can-Am + Beach Day, the Can-Am route (each option names its
+ *   price table in data-table), plus the Route E waterfall when the chosen table has a per-vehicle extra. A combo costs its base (vehicles × price per vehicle, or the horseback price
  *   per person), plus the extra per person of the data-pricing="combo" table, plus the extra per vehicle when booked
  *   (SitePrices.comboTotal). Like the boats they depend on availability: the form shows a notice, offers no online
  *   payment, and the message carries the 50% deposit of the combo table.
@@ -37,7 +37,7 @@
  *   can name its own tour with data-default-tour (the catamaran page: data-default-tour="catamaran").
  * - The photo next to the form follows the selection: the chosen boat or vehicle, else the tour
  *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A combo shows
- *   its base ("horse", or the frame of a Can-Am route's photo, "canam-e").
+ *   its base ("buggy:atv", "horse", or the frame of a Can-Am route's photo, "canam-e").
  * Dates: the earliest allowed date is "today" in Puerto Plata (America/Santo_Domingo), because
  * the tour happens there, whatever the visitor's own time zone is.
  */
@@ -94,6 +94,8 @@
   var VEHICLE_TOUR = 'buggy';
   /** Tour made of two activities, priced on the combo of the "combo" field (src/partials/combos.html). */
   var COMBO_TOUR = 'combo';
+  /** data-combo-base of the combo built on a Can-Am route (the routes of the "comboVehicle" field). */
+  var CANAM_BASE = 'canam';
   /** Price table of the combos' extra per person (data-pricing="combo"); it also holds their deposit percent. */
   var COMBO_TABLE = 'combo';
 
@@ -262,16 +264,18 @@
   }
 
   /**
-   * What the chosen combo is priced on (its data-combo-base): the Can-Am route of the combo vehicle
-   * field (its table is that option's data-table), or a per-person tour (the table data-combo-base names).
-   * @returns {{tableId: string, option: string, vehicle: boolean}} Price table id, option (vehicle id or "basic")
-   *   and whether the base is a vehicle.
+   * What the chosen combo is priced on (its data-combo-base): "buggy", a vehicle of the Vehicle field (the same
+   * one the buggy tour uses); "canam", a Can-Am route of the combo vehicle field (its table is that option's
+   * data-table); or a per-person tour (the table data-combo-base names).
+   * @returns {{tableId: string, option: string, vehicle: HTMLOptionElement|null}} Price table id, option (vehicle id
+   *   or "basic") and the chosen vehicle or route, null for a per-person base.
    */
   function comboBase() {
     var base = comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-base');
-    if (base !== 'vehicle') return { tableId: base, option: 'basic', vehicle: false };
-    var vehicle = comboVehicleSelect.options[comboVehicleSelect.selectedIndex];
-    return { tableId: vehicle.getAttribute('data-table'), option: vehicle.value, vehicle: true };
+    if (base !== VEHICLE_TOUR && base !== CANAM_BASE) return { tableId: base, option: 'basic', vehicle: null };
+    var select = base === CANAM_BASE ? comboVehicleSelect : vehicleSelect;
+    var vehicle = select.options[select.selectedIndex];
+    return { tableId: vehicle.getAttribute('data-table') || base, option: vehicle.value, vehicle: vehicle };
   }
 
   /**
@@ -283,7 +287,7 @@
   function waterfallActive() {
     if (tourSelect.value !== COMBO_TOUR) return false;
     var base = comboBase();
-    return base.vehicle && window.SitePrices.vehicleExtra(base.tableId) !== null && waterfallInput.checked;
+    return base.vehicle !== null && window.SitePrices.vehicleExtra(base.tableId) !== null && waterfallInput.checked;
   }
 
   /**
@@ -424,7 +428,7 @@
     if (price.extraPerPerson !== undefined && price.vehicles) {
       var detail = fill(t('booking.estimate.comboVehicle'), {
         count: price.vehicles,
-        vehicle: comboVehicleSelect.options[comboVehicleSelect.selectedIndex].textContent.trim(),
+        vehicle: comboBase().vehicle.textContent.trim(),
         price: format(price.perVehicle),
         persons: count,
         extra: format(price.extraPerPerson)
@@ -505,7 +509,7 @@
     if (tour === VEHICLE_TOUR) wanted.unshift(tour + ':' + vehicleSelect.value);
     if (tour === COMBO_TOUR) {
       var base = comboBase();
-      wanted = [base.tableId, 'default'];
+      wanted = [base.tableId + ':' + base.option, base.tableId, 'default'];
     }
     var shown = null;
     for (var i = 0; i < wanted.length && !shown; i++) {
@@ -527,12 +531,14 @@
     renderPhoto();
     boatField.hidden = tourSelect.value !== BOAT_TOUR;
     boatNotice.hidden = tourSelect.value !== BOAT_TOUR;
-    vehicleField.hidden = tourSelect.value !== VEHICLE_TOUR;
     var isCombo = tourSelect.value === COMBO_TOUR;
+    var base = comboBase();
+    var onCanAm = isCombo && base.vehicle !== null && base.tableId !== VEHICLE_TOUR;
+    vehicleField.hidden = isCombo ? base.tableId !== VEHICLE_TOUR : tourSelect.value !== VEHICLE_TOUR;
     comboField.hidden = !isCombo;
     comboNotice.hidden = !isCombo;
-    comboVehicleField.hidden = !isCombo || !comboBase().vehicle;
-    waterfallField.hidden = comboVehicleField.hidden || window.SitePrices.vehicleExtra(comboBase().tableId) === null;
+    comboVehicleField.hidden = !onCanAm;
+    waterfallField.hidden = !onCanAm || window.SitePrices.vehicleExtra(base.tableId) === null;
     // Only for a boat, and only when the page has the transport price table.
     transferField.hidden = tourSelect.value !== BOAT_TOUR || window.SitePrices.transferMax() === null;
     ziplineField.hidden = window.SitePrices.options(priceTableId()).indexOf('zipline') === -1;
@@ -642,11 +648,11 @@
     if (!boatField.hidden) {
       tourName += ' — ' + messageText(boatSelect.options[boatSelect.selectedIndex]);
     }
-    if (!vehicleField.hidden) {
-      tourName += ' — ' + messageText(vehicleSelect.options[vehicleSelect.selectedIndex]);
-    }
     if (!comboField.hidden) {
       tourName += ' — ' + messageText(comboSelect.options[comboSelect.selectedIndex]);
+    }
+    if (!vehicleField.hidden) {
+      tourName += ' — ' + messageText(vehicleSelect.options[vehicleSelect.selectedIndex]);
     }
     if (!comboVehicleField.hidden) {
       tourName += ' — ' + messageText(comboVehicleSelect.options[comboVehicleSelect.selectedIndex]);
@@ -823,7 +829,7 @@
    * estimate. Ids the form does not offer are ignored (the field keeps its value: the first combo on page load).
    * @param {string|null} tourId - Tour option value, e.g. "damajagua".
    * @param {string|null} boatId - Boat option value, e.g. "libreterre".
-   * @param {string|null} [comboId] - Combo option value, e.g. "city-canam".
+   * @param {string|null} [comboId] - Combo option value, e.g. "city-buggy".
    * @returns {boolean} True when the form offers that tour (and it is now selected).
    */
   function preselect(tourId, boatId, comboId) {

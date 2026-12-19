@@ -251,9 +251,9 @@ window.SITE_TRANSLATIONS.it = {
 
   // Combos (src/partials/combos.html)
   'combos.title': 'Combo: due avventure in un giorno',
-  'combos.lead': 'Unisci due escursioni nella tua giornata a terra, con il trasporto di andata e ritorno dal porto. Paghi il Can-Am o la passeggiata a cavallo, più un piccolo supplemento a persona per la seconda attività.',
-  'combos.city-canam.title': 'City Tour + Can-Am',
-  'combos.city-canam.desc': 'Visita Puerto Plata con una guida e poi sali su un Can-Am tra campagna e fiumi.',
+  'combos.lead': 'Unisci due escursioni nella tua giornata a terra, con il trasporto di andata e ritorno dal porto. Paghi il quad o il buggy, il Can-Am o la passeggiata a cavallo, più un piccolo supplemento a persona per la seconda attività.',
+  'combos.city-buggy.title': 'City Tour + Buggy',
+  'combos.city-buggy.desc': 'Visita Puerto Plata con una guida e poi sali su un quad o un buggy tra strade sterrate e campagna.',
   'combos.canam-beach.title': 'Can-Am + Giornata al mare',
   'combos.canam-beach.desc': 'Avventura in Can-Am tra campagna e fiumi, e poi spiaggia a Playa Dorada.',
   'combos.city-horse.title': 'City Tour + Passeggiata a cavallo',

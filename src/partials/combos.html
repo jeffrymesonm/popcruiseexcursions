@@ -3,8 +3,9 @@
          included by src/index.html after the tours. Subject to availability and booked with 50% of the total after the
          team confirms (never paid online): booking.js shows the availability notice and no PayPal for them.
          A combo costs its base plus the extra per person of the data-pricing="combo" table below:
-         - City Tour + Can-Am, Can-Am + Beach Day: a Can-Am route, A to E (one data-pricing="vehicle" table per route,
-           grouped by data-tour="canam"). Buggies and ATVs are another excursion (card 04), never part of a combo;
+         - City Tour + Buggy: a vehicle of the "Buggies y ATV" card (table "buggy"), never a Can-Am;
+         - Can-Am + Beach Day: a Can-Am route, A to E (one data-pricing="vehicle" table per route, grouped by
+           data-tour="canam"), never a buggy or ATV;
          - City Tour + Horseback Riding, Horseback Riding + Beach Day: the horseback price per person (table "horse").
          Each card prices its base, then "+" the second activity at the lowest extra per person. The Can-Am is priced by
          its hours, read from one route of each duration (A, C, E): routes of the same duration cost the same (the tests
@@ -20,31 +21,25 @@
       <div class="container">
         <header class="section-head" data-reveal>
           <h2 class="section-head__title" id="combos-title" data-i18n="combos.title">Combos: dos aventuras en un día</h2>
-          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el Can-Am o la cabalgata, y un extra pequeño por persona por la segunda actividad.</p>
+          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el ATV o buggy, el Can-Am o la cabalgata, y un extra pequeño por persona por la segunda actividad.</p>
         </header>
 
         <ul class="combo-grid">
-          <li class="combo-card" id="combo-city-canam" data-reveal>
+          <li class="combo-card" id="combo-city-buggy" data-reveal>
             <div class="combo-card__photos" aria-hidden="true">
               <img src="assets/img/spot-city.webp" alt="" width="800" height="1000" loading="lazy" decoding="async">
-              <img src="assets/img/combo-canam.webp" alt="" width="400" height="350" loading="lazy" decoding="async" style="--focus: 88% 50%">
+              <img src="assets/img/spot-buggy.webp" alt="" width="720" height="900" loading="lazy" decoding="async">
             </div>
-            <h3 class="combo-card__title" data-i18n="combos.city-canam.title">City Tour + Can-Am</h3>
-            <p class="combo-card__desc" data-i18n="combos.city-canam.desc">Recorre Puerto Plata con guía y súbete a un Can-Am por campo y ríos.</p>
+            <h3 class="combo-card__title" data-i18n="combos.city-buggy.title">City Tour + Buggy</h3>
+            <p class="combo-card__desc" data-i18n="combos.city-buggy.desc">Recorre Puerto Plata con guía y súbete a un ATV o un buggy por caminos de tierra y campo.</p>
             <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
               <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transporte ida y vuelta desde el puerto</span></li>
             </ul>
             <ul class="combo-card__prices">
-              <li><span class="combo-card__tour" data-i18n="combos.canam.vehicle">Can-Am</span> <span class="combo-card__unit" data-i18n="combos.canam.unit">por vehículo, hasta 4 personas</span>
-                <ul class="combo-card__rates">
-                  <li><span data-i18n="combos.route-a.time">2 horas</span> <strong data-price-from="canam-a" data-price-plain>US$275</strong></li>
-                  <li><span data-i18n="combos.route-c.time">3 horas</span> <strong data-price-from="canam-c" data-price-plain>US$375</strong></li>
-                  <li><span data-i18n="combos.route-e.time">4 horas</span> <strong data-price-from="canam-e" data-price-plain>US$425</strong></li>
-                </ul>
-              </li>
+              <li><span class="combo-card__tour"><span data-i18n="tours.buggy.title">Buggies y ATV</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="buggy" data-price-plain>US$75</strong> <span data-i18n="price.perVehicle">por vehículo</span></span></li>
               <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
-            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-canam" data-i18n="combos.book">Reservar este combo</a>
+            <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-buggy" data-i18n="combos.book">Reservar este combo</a>
           </li>
           <li class="combo-card" id="combo-canam-beach" data-reveal style="--delay: 80ms">
             <div class="combo-card__photos" aria-hidden="true">

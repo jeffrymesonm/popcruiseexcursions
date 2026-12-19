@@ -337,9 +337,9 @@ window.SITE_TRANSLATIONS = {
 
     // Combos (src/partials/combos.html)
     'combos.title': 'Combos: two adventures in one day',
-    'combos.lead': 'Put two tours together on your day ashore, with round-trip transport from the port. You pay the Can-Am or horseback ride, plus a small extra per person for the second activity.',
-    'combos.city-canam.title': 'City Tour + Can-Am',
-    'combos.city-canam.desc': 'Tour Puerto Plata with a guide, then ride a Can-Am through countryside and rivers.',
+    'combos.lead': 'Put two tours together on your day ashore, with round-trip transport from the port. You pay the ATV or buggy, the Can-Am or the horseback ride, plus a small extra per person for the second activity.',
+    'combos.city-buggy.title': 'City Tour + Buggy',
+    'combos.city-buggy.desc': 'Tour Puerto Plata with a guide, then ride an ATV or a buggy along dirt roads and countryside.',
     'combos.canam-beach.title': 'Can-Am + Beach Day',
     'combos.canam-beach.desc': 'Ride a Can-Am through countryside and rivers, then enjoy the beach at Playa Dorada.',
     'combos.city-horse.title': 'City Tour + Horseback Riding',

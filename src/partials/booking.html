@@ -34,7 +34,20 @@
               </select>
             </div>
 
-            <!-- Shown only for "Buggies y ATV": which vehicle (a row of the data-prices="buggy" table, same values and order).
+            <!-- Shown only for "Combos": which combo (src/partials/combos.html). data-combo-base says what it is priced on:
+                 "buggy" = a vehicle of the Vehicle field, "canam" = a route of the Can-Am route field, else the id of the
+                 per-person table it is built on ("horse"). Same values and order as the combo cards. -->
+            <div class="field" data-combo-field hidden>
+              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
+              <select class="field__input field__input--select" id="booking-combo" name="combo">
+                <option value="city-buggy" data-combo-base="buggy" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="canam-beach" data-combo-base="canam" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
+                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
+              </select>
+            </div>
+
+            <!-- Shown for "Buggies y ATV" and for the combo built on it (City Tour + Buggy): which vehicle (a row of the data-prices="buggy" table, same values and order).
                  The form books ceil(people / seats) vehicles of that kind. -->
             <div class="field" data-vehicle-field hidden>
               <label class="field__label" for="booking-vehicle" data-i18n="booking.vehicle">Vehículo</label>
@@ -46,22 +59,9 @@
               </select>
             </div>
 
-            <!-- Shown only for "Combos": which combo (src/partials/combos.html). data-combo-base says what it is priced on:
-                 "vehicle" = the Can-Am route of the next field, else the id of the per-person table it is built on
-                 ("horse"). Same values and order as the combo cards. -->
-            <div class="field" data-combo-field hidden>
-              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
-              <select class="field__input field__input--select" id="booking-combo" name="combo">
-                <option value="city-canam" data-combo-base="vehicle" data-i18n="combos.city-canam.title">City Tour + Can-Am</option>
-                <option value="canam-beach" data-combo-base="vehicle" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</option>
-                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
-                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
-              </select>
-            </div>
-
-            <!-- Shown only for a combo whose data-combo-base is "vehicle": the Can-Am route, the vehicle row of the table named
+            <!-- Shown only for a combo whose data-combo-base is "canam": the Can-Am route, the vehicle row of the table named
                  in its data-table (one table per route in src/partials/combos.html). The form books ceil(people / seats)
-                 Can-Am. Buggies and ATVs are another excursion ("Buggies y ATV"), not offered here. -->
+                 Can-Am. -->
             <div class="field" data-combo-vehicle-field hidden>
               <label class="field__label" for="booking-combo-vehicle" data-i18n="booking.comboVehicle">Ruta en Can-Am</label>
               <select class="field__input field__input--select" id="booking-combo-vehicle" name="comboVehicle">
@@ -194,8 +194,8 @@
           <p class="contact__email"><span data-i18n="booking.email">¿Más información o alguna pregunta? Escríbenos a</span> <a href="mailto:popcruiseexcursions@gmail.com">popcruiseexcursions@gmail.com</a></p>
         </div>
         <!-- Photo of what is being booked (booking.js): the one whose data-booking-photo is "tour:boat" or
-             "tour:vehicle", else "tour", else "default" (also the photo without JS). For a combo: the table of its
-             base ("horse", or "canam-e": a frame holding the route photo), else "default". Hidden photos are lazy, so
+             "tour:vehicle", else "tour", else "default" (also the photo without JS). For a combo: "table:vehicle" of its
+             base ("buggy:atv"), else that table ("horse", or "canam-e": a frame holding the route photo), else "default". Hidden photos are lazy, so
              only the one shown downloads. Same files and alt keys as the tour cards and the boat picker. -->
         <div class="contact__media" data-reveal style="--delay: 120ms">
           <img data-booking-photo="default" src="assets/img/contact.webp" alt="Palmeras altas bajo un cielo azul" data-i18n-alt="booking.alt" width="1400" height="934" loading="lazy" decoding="async">
@@ -207,7 +207,7 @@
           <img data-booking-photo="buggy:buggy" src="assets/img/tour-buggy.webp" alt="Buggy rojo de dos plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="buggy:buggy-family" src="assets/img/tour-buggy-family.webp" alt="Buggy familiar rojo de cuatro plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt5" width="1280" height="853" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="beach" src="assets/img/tour-beach.webp" alt="Tumbonas blancas y sombrillas verdes frente al mar en Playa Dorada" data-i18n-alt="tours.beach.alt" width="1030" height="786" loading="lazy" decoding="async" hidden>
-          <!-- Combos: a horseback combo shows the horses. A Can-Am route shows its card's photo, a crop too small for this
+          <!-- Combos: City Tour + Buggy shows the chosen vehicle and a horseback combo the horses. A Can-Am route shows its card's photo, a crop too small for this
                box: sharp and whole in the middle of a frame, on a blurred copy of itself (decorative, alt="") that fills
                the box. Same files, sizes and alt keys as src/partials/combos.html. -->
           <div class="contact__frame" data-booking-photo="canam-a" hidden>
