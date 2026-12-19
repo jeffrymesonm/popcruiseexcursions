@@ -91,19 +91,22 @@ test('no quote without seats, without a covering column or without a price', () 
   assert.equal(prices.vehicleTotal(1, 1, columns, [null, 75]), null);
 });
 
-test('a combo adds the extra per person to the base quote', () => {
+test('a combo adds both tours and the extra per person', () => {
   const prices = loadSitePrices();
   const buggies = { total: 240, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2 };
-  assert.deepEqual({ ...prices.comboTotal(buggies, 15, 3) },
-    { total: 285, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2, extraPerPerson: 15 });
-  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, 20, 2) },
-    { total: 210, perPerson: 105, perVehicle: null, vehicles: null, seats: null, extraPerPerson: 20 });
+  assert.deepEqual({ ...prices.comboTotal(buggies, { total: 60, perPerson: 20 }, 15, 3) },
+    { total: 345, basePerPerson: null, secondPerPerson: 20, extraPerPerson: 15, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2 });
+  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, { total: 60, perPerson: 30 }, 20, 2) },
+    { total: 270, basePerPerson: 85, secondPerPerson: 30, extraPerPerson: 20, perPerson: 135, perVehicle: null, vehicles: null, seats: null });
 });
 
-test('no combo price without a base quote or an extra', () => {
+test('no combo price without the price of both tours and the extra', () => {
   const prices = loadSitePrices();
-  assert.equal(prices.comboTotal(null, 20, 2), null);
-  assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2), null);
+  const horse = { total: 170, perPerson: 85 };
+  const city = { total: 60, perPerson: 30 };
+  assert.equal(prices.comboTotal(null, city, 20, 2), null);
+  assert.equal(prices.comboTotal(horse, null, 20, 2), null);
+  assert.equal(prices.comboTotal(horse, city, null, 2), null);
 });
 
 test('a per-vehicle extra (the Can-Am waterfall) is charged once per vehicle, on a copy of the quote', () => {
@@ -148,11 +151,23 @@ function loadSitePricesOnRealTables() {
   return context.SitePrices;
 }
 
+test('the real combos: 2 people in one buggy with the City Tour pay US$220, and every group size adds both tours and its extra', () => {
+  const prices = loadSitePricesOnRealTables();
+  const total = (people, base, option, second) => {
+    const extra = prices.quote('combo', people, 'basic').perPerson;
+    return prices.comboTotal(prices.quote(base, people, option), prices.quote(second, people, 'basic'), extra, people).total;
+  };
+  assert.equal(total(2, 'buggy', 'buggy', 'city'), 120 + 2 * 30 + 2 * 20);
+  assert.equal(total(4, 'buggy', 'buggy-family', 'beach'), 160 + 4 * 30 + 4 * 15);
+  assert.equal(total(6, 'horse', 'basic', 'city'), 6 * (65 + 15 + 12));
+  assert.equal(total(20, 'horse', 'basic', 'beach'), 20 * (60 + 15 + 10));
+});
+
 test('in the page, "all" leaves the combo extra out and "a+b" adds the lowest prices', () => {
   const prices = loadSitePricesOnRealTables();
   assert.equal(prices.minPrice('all'), 12);
   assert.equal(prices.minPrice('combo'), 10);
-  assert.equal(prices.minPrice('horse+combo'), 70);
+  assert.equal(prices.minPrice('horse+city+combo'), 82);
   assert.equal(prices.minPrice('horse+nope'), null);
 });
 
@@ -166,4 +181,26 @@ test('in the page, a Can-Am table offers its route, not its extra row, and price
   assert.equal(prices.quote('canam-e', 6, 'waterfall'), null);
   const quote = prices.quote('canam-e', 6, 'route-e');
   assert.deepEqual([quote.total, quote.vehicles], [850, 2]);
+});
+
+test('Can-Am transport: US$125 for a group of up to 8, then US$25 more per person; no other tour sells one here', () => {
+  const prices = loadSitePricesOnRealTables();
+  assert.deepEqual([1, 8, 9, 10, 50].map((people) => prices.transfer('canam', people)), [125, 125, 150, 175, 1175]);
+  assert.equal(prices.hasTransfer('canam'), true);
+  for (const tour of ['horse', 'buggy', 'combo', 'catamaran']) {
+    assert.equal(prices.hasTransfer(tour), false, tour);
+    assert.equal(prices.transfer(tour, 4), null, tour);
+  }
+  assert.equal(prices.minPrice('canam'), 275, 'never the "from" price');
+});
+
+test('boat transport keeps its own price per group size, up to 45 people, next to the Can-Am one', () => {
+  const html = ['canam.html', 'boats.html'].map((name) => fs.readFileSync(path.join(ROOT, 'src/partials', name), 'utf8')).join('');
+  const context = vm.createContext({ document: fakeDocument([...html.matchAll(/<table[\s\S]*?<\/table>/g)].map(([table]) => table).join('\n')) });
+  context.window = context;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/prices.js'), 'utf8'), context);
+  const prices = context.SitePrices;
+  assert.deepEqual([1, 8, 9, 16, 28, 45, 46].map((people) => prices.transfer('catamaran', people)), [160, 160, 195, 300, 375, 595, null]);
+  assert.equal(prices.transferMax('catamaran'), 45);
+  assert.equal(prices.transfer('canam', 9), 150);
 });

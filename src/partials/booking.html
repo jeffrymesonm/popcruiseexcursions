@@ -35,15 +35,16 @@
               </select>
             </div>
 
-            <!-- Shown only for "Combos": which combo (src/partials/combos.html). data-combo-base says what it is priced on:
-                 "buggy" = a vehicle of the Vehicle field, else the id of the per-person table it is built on ("horse"). Same values and order as the combo cards. -->
+            <!-- Shown only for "Combos": which combo (src/partials/combos.html). It costs both its tours plus the
+                 extra per person. data-combo-base is the first one: "buggy" = a vehicle of the Vehicle field, else the id of its
+                 per-person table ("horse"); data-combo-second is the per-person table of the other ("city", "beach"). Same values and order as the combo cards. -->
             <div class="field" data-combo-field hidden>
               <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
               <select class="field__input field__input--select" id="booking-combo" name="combo">
-                <option value="city-buggy" data-combo-base="buggy" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
-                <option value="buggy-beach" data-combo-base="buggy" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</option>
-                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
-                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
+                <option value="city-buggy" data-combo-base="buggy" data-combo-second="city" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="buggy-beach" data-combo-base="buggy" data-combo-second="beach" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-combo-second="city" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
+                <option value="horse-beach" data-combo-base="horse" data-combo-second="beach" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
               </select>
             </div>
 
@@ -88,12 +89,13 @@
               <span class="switch__label" data-i18n="booking.zipline">Agregar zipline</span>
             </label>
 
-            <!-- Shown only for the catamaran or yacht. Off by default: adds the round-trip transport port ↔ Sosúa
-                 (transfer table in src/partials/boats.html) to the estimate and the booking message. -->
+            <!-- Shown only for the tours whose transport is optional (boats and Can-Am: those with a transfer table, in
+                 src/partials/boats.html and canam.html). Off by default: adds the round-trip transport from the port to the
+                 estimate and the booking message. -->
             <label class="switch" data-transfer-field hidden>
               <input class="switch__input" type="checkbox" name="transfer">
               <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
-              <span class="switch__label" data-i18n="booking.transfer">Agregar transporte ida y vuelta (puerto ↔ Sosúa)</span>
+              <span class="switch__label" data-i18n="booking.transfer">Agregar transporte ida y vuelta desde el puerto</span>
             </label>
 
             <div class="form__row">
@@ -136,15 +138,13 @@
                      visitor confirms on WhatsApp or by email before paying the deposit. Inside the live region so it is
                      announced when it appears. -->
                 <p class="estimate__notice" data-boat-notice data-i18n="booking.boatNotice" hidden>Sujeto a disponibilidad: envíanos tu reserva por WhatsApp o por correo y te confirmamos si el barco está libre en tu fecha antes de que pagues el depósito.</p>
-                <!-- The same for "Combos": both activities must be free on the date, so they are confirmed before paying. -->
-                <p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>Sujeto a disponibilidad: envíanos tu reserva por WhatsApp o por correo y te confirmamos las dos actividades en tu fecha antes de que pagues el depósito.</p>
                 <!-- And for "Tours en Can-Am": the route must be free on the date. -->
                 <p class="estimate__notice" data-canam-notice data-i18n="booking.canamNotice" hidden>Sujeto a disponibilidad: envíanos tu reserva por WhatsApp o por correo y te confirmamos tu ruta en tu fecha antes de que pagues el depósito.</p>
               </div>
               <!-- Pay online: booking.js shows this block and fills the two amounts; paypal-checkout.js renders PayPal's
                    own button in [data-paypal-button], charges the chosen amount (deposit or full price) and, once the
                    payment is approved, emails the booking to the team through Formspree. Only for tours booked with
-                   a share of the total (data-deposit-percent), not boats, Can-Am tours or combos. Hidden unless BOTH values are set:
+                   a share of the total (data-deposit-percent), not boats or Can-Am tours. Hidden unless BOTH values are set:
                    - data-paypal-client-id: PayPal Client ID (public), the LIVE one (real payments) since 2026-11-21.
                      To test with the sandbox ID, empty data-formspree-endpoint or mock it:
                      tools/test/paypal-checkout.test.mjs fails if Formspree is set with the sandbox ID.

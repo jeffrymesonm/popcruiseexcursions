@@ -21,7 +21,7 @@ window.SITE_TRANSLATIONS.en = Object.assign(window.SITE_TRANSLATIONS.en || {}, {
   'port.pickup.1': 'Book on WhatsApp or by email and tell us your ship’s name and all-aboard time.',
   'port.pickup.2': 'We confirm the exact meeting point at the port on WhatsApp or by email.',
   'port.pickup.3': 'We plan the tour around your ship’s schedule and bring you back to the port.',
-  'port.pickup.4': 'For catamarans and yachts, transport to Sosúa is optional: add it when you book; it’s priced by group size.',
+  'port.pickup.4': 'For Can-Am tours, catamarans and yachts, transport is optional: add it when you book; it’s priced by group size.',
 
   // Amber Cove
   'port.ac.meta.title': 'Amber Cove Shore Excursions | Puerto Plata Cruise Excursions',
@@ -37,7 +37,7 @@ window.SITE_TRANSLATIONS.en = Object.assign(window.SITE_TRANSLATIONS.en || {}, {
   'port.ac.faq.1.q': 'Which cruise lines dock at Amber Cove?',
   'port.ac.faq.1.a': 'Mostly Carnival Corporation brands: Carnival, Princess, Holland America, P&O and other lines in the group. Other cruise lines call occasionally, so check your cruise itinerary. If your ship docks at Taíno Bay instead, we pick you up there too.',
   'port.ac.faq.2.q': 'How far is Amber Cove from downtown Puerto Plata?',
-  'port.ac.faq.2.a': 'About 12 km (7.5 miles), a 15–20 minute drive. It is not walkable: the port sits on Maimón Bay, west of the city. Round-trip transport from the port is included in our other tours; for the catamarans and yachts it’s optional.',
+  'port.ac.faq.2.a': 'About 12 km (7.5 miles), a 15–20 minute drive. It is not walkable: the port sits on Maimón Bay, west of the city. Round-trip transport from the port is included in our other tours; for Can-Am tours, catamarans and yachts it’s optional.',
   'port.ac.faq.3.q': 'How far are the Damajagua waterfalls from Amber Cove?',
   'port.ac.faq.3.a': 'About 30–45 minutes by road, depending on traffic. The 27 Charcos de Damajagua (Damajagua Falls) are near Imbert, south of Puerto Plata. We pick you up at the port and bring you back, and the tour includes a buffet lunch.',
   'port.ac.faq.4.q': 'Can I book a tour that my cruise line doesn’t sell?',

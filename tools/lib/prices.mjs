@@ -8,8 +8,9 @@
  * - data-pricing="charter" tables (one per boat, grouped by data-tour) have a data-charge="flat"
  *   row (the whole boat) and a data-charge="extra" row (each extra person); extra rows are add-ons,
  *   never a "from" price;
- * - data-pricing="transfer" tables (the boats' optional round-trip transport, one price per group
- *   size) are add-ons too: they never count for "from" prices, price ranges or offers;
+ * - data-pricing="transfer" tables (the optional round-trip transport of the boats, one price per group
+ *   size, and of the Can-Am tours, a data-charge="flat" row for the group plus an "extra" row per person above it) are
+ *   add-ons too: they never count for "from" prices, price ranges or offers;
  * - data-pricing="vehicle" tables (Buggies & ATVs) are turned around: each body row is one vehicle
  *   (tr data-option = its id, data-seats = people per vehicle, its name in the first data-i18n of
  *   the row's <th>) and each priced column is a range of vehicles booked (th data-min / data-max in
@@ -19,7 +20,7 @@
  * - data-pricing="combo" tables (the combos' extra per person, one price per group size, like a per-person
  *   table) are add-ons too: they count for their own scope, never for "all";
  * - the scope "all" means every per-person tour (charters, transfers, vehicles and combos excluded);
- * - a scope "a+b" (e.g. "horse+combo") is the sum of the lowest prices of its parts, never shown crossed out;
+ * - a scope "a+b" (e.g. "horse+city+combo") is the sum of the lowest prices of its parts, never shown crossed out;
  * - a cell on offer puts its regular price first, crossed out: <td><s>US$140</s> US$120</td>. The price
  *   charged is the one outside the <s> (that is what "from" prices, offers and the booking form use); the
  *   <s> amount only goes on screen, before the "from" label of a scope whose lowest price is on offer.
@@ -50,9 +51,6 @@
 
 /** data-pricing values other than the default per-person model. */
 const PRICING_MODELS = ['charter', 'transfer', 'vehicle', 'combo'];
-
-/** Models of the boats card (booked through the boat field of the form, never copied to other pages). */
-const BOAT_MODELS = ['charter', 'transfer'];
 
 /** <table … class="prices" …>…</table> — 1 = opening tag attributes, 2 = contents. */
 const TABLE = /<table\b([^>]*\bclass="prices"[^>]*)>([\s\S]*?)<\/table>/g;
@@ -162,15 +160,18 @@ export function parsePriceTables(html) {
 }
 
 /**
- * Markup of every per-person, vehicle and combo price table of a page (neither charter nor transfer), exactly
+ * Markup of every price table of a page except the boats' (their charter tables and their transport), exactly
  * as written. The build copies them, hidden, into pages that have the booking form but not the tour
  * cards (the catamaran page, which already has the boat tables), so the form can price every tour there too.
  * @param {string} html - Page or template markup.
- * @returns {string[]} One "<table …>…</table>" string per per-person, vehicle or combo table, in document order.
+ * @returns {string[]} One "<table …>…</table>" string per table, in document order.
  */
 export function formTablesHtml(html) {
-  return [...html.matchAll(TABLE)]
-    .filter(([, attrs]) => !BOAT_MODELS.includes(attribute(attrs, 'data-pricing')))
+  const found = [...html.matchAll(TABLE)];
+  const isCharter = ([, attrs]) => attribute(attrs, 'data-pricing') === 'charter';
+  const boatTours = new Set(found.filter(isCharter).map(([, attrs]) => attribute(attrs, 'data-tour')));
+  return found
+    .filter((match) => !isCharter(match) && !(attribute(match[1], 'data-tour') && boatTours.has(attribute(match[1], 'data-tour'))))
     .map(([table]) => table);
 }
 

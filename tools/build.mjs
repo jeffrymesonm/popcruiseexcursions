@@ -118,7 +118,7 @@ function tourUrl(tourId, lang) {
 }
 
 /**
- * Replaces the {{price-tables}} marker of a template with hidden copies of the per-person, vehicle and combo price tables
+ * Replaces the {{price-tables}} marker of a template with hidden copies of every price table but the boats'
  * of the main template, before translation (so they are translated like the rest of the page). Pages
  * with the booking form but without the tour cards (the catamaran page) use it so the form can price
  * every tour; prices still live only in src/index.html.
@@ -129,7 +129,7 @@ function tourUrl(tourId, lang) {
 function withPriceTables(template, mainTemplate) {
   if (!template.includes('{{price-tables}}')) return template;
   const block = [
-    '    <!-- Per-person, vehicle and combo price tables copied by tools/build.mjs from src/index.html (hidden): the booking form prices every tour with them. -->',
+    '    <!-- Price tables (all except those of the boats) copied by tools/build.mjs from src/index.html (hidden): the booking form prices every tour with them. -->',
     '    <div hidden data-price-tables>',
     ...formTablesHtml(mainTemplate),
     '    </div>'
@@ -595,26 +595,15 @@ function priceLines(scope, tables, dict, boatNames) {
 }
 
 /**
- * How a tour confirmed before paying is booked, for llms.txt (combos, Can-Am tours).
- * @param {object|undefined} table - A price table of the tour (its depositPercent).
- * @returns {string[]} One line, or none without a deposit.
- */
-function confirmedFirstLine(table) {
-  return table && table.depositPercent
-    ? [`Subject to availability, confirmed before you pay; ${table.depositPercent}% of the total to book`]
-    : [];
-}
-
-/**
- * Price lines of the Can-Am tours for llms.txt: one per route (the data-tour="canam" tables, with their per-vehicle
- * extras) and how they are booked. A route's name and duration are the English texts canam.route-<x>.name / .time,
+ * Price lines of the Can-Am tours for llms.txt: one per route (the data-tour="canam" vehicle tables, with their
+ * per-vehicle extras), the optional transport and how they are booked. A route's name and duration are the English texts canam.route-<x>.name / .time,
  * where x is its table id without "canam-".
  * @param {Array<object>} tables - Parsed price tables.
  * @param {Record<string, string>} dict - English dictionary.
  * @returns {string[]} The lines.
  */
 function canamPriceLines(tables, dict) {
-  const routes = tables.filter((table) => table.tour === 'canam');
+  const routes = tables.filter((table) => table.tour === 'canam' && table.pricing === 'vehicle');
   const lines = routes.flatMap((table) => {
     const vehicle = table.rows.find((row) => row.charge !== 'extra' && row.cells[0] !== null);
     if (!vehicle) return [];
@@ -624,45 +613,52 @@ function canamPriceLines(tables, dict) {
       .map((extra) => `; optional ${(dict[extra.nameKey] || extra.option).toLowerCase()}: +${formatUsd(extra.price)} per Can-Am`);
     return [`${dict[`${key}.name`] || table.id} (${dict[`${key}.time`] || ''}, up to ${vehicle.seats} people): ${formatUsd(vehicle.cells[0])} per Can-Am${addOns.join('')}`];
   });
-  return [...lines, ...confirmedFirstLine(routes[0])];
+  const transfer = tables.find((table) => table.tour === 'canam' && table.pricing === 'transfer');
+  const group = transfer && transfer.rows.find((row) => row.charge === 'flat');
+  const extra = transfer && transfer.rows.find((row) => row.charge === 'extra');
+  if (group && extra) {
+    lines.push(`Optional round-trip transport from the port: ${formatUsd(group.cells[0])} for a group of up to ${group.max} people, +${formatUsd(extra.cells[0])} per extra person`);
+  }
+  const percent = routes.length ? routes[0].depositPercent : null;
+  if (percent) lines.push(`Subject to availability, confirmed before you pay; ${percent}% of the total to book`);
+  return lines;
 }
 
 /**
- * Price lines of the combos for llms.txt: which combos there are and what each is priced on (the booking form's
+ * Price lines of the combos for llms.txt: which combos there are and the two tours each one adds (the booking form's
  * combo picker), the extra per person by group size (the data-pricing="combo" table) and how they are booked.
  * @param {Array<object>} tables - Parsed price tables.
  * @param {Record<string, string>} dict - English dictionary.
- * @param {Array<{name: string, base: string}>} combos - The combos of the booking form, in order (comboOptionsOf).
+ * @param {Array<{name: string, base: string, second: string}>} combos - The combos of the booking form, in order (comboOptionsOf).
  * @returns {string[]} The lines ([] when there is no combo table).
  */
 function comboPriceLines(tables, dict, combos) {
   const combo = tables.find((table) => table.pricing === 'combo');
   if (!combo) return [];
-  // Grouped by what they are priced on: a vehicle of the buggy tour or a per-person tour.
-  const kinds = [...new Set(combos.map((item) => item.base))].map((base) => {
-    const names = combos.filter((item) => item.base === base).map((item) => item.name).join(' and ');
+  // Both tours of each combo: a vehicle of the buggy tour or a per-person tour, plus a per-person tour.
+  const prices = combos.map(({ name, base, second }) => {
     const title = dict[`tours.${base}.title`] || base;
-    const pricedOn = scopePricing(tables, base) === 'vehicle'
-      ? `the price of a vehicle of the ${title} tour`
-      : `the ${title} price per person`;
-    return `${names}: ${pricedOn}, plus the extra per person`;
+    const first = scopePricing(tables, base) === 'vehicle' ? `the price of a vehicle of the ${title} tour` : `the ${title} price per person`;
+    return `${name}: ${first}, plus the ${dict[`tours.${second}.short`] || second} price per person, plus the extra per person`;
   });
   const names = combos.length ? [`Combos: ${combos.map((item) => item.name).join(', ')}`] : [];
   const extras = combo.rows
     .filter((row) => row.min !== null && row.max !== null && row.cells[0] !== null)
     .map((row) => `${row.min} to ${row.max} people: +${formatUsd(row.cells[0])} per person`);
-  return [...names, ...kinds, ...extras, ...confirmedFirstLine(combo)];
+  const deposit = combo.depositPercent ? [`${combo.depositPercent}% of the total to book`] : [];
+  return [...names, ...prices, ...extras, ...deposit];
 }
 
 /**
  * Combos of the booking form's combo picker, as written on a rendered page.
  * @param {string} html - Rendered page (English).
- * @returns {Array<{name: string, base: string}>} Each combo's name and data-combo-base (the price table it is built on), in order.
+ * @returns {Array<{name: string, base: string, second: string}>} Each combo's name and the price tables of its two tours
+ *   (data-combo-base, data-combo-second), in order.
  */
 function comboOptionsOf(html) {
   const select = (html.match(/<select\b[^>]*\bid="booking-combo"[^>]*>([\s\S]*?)<\/select>/) || [null, ''])[1];
-  return [...select.matchAll(/<option value="[^"]+" data-combo-base="([^"]+)"[^>]*>([^<]*)<\/option>/g)]
-    .map((match) => ({ name: decodeEntities(match[2]).trim(), base: match[1] }));
+  return [...select.matchAll(/<option value="[^"]+" data-combo-base="([^"]+)" data-combo-second="([^"]+)"[^>]*>([^<]*)<\/option>/g)]
+    .map((match) => ({ name: decodeEntities(match[3]).trim(), base: match[1], second: match[2] }));
 }
 
 /**
@@ -707,7 +703,7 @@ function buildLlms({ site, dictEn, tables, mainTemplate, templates, rendered, er
       name: textOf(dictEn, 'combos.title', errors, where),
       url: `${absoluteUrl(site.origin, homePath(config.DEFAULT_LANG))}#combos`,
       description: textOf(dictEn, 'combos.lead', errors, where),
-      from: `${formatUsd(comboFrom)} per person on top of the activity price`,
+      from: `${formatUsd(comboFrom)} per person on top of the price of each tour`,
       priceLines: comboPriceLines(tables, dictEn, comboOptionsOf(home ? home.html : ''))
     });
   }

@@ -13,8 +13,10 @@
  * Boat tables are named data-prices="boat-<id>" and grouped with data-tour="catamaran"; their
  * data-deposit attribute is the deposit (USD) that books the boat. Per-person tables carry
  * data-deposit-percent instead: the share of the group's total that books the tour.
- * The boats' optional round-trip transport is one more table, data-pricing="transfer" (one price for
- * the whole group per size range): an add-on that booking.js adds, never a "from" price.
+ * A tour's optional round-trip transport is one more table, data-pricing="transfer" with that tour's data-tour: an
+ * add-on that booking.js adds, never a "from" price. The boats' has one price for the whole group per size range; the
+ * Can-Am's is written like a charter table (a data-charge="flat" row for the group up to its data-max, plus a
+ * data-charge="extra" row per person above that).
  * Buggies & ATVs use data-pricing="vehicle", a table turned around: one body row per vehicle
  * (tr data-option = its id, data-seats = people it carries) and one price column per range of
  * vehicles booked (thead th data-min / data-max; no data-max = no limit). A group books
@@ -23,7 +25,8 @@
  * data-charge="extra" is not a vehicle but an optional add-on charged per vehicle (the Can-Am waterfall,
  * vehicleExtra()); it is never a "from" price.
  * The combos' extra per person is one more table, data-pricing="combo" (one price per person per group size, read
- * like a per-person table): a combo costs its base (a vehicle or a per-person tour) plus that extra (comboTotal()).
+ * like a per-person table): a combo costs its two tours (vehicles or a per-person tour, and a per-person tour) plus
+ * that extra (comboTotal()).
  * It counts for its own scope, never for "all".
  * A cell on offer puts its regular price first, crossed out (<td><s>US$140</s> US$120</td>): only the
  * amount outside the <s> is charged. The build writes the crossed-out "from" prices; this script leaves them.
@@ -234,25 +237,29 @@
   }
 
   /**
-   * Combo arithmetic: the base quote (a vehicle or a per-person tour), plus the extra per person for the whole
-   * group. Kept apart from the DOM so it can be tested.
+   * Combo arithmetic: both tours at their own prices, plus the extra per person for the whole group. Kept apart from the DOM so it can be tested.
    * @param {{total: number, perPerson: number|null, perVehicle?: number, vehicles?: number, seats?: number}|null} base -
-   *   quote() result for the combo's base.
+   *   quote() result for the combo's first tour (vehicles or a per-person tour).
+   * @param {{perPerson: number|null}|null} second - quote() result for its second tour (always per person).
    * @param {number|null} extraPerPerson - The combo's extra per person for this group size.
    * @param {number} people - Group size.
-   * @returns {{total: number, perPerson: number|null, perVehicle: number|null, vehicles: number|null,
-   *   seats: number|null, extraPerPerson: number}|null} The breakdown (perPerson only for a per-person base: its
-   *   price plus the extra), or null without a base or an extra.
+   * @returns {{total: number, basePerPerson: number|null, secondPerPerson: number, extraPerPerson: number,
+   *   perPerson: number|null, perVehicle: number|null, vehicles: number|null, seats: number|null}|null} The breakdown
+   *   (basePerPerson and perPerson, the sum of the three, only when the first tour is per person), or null when the
+   *   price of a tour or the extra is missing.
    */
-  function comboTotal(base, extraPerPerson, people) {
-    if (!base || typeof extraPerPerson !== 'number') return null;
+  function comboTotal(base, second, extraPerPerson, people) {
+    if (!base || !second || typeof second.perPerson !== 'number' || typeof extraPerPerson !== 'number') return null;
+    var isPerPerson = typeof base.perPerson === 'number';
     return {
-      total: base.total + extraPerPerson * people,
-      perPerson: typeof base.perPerson === 'number' ? base.perPerson + extraPerPerson : null,
+      total: base.total + (second.perPerson + extraPerPerson) * people,
+      basePerPerson: isPerPerson ? base.perPerson : null,
+      secondPerPerson: second.perPerson,
+      extraPerPerson: extraPerPerson,
+      perPerson: isPerPerson ? base.perPerson + second.perPerson + extraPerPerson : null,
       perVehicle: typeof base.perVehicle === 'number' ? base.perVehicle : null,
       vehicles: base.vehicles || null,
-      seats: base.seats || null,
-      extraPerPerson: extraPerPerson
+      seats: base.seats || null
     };
   }
 
@@ -276,13 +283,36 @@
   }
 
   /**
-   * Price of the boats' optional round-trip transport (table data-pricing="transfer") for a group.
+   * Finds the table of a tour's optional round-trip transport.
+   * @param {string} tourId - Tour id (data-tour), e.g. "catamaran" or "canam".
+   * @returns {HTMLTableElement|null} The table, or null when the tour sells no transport apart.
+   */
+  function transferTable(tourId) {
+    return document.querySelector('table[data-pricing="transfer"][data-tour="' + tourId + '"]');
+  }
+
+  /**
+   * Whether a tour's transport is an optional add-on with its own price (it has a transport table).
+   * @param {string} tourId - Tour id.
+   * @returns {boolean} True when it can be added to the booking.
+   */
+  function hasTransfer(tourId) {
+    return transferTable(tourId) !== null;
+  }
+
+  /**
+   * Price of a tour's optional round-trip transport (table data-pricing="transfer") for a group.
+   * @param {string} tourId - Tour id, e.g. "catamaran" or "canam".
    * @param {number} people - Group size.
    * @returns {number|null} USD for the whole group, or null when no row covers that size (or no table).
    */
-  function transfer(people) {
-    var element = document.querySelector('table[data-pricing="transfer"]');
+  function transfer(tourId, people) {
+    var element = transferTable(tourId);
     if (!element) return null;
+    if (element.querySelector('tbody tr[data-charge="flat"]')) {
+      var flat = charterQuote(element, people);
+      return flat && flat.total;
+    }
     var price = null;
     element.querySelectorAll('tbody tr').forEach(function (row) {
       if (people >= rowNumber(row, 'data-min') && people <= rowNumber(row, 'data-max')) {
@@ -293,11 +323,12 @@
   }
 
   /**
-   * Largest group the round-trip transport table covers.
+   * Largest group a tour's transport table has a price for (boats: above it, the transport is quoted).
+   * @param {string} tourId - Tour id.
    * @returns {number|null} People, or null when there is no transport table.
    */
-  function transferMax() {
-    var element = document.querySelector('table[data-pricing="transfer"]');
+  function transferMax(tourId) {
+    var element = transferTable(tourId);
     return element ? maxPeople(element.getAttribute('data-prices')) : null;
   }
 
@@ -321,7 +352,7 @@
    * Lowest price of one table, of a tour that groups several tables (the boats share
    * data-tour="catamaran"), or the lowest price per person of every per-person tour (vehicle
    * prices are per vehicle and combo prices are add-ons, so "all" leaves them out). Parts joined by "+"
-   * add up (a horseback combo: "horse+combo").
+   * add up (a horseback combo: "horse+city+combo").
    * Extra rows are skipped: they are add-ons, not a price you can book on its own.
    * @param {string} tourId - Table id (data-prices), group id (data-tour), "all", or parts joined by "+".
    * @returns {number|null} USD, or null when nothing is priced (or a part has no price).
@@ -397,7 +428,7 @@
   window.SitePrices = {
     options: options, quote: quote, maxPeople: maxPeople, minPrice: minPrice,
     deposit: deposit, depositPercent: depositPercent, format: format,
-    transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell,
+    hasTransfer: hasTransfer, transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell,
     vehicleExtra: vehicleExtra, withVehicleExtra: withVehicleExtra, comboTotal: comboTotal
   };
 })();

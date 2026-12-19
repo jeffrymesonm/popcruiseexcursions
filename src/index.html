@@ -13,21 +13,23 @@
   Spanish copy lives in src/index.html (the template; base language); English copy lives in assets/js/translations.js,
   French in translations-fr.js and Italian in translations-it.js (WhatsApp messages from FR/IT go out in English).
   A key without a translation stops the build.
-  Prices live ONLY in the .prices tables of this page: the per-person ones below and the boat ones in
-  src/partials/boats.html (card 07, included below and on the catamaran page). The build (tools/lib/prices.mjs),
+  Prices live ONLY in the .prices tables of this page: the per-person ones below, the boat ones in
+  src/partials/boats.html (card 07, included below and on the catamaran page), the Can-Am ones in
+  src/partials/canam.html (card 06) and the combos' in src/partials/combos.html. The build (tools/lib/prices.mjs),
   prices.js and booking.js read them from there.
   Five kinds of table: per person (default), data-pricing="charter" (one per boat in the
   "catamaran or yacht" card: a flat price for the whole boat up to the "flat" row's data-max, plus
   a price per extra person; the extra row has no data-max, so there is no group limit),
-  data-pricing="transfer" (the boats' optional round-trip transport, one price per group range: an
-  add-on, never a "from" price) and data-pricing="vehicle" (Buggies & ATVs, card 04: priced per vehicle,
+  data-pricing="transfer" (optional round-trip transport, an add-on, never a "from" price: the boats' has one
+  price per group range; the Can-Am's, a price for the group up to the "flat" row's data-max plus a price per
+  extra person) and data-pricing="vehicle" (Buggies & ATVs, card 04: priced per vehicle,
   turned around: one row per vehicle with data-option = its id and data-seats = people it carries, one
   column per range of vehicles booked, th data-min / data-max, no data-max = no limit; the form books
   ceil(people / seats) vehicles of the chosen kind; never part of the per-person "all" price; a row with
   data-charge="extra" and no data-seats is not a vehicle but an optional add-on charged per vehicle, like the
   Can-Am waterfall) and data-pricing="combo" (the combos' extra per person, one price per group range like a
-  per-person table: an add-on to the combo's base, never part of "all").
-  A "from" label may name parts joined by "+" (data-price-from="horse+combo"): it shows the sum of their lowest
+  per-person table: an add-on to the price of the combo's two tours, never part of "all").
+  A "from" label may name parts joined by "+" (data-price-from="horse+city+combo"): it shows the sum of their lowest
   prices, never crossed out.
   Boat tables are data-prices="boat-<id>", grouped by data-tour="catamaran", with the booking
   deposit in data-deposit (USD; keep it equal to the amount in that boat's note).
@@ -555,59 +557,10 @@
             </div>
           </li>
 
-          <!-- 06 · Can-Am tours: priced per Can-Am by their hours. The prices live in the tables of the five routes
-               (src/partials/canam.html): this card reads one route of each duration. Its photos are the client's (originals
-               canam-foto-*.jpeg at the repo root, out of git); the route graphics stay in that section. -->
-          <li class="tour-card" id="tour-canam" data-stack-card>
-            <div class="tour-card__text">
-              <div class="tour-card__top">
-                <span class="tour-card__index" aria-hidden="true">(06)</span>
-                <span class="tour-card__from"><span data-i18n="price.from">desde</span> <strong data-price-from="canam">US$275</strong> <span data-i18n="price.perVehicle">por vehículo</span></span>
-              </div>
-              <div>
-                <h3 class="tour-card__title" data-i18n="tours.canam.title">Tours en Can-Am</h3>
-                <p class="tour-card__desc" data-i18n="tours.canam.desc">Cruza ríos, playas y caminos de campo en un Can-Am para hasta 4 personas. Elige entre 5 rutas de 2, 3 o 4 horas.</p>
-              </div>
-              <div class="rates">
-                <p class="rates__unit" data-i18n="canam.unit">Precio por Can-Am, hasta 4 personas</p>
-                <ul>
-                  <li><span data-i18n="canam.route-a.time">2 horas</span> <strong data-price-from="canam-a">US$275</strong></li>
-                  <li><span data-i18n="canam.route-c.time">3 horas</span> <strong data-price-from="canam-c">US$375</strong></li>
-                  <li><span data-i18n="canam.route-e.time">4 horas</span> <strong data-price-from="canam-e">US$425</strong></li>
-                </ul>
-              </div>
-              <ul class="includes" aria-label="Incluye" data-i18n-aria-label="tours.includes">
-                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="tours.buggy.inc1">Transporte ida y vuelta desde el puerto</span></li>
-                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="canam.inc1">Guía y casco</span></li>
-                <li><svg aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="canam.inc2">Agua y nevera con hielo</span></li>
-              </ul>
-              <div class="tour-card__actions">
-                <a class="btn btn--sun" href="#booking" data-book="canam" data-i18n="tours.book">Reservar este tour</a>
-                <a class="btn btn--primary" href="#canam" data-i18n="canam.see">Ver las 5 rutas</a>
-                <p class="tour-card__note"><span data-i18n="canam.note">Sujeto a disponibilidad: se reserva con el 50% del total, después de confirmarte.</span> <span data-i18n="schedule.flexible">Horario flexible según la llegada de tu crucero a Amber Cove o Taíno Bay.</span></p>
-              </div>
-            </div>
-            <div class="tour-card__visual">
-              <div class="tour-card__media" data-photos="canam">
-                <img data-photo="1" src="assets/img/tour-canam.webp" srcset="assets/img/tour-canam-640.webp 640w, assets/img/tour-canam.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Fila de Can-Am cruzando un río entre la selva, con agua salpicando" data-i18n-alt="tours.canam.alt" width="1280" height="702" loading="lazy" decoding="async" style="--focus: 20% 50%">
-                <img data-photo="2" src="assets/img/tour-canam-2.webp" srcset="assets/img/tour-canam-2-640.webp 640w, assets/img/tour-canam-2.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Can-Am azul salpicando agua al cruzar un arroyo en el bosque" data-i18n-alt="tours.canam.alt2" width="1280" height="704" loading="lazy" decoding="async" style="--focus: 100% 50%" hidden>
-                <img data-photo="3" src="assets/img/tour-canam-3.webp" srcset="assets/img/tour-canam-3-640.webp 640w, assets/img/tour-canam-3.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Can-Am con tres personas con casco levantando lodo bajo los árboles" data-i18n-alt="tours.canam.alt3" width="1280" height="960" loading="lazy" decoding="async" style="--focus: 12% 50%" hidden>
-                <img data-photo="4" src="assets/img/tour-canam-4.webp" srcset="assets/img/tour-canam-4-640.webp 640w, assets/img/tour-canam-4.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Dos Can-Am bajando por un camino de montaña" data-i18n-alt="tours.canam.alt4" width="1280" height="704" loading="lazy" decoding="async" style="--focus: 78% 50%" hidden>
-                <img data-photo="5" src="assets/img/tour-canam-5.webp" srcset="assets/img/tour-canam-5-640.webp 640w, assets/img/tour-canam-5.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Caravana de Can-Am por la orilla de piedras de un río" data-i18n-alt="tours.canam.alt5" width="1280" height="704" loading="lazy" decoding="async" style="--focus: 94% 50%" hidden>
-                <img data-photo="6" src="assets/img/tour-canam-6.webp" srcset="assets/img/tour-canam-6-640.webp 640w, assets/img/tour-canam-6.webp 1280w" sizes="(max-width: 767px) 100vw, 1600px" alt="Can-Am cruzando un río poco profundo entre palmeras" data-i18n-alt="tours.canam.alt6" width="1280" height="704" loading="lazy" decoding="async" style="--focus: 88% 50%" hidden>
-                <img data-photo="7" src="assets/img/tour-canam-7.webp" srcset="assets/img/tour-canam-7-640.webp 640w, assets/img/tour-canam-7.webp 950w" sizes="(max-width: 767px) 100vw, 1600px" alt="Can-Am con las luces encendidas por un camino de césped y tierra" data-i18n-alt="tours.canam.alt7" width="950" height="716" loading="lazy" decoding="async" style="--focus: 30% 50%" hidden>
-                <span class="tour-card__kicker" data-i18n="tours.canam.kicker">Adrenalina · Ríos</span>
-              </div>
-              <div class="thumbs" role="group" aria-label="Fotos de la excursión" data-i18n-aria-label="tours.photos" data-shots="canam">
-                <button class="thumb" type="button" aria-pressed="true" data-shot="1"><img src="assets/img/tour-canam-1-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 1</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="2"><img src="assets/img/tour-canam-2-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 2</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="3"><img src="assets/img/tour-canam-3-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 3</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="4"><img src="assets/img/tour-canam-4-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 4</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="5"><img src="assets/img/tour-canam-5-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 5</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="6"><img src="assets/img/tour-canam-6-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 6</span></button>
-                <button class="thumb" type="button" aria-pressed="false" data-shot="7"><img src="assets/img/tour-canam-7-thumb.webp" alt="" width="240" height="180" loading="lazy" decoding="async"><span class="visually-hidden"><span data-i18n="gallery.photo">Foto</span> 7</span></button>
-              </div>
-            </div>
+          <!-- 06 · Can-Am tours: priced per Can-Am by route. Taller than the screen, like the boats: the route picker, its
+               five panels with their prices, the optional transport and the photos are in src/partials/canam.html. -->
+          <li class="tour-card tour-card--routes" id="tour-canam" data-stack-card>
+{{include:canam.html}}
           </li>
 
           <!--
@@ -624,8 +577,6 @@
         </ol>
       </div>
     </section>
-
-{{include:canam.html}}
 
 {{include:combos.html}}
 
@@ -731,7 +682,7 @@
               </h3>
               <div class="faq__panel" id="faq-a1" role="region" aria-labelledby="faq-q1">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.1.a">Te recogemos en el puerto de cruceros de Puerto Plata y te llevamos de vuelta al terminar. El transporte ida y vuelta está incluido en las demás excursiones; en los catamaranes y yates es opcional: salen de la playa de Sosúa, a 45 minutos del puerto de Amber Cove y a 30 minutos de Taíno Bay, y puedes agregar el transporte al reservar, con un precio según el tamaño del grupo.</p>
+                  <p class="faq__answer" data-i18n="faq.1.a">Te recogemos en el puerto de cruceros de Puerto Plata y te llevamos de vuelta al terminar. En los tours en Can-Am, los catamaranes y los yates, el transporte ida y vuelta es opcional: lo agregas al reservar y su precio depende del tamaño del grupo; en las demás excursiones está incluido. Los barcos salen de la playa de Sosúa, a 45 minutos del puerto de Amber Cove y a 30 minutos de Taíno Bay.</p>
                 </div>
               </div>
             </div>
@@ -744,7 +695,7 @@
               </h3>
               <div class="faq__panel" id="faq-a8" role="region" aria-labelledby="faq-q8">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.8.a">Sí. Te recogemos en el puerto donde atraca tu crucero, Amber Cove o Taíno Bay, y te llevamos de vuelta al terminar. El punto exacto de encuentro te lo confirmamos por WhatsApp o por correo al reservar. En los catamaranes y yates, el transporte a Sosúa es opcional y su precio depende del tamaño del grupo.</p>
+                  <p class="faq__answer" data-i18n="faq.8.a">Sí. Te recogemos en el puerto donde atraca tu crucero, Amber Cove o Taíno Bay, y te llevamos de vuelta al terminar. El punto exacto de encuentro te lo confirmamos por WhatsApp o por correo al reservar. En los tours en Can-Am, los catamaranes y los yates, el transporte es opcional y su precio depende del tamaño del grupo.</p>
                 </div>
               </div>
             </div>
@@ -863,7 +814,7 @@
               </h3>
               <div class="faq__panel" id="faq-a11" role="region" aria-labelledby="faq-q11">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y los combos, y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones también puedes pagar el total por adelantado. Los tours en Can-Am, los combos y los barcos se confirman primero: pagas el depósito cuando te confirmamos la disponibilidad.</p>
+                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y los combos, y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones y los combos también puedes pagar el total por adelantado. Los tours en Can-Am y los barcos se confirman primero: pagas el depósito cuando te confirmamos la disponibilidad.</p>
                 </div>
               </div>
             </div>

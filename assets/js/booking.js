@@ -9,17 +9,18 @@
  *   vehicle for buggies, with as many vehicles as the group needs),
  *   read from the price tables through SitePrices (prices.js). It also shows the deposit that
  *   books the tour (a boat's fixed amount, or a share of the total for the other tours), which
- *   the message repeats. For a boat, the visitor can add the round-trip transport port ↔ Sosúa
- *   (switch off by default; price from the transfer table, more than its largest group = "we quote it").
+ *   the message repeats. For a boat or a Can-Am tour, the visitor can add the round-trip transport from the port
+ *   (switch off by default; price from that tour's transfer table, more than its largest group = "we quote it").
  * - Can-Am tours (tour "canam", src/partials/canam.html): the visitor picks the route (each option names its price
  *   table in data-table) and, when that table has a per-vehicle extra, may add it (Route E: the waterfall).
  * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, when it is built on the
- *   buggies, the vehicle (the same field as "Buggies & ATVs"). A combo costs its base (vehicles × price per vehicle,
- *   or the horseback price per person) plus the extra per person of the data-pricing="combo" table
- *   (SitePrices.comboTotal).
- *   Like the boats, Can-Am tours and combos depend on availability: the form shows a notice, offers no online
- *   payment, and the message carries the 50% deposit.
- * - Pay with PayPal: for the tours booked with a share of the total (not boats, Can-Am tours or combos), the [data-paypal] block under
+ *   buggies, the vehicle (the same field as "Buggies & ATVs"). A combo costs its two tours (vehicles × price per
+ *   vehicle or the horseback price per person, and the City Tour or Beach Day price per person) plus the extra per
+ *   person of the data-pricing="combo" table (SitePrices.comboTotal).
+ *   They are booked and paid like any other tour.
+ * - Like the boats, Can-Am tours depend on availability: the form shows a notice, offers no online payment, and the
+ *   message carries the 50% deposit (of the total with the transport, when added).
+ * - Pay with PayPal: for the tours booked with a share of the total (not boats or Can-Am tours), the [data-paypal] block under
  *   the estimate lets the visitor pick the deposit or the full price (both amounts shown). Hidden unless the block
  *   has a PayPal Client ID and a Formspree endpoint, and until paypal-checkout.js runs (enablePayPal), so it
  *   never shows without buttons. The payment itself is paypal-checkout.js, through
@@ -123,7 +124,6 @@
   var estimateDetail = form.querySelector('[data-estimate-detail]');
   var estimateDeposit = form.querySelector('[data-estimate-deposit]');
   var boatNotice = form.querySelector('[data-boat-notice]');
-  var comboNotice = form.querySelector('[data-combo-notice]');
   var canamNotice = form.querySelector('[data-canam-notice]');
   var statusElement = form.querySelector('[data-form-status]');
   var emailButton = form.querySelector('[data-booking-email]');
@@ -281,13 +281,32 @@
   }
 
   /**
-   * What the chosen combo is priced on (its data-combo-base): "buggy", a vehicle of the Vehicle field (the same one
+   * First tour of the chosen combo (its data-combo-base): "buggy", a vehicle of the Vehicle field (the same one
    * the buggy tour uses), or a per-person tour (the table data-combo-base names).
    * @returns {{tableId: string, option: string}} Price table id and option (vehicle id or "basic").
    */
   function comboBase() {
     var base = comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-base');
     return { tableId: base, option: base === VEHICLE_TOUR ? vehicleSelect.value : 'basic' };
+  }
+
+  /**
+   * Second tour of the chosen combo, always priced per person (its data-combo-second).
+   * @returns {string} Tour id and price table id, "city" or "beach".
+   */
+  function comboSecond() {
+    return comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-second');
+  }
+
+  /**
+   * Option of the tour field for a tour, to name it inside a combo.
+   * @param {string} tourId - Tour id, e.g. "city".
+   * @returns {HTMLOptionElement} Its option (its text is the tour's name in the page language).
+   */
+  function tourOption(tourId) {
+    return Array.prototype.filter.call(tourSelect.options, function (option) {
+      return option.value === tourId;
+    })[0];
   }
 
   /**
@@ -301,7 +320,7 @@
   }
 
   /**
-   * Price of a combo for a group: its base plus the extra per person.
+   * Price of a combo for a group: both tours plus the extra per person.
    * @param {number} count - Group size (1 to MAX_PEOPLE).
    * @returns {{state: string, price?: Object, count?: number, max?: number|null}} Same shape as currentQuote():
    *   "priced" (price = SitePrices.comboTotal() result) or "large" (no row covers that group).
@@ -310,7 +329,8 @@
     var prices = window.SitePrices;
     var base = comboBase();
     var extra = prices.quote(COMBO_TABLE, count, 'basic');
-    var price = prices.comboTotal(prices.quote(base.tableId, count, base.option), extra && extra.perPerson, count);
+    var price = prices.comboTotal(prices.quote(base.tableId, count, base.option),
+      prices.quote(comboSecond(), count, 'basic'), extra && extra.perPerson, count);
     if (!price) return { state: 'large', max: prices.maxPeople(COMBO_TABLE) };
     return { state: 'priced', price: price, count: count };
   }
@@ -431,16 +451,21 @@
    * @returns {string} e.g. "US$65 por persona × 8 personas", "3 × Buggy · US$100 por vehículo
    *   (5 personas)", "Barco privado completo, hasta 15 personas", "US$1,000 por el barco + 2 ×
    *   US$25 por persona adicional" ; with the waterfall, "2 × Can-Am · Ruta E · Jamao (4 h) ·
-   *   US$425 por vehículo (6 personas) + 2 × US$50 cascada"; for a combo on a vehicle, "2 × Buggy · US$120 por
-   *   vehículo + 3 × US$15 por persona" (a horseback combo reads like a per-person tour).
+   *   US$425 por vehículo (6 personas) + 2 × US$50 cascada"; for a combo, "2 × Buggy · US$120 por vehículo +
+   *   3 × US$20 City Tour Puerto Plata + 3 × US$15 de extra" or "2 × (US$85 Cabalgata + US$30 City Tour Puerto Plata +
+   *   US$20 de extra)".
    */
   function priceDetail(price, count) {
     var format = window.SitePrices.format;
-    if (price.extraPerPerson !== undefined && price.vehicles) {
-      return fill(t('booking.estimate.comboVehicle'), {
+    if (price.extraPerPerson !== undefined) {
+      return fill(t(price.vehicles ? 'booking.estimate.comboVehicle' : 'booking.estimate.comboPerson'), {
         count: price.vehicles,
         vehicle: vehicleSelect.options[vehicleSelect.selectedIndex].textContent.trim(),
-        price: format(price.perVehicle),
+        price: format(price.perVehicle || 0),
+        base: format(price.basePerPerson || 0),
+        baseTour: tourOption(comboBase().tableId).textContent.trim(),
+        second: format(price.secondPerPerson),
+        tour: tourOption(comboSecond()).textContent.trim(),
         persons: count,
         extra: format(price.extraPerPerson)
       });
@@ -469,21 +494,21 @@
   }
 
   /**
-   * Round-trip transport the visitor added to a boat booking.
+   * Round-trip transport the visitor added to a boat or Can-Am booking.
    * @param {number} count - Group size.
-   * @returns {{state: string, amount?: number, max?: number|null}} state: "none" (not a boat, or the
+   * @returns {{state: string, amount?: number, max?: number|null}} state: "none" (another tour, or the
    *   switch is off), "priced" (amount in USD for the group) or "quote" (group above the transfer
    *   table; max = the largest group it covers).
    */
   function currentTransfer(count) {
     if (transferField.hidden || !transferInput.checked) return { state: 'none' };
-    var amount = window.SitePrices.transfer(count);
-    if (amount === null) return { state: 'quote', max: window.SitePrices.transferMax() };
+    var amount = window.SitePrices.transfer(tourSelect.value, count);
+    if (amount === null) return { state: 'quote', max: window.SitePrices.transferMax(tourSelect.value) };
     return { state: 'priced', amount: amount };
   }
 
   /**
-   * Boat total plus the transport when it has a price.
+   * Total of the tour plus the transport when it was added and has a price.
    * @param {Object} result - currentQuote() result with state "priced".
    * @returns {number} USD.
    */
@@ -493,7 +518,7 @@
   }
 
   /**
-   * Transport part of the estimate detail, for boats only.
+   * Transport part of the estimate detail, for the tours where it is optional (boats, Can-Am).
    * @param {number} count - Group size.
    * @returns {string} '' for other tours, else " · sin transporte", " · + US$160 transporte ida y
    *   vuelta" or " · transporte para más de 45 personas: te lo cotizamos".
@@ -535,7 +560,7 @@
 
   /**
    * Refreshes the boat, vehicle, route and combo fields, the zipline, transport and waterfall switches, the
-   * availability notices (boats, Can-Am tours, combos), the photo and the live estimate.
+   * availability notices (boats, Can-Am tours), the photo and the live estimate.
    * @returns {void}
    */
   function renderEstimate() {
@@ -546,12 +571,11 @@
     var isCanAm = tourSelect.value === CANAM_TOUR;
     vehicleField.hidden = (isCombo ? comboBase().tableId : tourSelect.value) !== VEHICLE_TOUR;
     comboField.hidden = !isCombo;
-    comboNotice.hidden = !isCombo;
     routeField.hidden = !isCanAm;
     canamNotice.hidden = !isCanAm;
     waterfallField.hidden = !isCanAm || window.SitePrices.vehicleExtra(priceTableId()) === null;
-    // Only for a boat, and only when the page has the transport price table.
-    transferField.hidden = tourSelect.value !== BOAT_TOUR || window.SitePrices.transferMax() === null;
+    // Only for the tours with a transport price table (boats, Can-Am): in the others it is included.
+    transferField.hidden = !window.SitePrices.hasTransfer(tourSelect.value);
     ziplineField.hidden = window.SitePrices.options(priceTableId()).indexOf('zipline') === -1;
 
     var result = currentQuote();
@@ -597,12 +621,12 @@
 
   /**
    * Amounts the visitor can pay online for the current selection. Only a share-of-the-total deposit is
-   * paid online: boats (fixed deposit), Can-Am tours and combos depend on availability and are confirmed first.
+   * paid online: boats (fixed deposit) and Can-Am tours depend on availability and are confirmed first.
    * @returns {{deposit: number, total: number, percent: number}|null} USD amounts and the deposit percent, or
-   *   null for boats, Can-Am tours, combos, groups without a price, or once the booking is paid.
+   *   null for boats, Can-Am tours, groups without a price, or once the booking is paid.
    */
   function payableAmounts() {
-    if (paidResult || tourSelect.value === COMBO_TOUR || tourSelect.value === CANAM_TOUR) return null;
+    if (paidResult || tourSelect.value === CANAM_TOUR) return null;
     var percent = window.SitePrices.depositPercent(priceTableId());
     var total = quotedTotal(currentQuote());
     if (percent === null || total === null) return null;
@@ -639,12 +663,12 @@
   }
 
   /**
-   * Group total of a quote, which a percent deposit is taken from.
+   * Group total of a quote (with the transport, when added), which a percent deposit is taken from.
    * @param {Object} result - currentQuote() result.
    * @returns {number|null} USD, or null when the quote has no price.
    */
   function quotedTotal(result) {
-    return result.state === 'priced' ? result.price.total : null;
+    return result.state === 'priced' ? totalWithTransfer(result) : null;
   }
 
   /**
@@ -687,16 +711,23 @@
     var result = currentQuote();
     var format = window.SitePrices.format;
     var priceLine = tm('booking.msg.toConfirm');
-    if (result.state === 'priced' && result.price.extraPerPerson !== undefined && result.price.vehicles) {
-      priceLine = fill(tm('booking.msg.comboVehicle'), {
-        price: format(result.price.perVehicle), extra: format(result.price.extraPerPerson), total: format(result.price.total)
+    if (result.state === 'priced' && result.price.extraPerPerson !== undefined) {
+      priceLine = fill(tm(result.price.vehicles ? 'booking.msg.comboVehicle' : 'booking.msg.comboPerson'), {
+        price: format(result.price.perVehicle || 0),
+        base: format(result.price.basePerPerson || 0),
+        baseTour: messageText(tourOption(comboBase().tableId)),
+        second: format(result.price.secondPerPerson),
+        tour: messageText(tourOption(comboSecond())),
+        extra: format(result.price.extraPerPerson),
+        total: format(result.price.total)
       });
     } else if (result.state === 'priced' && result.price.perPerson !== null) {
       priceLine = format(result.price.perPerson) + ' ' + tm('price.perPerson') + ', ' + tm('booking.msg.total') + ' ' + format(result.price.total);
     } else if (result.state === 'priced' && result.price.vehicles) {
-      // With the waterfall the line names its price too, so the parts add up to the total.
+      // With the waterfall the line names its price too, so the parts add up to the total; the transport has its own
+      // line, which says it is in the total.
       priceLine = fill(tm(result.price.addonPerVehicle ? 'booking.msg.perVehicleAddon' : 'booking.msg.perVehicle'), {
-        price: format(result.price.perVehicle), addon: format(result.price.addonPerVehicle || 0), total: format(result.price.total)
+        price: format(result.price.perVehicle), addon: format(result.price.addonPerVehicle || 0), total: format(totalWithTransfer(result))
       });
     } else if (result.state === 'priced') {
       priceLine = fill(tm('booking.msg.charter'), { total: format(totalWithTransfer(result)) });
@@ -953,18 +984,27 @@
     if (!preselect(tourId, boatId, comboId, routeId) && holder) preselect(holder.getAttribute('data-default-tour'), boatId);
   }
 
-  // The Boat field follows the boat the visitor is looking at in the picker (boat-tabs.js fires
-  // "boat-select"), until the visitor picks a boat in the field themselves.
-  var boatChosenInForm = false;
-  boatSelect.addEventListener('change', function () {
-    boatChosenInForm = true;
-  });
-  document.addEventListener('boat-select', function (event) {
-    var boatId = event.detail && event.detail.id;
-    if (boatChosenInForm || !hasOption(boatSelect, boatId)) return;
-    boatSelect.value = boatId;
-    renderEstimate();
-  });
+  /**
+   * Keeps a field on what the visitor is looking at in its picker (boat-tabs.js fires "boat-select" and
+   * "route-select"), until the visitor chooses in the field themselves.
+   * @param {HTMLSelectElement} select - Boat or route field.
+   * @param {string} eventName - Event of its picker (detail.id = option value).
+   * @returns {void}
+   */
+  function followPicker(select, eventName) {
+    var chosenInForm = false;
+    select.addEventListener('change', function () {
+      chosenInForm = true;
+    });
+    document.addEventListener(eventName, function (event) {
+      var id = event.detail && event.detail.id;
+      if (chosenInForm || !hasOption(select, id)) return;
+      select.value = id;
+      renderEstimate();
+    });
+  }
+  followPicker(boatSelect, 'boat-select');
+  followPicker(routeSelect, 'route-select');
 
   // "Book this tour" / "Book this boat" / "Book this combo" / "Book this route" buttons preselect their tour (and
   // boat, combo or route); the link itself then scrolls to the form.
