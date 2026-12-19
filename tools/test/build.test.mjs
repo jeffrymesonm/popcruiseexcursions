@@ -1197,3 +1197,30 @@ test('every Can-Am route shows the client\'s whole graphic (map, stops, photos),
       ['tour-canam', 'canam-route-a', 'canam-route-b', 'canam-route-c', 'canam-route-d', 'canam-route-e'], `${file}: the tours menu, then the routes`);
   }
 });
+
+test('every boat, the Can-Am card and each route say the schedule is flexible around the ship', () => {
+  const texts = { 'es/index.html': 'Horario flexible según la llegada de tu crucero', 'index.html': 'Flexible schedule around your ship’s arrival',
+    'fr/index.html': 'Horaires flexibles selon l’arrivée de votre bateau', 'it/index.html': 'Orari flessibili in base all’arrivo della tua nave',
+    'puerto-plata-catamaran/index.html': 'Flexible schedule around your ship’s arrival', 'es/catamaran-puerto-plata/index.html': 'Horario flexible según la llegada de tu crucero' };
+  for (const [file, text] of Object.entries(texts)) {
+    const html = read(file);
+    const says = (piece) => new RegExp(`data-i18n="schedule\\.flexible">${text}`).test(piece);
+    const boats = html.split('data-boat-panel="').slice(1);
+    assert.equal(boats.length, 6, file);
+    for (const boat of boats) assert.ok(says(boat.split('<table')[1].split('class="boat-panel"')[0]), `${file}: ${boat.split('"')[0]}`);
+    if (!MAIN_PAGES.includes(file)) continue;
+    assert.ok(says(html.split('id="tour-canam"')[1].split('id="tour-catamaran"')[0]), `${file}: Can-Am card`);
+    for (const route of ['a', 'b', 'c', 'd', 'e']) assert.ok(says(html.split(`id="route-${route}"`)[1].split('class="route-card"')[0]), `${file}: route ${route}`);
+  }
+});
+
+test('the combos say, above the cards and on each one, to check availability by WhatsApp or email first', () => {
+  for (const file of MAIN_PAGES) {
+    const section = read(file).match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/)[0];
+    const notice = section.split('class="combo-grid"')[0].match(/<p class="availability[^"]*" data-i18n="combos\.availability">([^<]+)</);
+    assert.ok(notice && /WhatsApp/.test(notice[1]) && /correo|email|e-mail/.test(notice[1]), `${file}: notice above the cards`);
+    const cards = section.split('<li class="combo-card"').slice(1);
+    assert.equal(cards.length, 4, file);
+    for (const card of cards) assert.match(card.split('</li>\n          <li')[0], /data-book="combo"[\s\S]*<p class="combo-card__note" data-i18n="combos\.check">[^<]*WhatsApp/, `${file}: every card`);
+  }
+});
