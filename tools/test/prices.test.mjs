@@ -268,3 +268,9 @@ test('fillPriceFrom fills an "a+b" label without <s> and reports an unknown part
 test('combo and vehicle tables are copied for the booking form of other pages', () => {
   assert.equal(formTablesHtml(COMBO_FIXTURE).length, 3);
 });
+
+test('a data-price-plain label shows only the price charged, without the crossed-out regular price', () => {
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.equal(fillPriceFrom('<b data-price-from="ride">x</b>', tables).html, '<s class="price-was">US$65</s> <b data-price-from="ride">US$60</b>');
+  assert.equal(fillPriceFrom('<b data-price-from="ride" data-price-plain>x</b>', tables).html, '<b data-price-from="ride" data-price-plain>US$60</b>');
+});

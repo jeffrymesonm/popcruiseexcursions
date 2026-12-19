@@ -930,8 +930,8 @@ test('combos section: four combos, the extra per person and three Can-Am routes,
       assert.ok(section.includes(`src="${file === 'index.html' ? '' : '../'}assets/img/combo-route-${route}.webp"`), `${file}: route ${route} photo`);
     }
     assert.ok(section.includes('<tr data-option="waterfall" data-charge="extra">'), `${file}: waterfall`);
-    assert.equal((section.match(/data-price-from="horse\+combo">US\$70</g) || []).length, 2, `${file}: horseback combos from US$70`);
-    assert.equal((section.match(/data-price-from="combo">US\$10</g) || []).length, 2, `${file}: buggy combos + US$10`);
+    assert.equal((section.match(/data-price-from="horse\+combo"[^>]*>US\$70</g) || []).length, 2, `${file}: horseback combos from US$70`);
+    assert.equal((section.match(/data-price-from="combo"[^>]*>US\$10</g) || []).length, 4, `${file}: every combo + US$10`);
     assert.ok(!/<s>|price-was|offer-badge/.test(section), `${file}: no year-end offer in the combos`);
   }
   const trips = graphOf(read('index.html')).filter((node) => node['@type'] === 'TouristTrip');
@@ -1044,5 +1044,32 @@ test('booking form: a Can-Am route shows its own photo, sharp on a blurred copy 
       assert.ok(frame.includes(`data-i18n-alt="combos.route-${route}.alt"`), `${file}: route ${route} alt`);
     }
     assert.ok(!html.includes('data-booking-photo="combo"'), `${file}: no buggy stand-in for the routes`);
+  }
+});
+
+test('every combo card prices each activity: its base tour, then "+" the second one per person', () => {
+  const BUGGY = [['tours.buggy.title', 'buggy', 'US$75', 'price.perVehicle'], ['combos.canam.vehicle', 'canam', 'US$275', 'price.perVehicle']];
+  const HORSE = [['tours.horse.title', 'horse', 'US$60', 'price.perPerson']];
+  const TOTAL = ['combos.total', 'horse+combo', 'US$70', 'price.perPerson'];
+  const plus = (key) => [key, 'combo', 'US$10', 'price.perPerson'];
+  const expected = {
+    'city-buggy': [...BUGGY, plus('tours.city.short')],
+    'buggy-beach': [...BUGGY, plus('tours.beach.short')],
+    'city-horse': [...HORSE, plus('tours.city.short'), TOTAL],
+    'horse-beach': [...HORSE, plus('tours.beach.short'), TOTAL]
+  };
+  for (const file of MAIN_PAGES) {
+    const html = read(file);
+    for (const [id, lines] of Object.entries(expected)) {
+      const card = html.split(`id="combo-${id}"`)[1].split('data-book="combo"')[0];
+      const list = (card.match(/<ul class="combo-card__prices">([\s\S]*?)<\/ul>/) || [null, ''])[1];
+      const items = [...list.matchAll(/<li\b[^>]*>([\s\S]*?)<\/li>/g)].map((match) => match[1]);
+      assert.deepEqual(items.map((item) => {
+        const keys = [...item.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]);
+        const price = item.match(/data-price-from="([^"]+)"[^>]*>([^<]+)</);
+        return [keys[0], price[1], price[2], keys[keys.length - 1]];
+      }), lines, `${file}: ${id}`);
+      assert.deepEqual(items.map((item) => />\+ </.test(item)), lines.map((line) => line[1] === 'combo'), `${file}: ${id}: "+" only before the second activity`);
+    }
   }
 });

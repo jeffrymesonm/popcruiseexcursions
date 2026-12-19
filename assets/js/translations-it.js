@@ -260,7 +260,7 @@ window.SITE_TRANSLATIONS.it = {
   'combos.city-horse.desc': 'Visita Puerto Plata con una guida e poi vai a cavallo sulla spiaggia e in campagna.',
   'combos.horse-beach.title': 'Passeggiata a cavallo + Giornata al mare',
   'combos.horse-beach.desc': 'A cavallo sulla spiaggia e in campagna, e poi spiaggia a Playa Dorada.',
-  'combos.price.vehicle': 'Veicolo o Can-Am +',
+  'combos.total': 'Totale',
   'combos.book': 'Prenota questo combo',
   'combos.extra.title': 'Supplemento a persona',
   'combos.caption': 'Supplemento a persona dei combo in base alla dimensione del gruppo',

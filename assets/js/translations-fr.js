@@ -260,7 +260,7 @@ window.SITE_TRANSLATIONS.fr = {
   'combos.city-horse.desc': 'Visitez Puerto Plata avec un guide, puis partez à cheval sur la plage et dans la campagne.',
   'combos.horse-beach.title': 'Balade à cheval + Journée plage',
   'combos.horse-beach.desc': 'À cheval sur la plage et dans la campagne, puis la plage à Playa Dorada.',
-  'combos.price.vehicle': 'Véhicule ou Can-Am +',
+  'combos.total': 'Total',
   'combos.book': 'Réserver ce combo',
   'combos.extra.title': 'Supplément par personne',
   'combos.caption': 'Supplément par personne des combos selon la taille du groupe',

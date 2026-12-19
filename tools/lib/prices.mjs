@@ -302,7 +302,8 @@ export function formatUsd(amount) {
 /**
  * Writes the "from" price of every [data-price-from] element into the markup, so the static HTML
  * shows the right price without JavaScript. When that price is on offer, its regular price goes right
- * before the element, crossed out: <s class="price-was">US$55</s> <strong data-price-from…>US$50</strong>.
+ * before the element, crossed out: <s class="price-was">US$55</s> <strong data-price-from…>US$50</strong>,
+ * unless the element carries data-price-plain (the combo cards show no offer).
  * @param {string} html - Page markup.
  * @param {PriceTable[]} tables - Parsed tables (from src/index.html).
  * @returns {{html: string, unknown: string[]}} Filled markup, and the scopes without a price (sorted, unique).
@@ -316,7 +317,7 @@ export function fillPriceFrom(html, tables) {
       return match;
     }
     const filled = `<${tag}${attrs}>${formatUsd(amount)}${closing}`;
-    const was = minWasPrice(tables, scope);
+    const was = /\sdata-price-plain\b/.test(attrs) ? null : minWasPrice(tables, scope);
     return was === null ? filled : `<s class="price-was">${formatUsd(was)}</s> ${filled}`;
   });
   return { html: output, unknown: [...unknown].sort() };

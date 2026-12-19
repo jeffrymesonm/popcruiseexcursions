@@ -346,7 +346,7 @@ window.SITE_TRANSLATIONS = {
     'combos.city-horse.desc': 'Tour Puerto Plata with a guide, then ride a horse along the beach and the countryside.',
     'combos.horse-beach.title': 'Horseback Riding + Beach Day',
     'combos.horse-beach.desc': 'Ride a horse along the beach and the countryside, then enjoy the beach at Playa Dorada.',
-    'combos.price.vehicle': 'Vehicle or Can-Am +',
+    'combos.total': 'Total',
     'combos.book': 'Book this combo',
     'combos.extra.title': 'Extra per person',
     'combos.caption': 'Combo extra per person by group size',

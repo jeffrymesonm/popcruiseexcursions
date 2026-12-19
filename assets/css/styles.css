@@ -3166,7 +3166,7 @@ html:not(.js) .faq__icon {
 .combo-card__title,
 .combo-card__desc,
 .combo-card .includes,
-.combo-card__price {
+.combo-card__prices {
   padding-inline: 0.5rem;
 }
 
@@ -3184,14 +3184,28 @@ html:not(.js) .faq__icon {
   text-wrap: pretty;
 }
 
-/* The price sits at the same height in every card of a row, whatever the length of the text above it. */
-.combo-card__price {
+/* One entry per activity: its name, then its price below it (names and prices rarely fit on one line). The list
+   sits at the bottom of the card, so the buttons of a row line up whatever the length of the text above. */
+.combo-card__prices {
+  display: grid;
+  gap: 0.625rem;
   margin-top: auto;
   font-size: 0.9375rem;
+  line-height: 1.25;
 }
 
-.combo-card__price strong {
-  font-size: 1.25rem;
+.combo-card__prices li {
+  display: grid;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-tag);
+}
+
+.combo-card__tour {
+  font-weight: 600;
+}
+
+.combo-card__prices strong {
+  font-size: 1.125rem;
   font-variant-numeric: tabular-nums;
 }
 
