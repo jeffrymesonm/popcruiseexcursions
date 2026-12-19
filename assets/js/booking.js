@@ -39,8 +39,8 @@
  *   data-book-combo, "Book this route" buttons data-book-route. Links from other pages (the port pages) do the same with ?tour=<id>&boat=<id>&combo=<id>&route=<id> in the URL. Without ?tour=, a page
  *   can name its own tour with data-default-tour (the catamaran page: data-default-tour="catamaran").
  * - The photo next to the form follows the selection: the chosen boat or vehicle, else the tour
- *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A Can-Am tour
- *   shows the frame of its route's photo ("canam-e") and a combo its base ("buggy:atv", "horse").
+ *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A combo shows
+ *   its base ("buggy:atv", "horse").
  * Dates: the earliest allowed date is "today" in Puerto Plata (America/Santo_Domingo), because
  * the tour happens there, whatever the visitor's own time zone is.
  */
@@ -518,7 +518,6 @@
     var wanted = [tour, 'default'];
     if (tour === BOAT_TOUR) wanted.unshift(tour + ':' + boatSelect.value);
     if (tour === VEHICLE_TOUR) wanted.unshift(tour + ':' + vehicleSelect.value);
-    if (tour === CANAM_TOUR) wanted.unshift(priceTableId());
     if (tour === COMBO_TOUR) {
       var base = comboBase();
       wanted = [base.tableId + ':' + base.option, base.tableId, 'default'];
