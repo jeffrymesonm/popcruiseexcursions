@@ -2818,8 +2818,8 @@ html:not(.js) .faq__icon {
   display: none;
 }
 
-/* A Can-Am photo (a small crop of the client's graphics): whole and sharp in the middle, on a blurred copy of itself
-   that fills the box, so it is never blown up. booking.js and gallery.js show or hide the frame like a photo. */
+/* A Can-Am graphic (map and photos, 16:9): whole in the middle, on a blurred copy of itself that fills the box, so its
+   texts are never cut. booking.js and gallery.js show or hide the frame like a photo. */
 .photo-frame {
   position: relative;
   width: 100%;
@@ -3300,12 +3300,35 @@ html:not(.js) .faq__icon {
   background: var(--color-card);
 }
 
-/* Crops of the client's route graphics: small files, shown at card size only. */
+/* The client's whole graphic of the route (map, stops, photos): never cropped; the link opens it full size. */
 .route-card__photo {
+  display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 3 / 2;
-  object-fit: cover;
+  aspect-ratio: 16 / 9;
+}
+
+.route-card__zoom {
+  display: block;
+  color: var(--color-fg);
+}
+
+.route-card__zoom-label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.75rem 1.25rem 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.route-card__zoom-label svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.4;
 }
 
 .route-card__body {
@@ -3353,16 +3376,16 @@ html:not(.js) .faq__icon {
     grid-template-columns: 1fr 1fr;
   }
 
-  /* Five routes: three in the first row, two centered in the second (six half-width tracks, two per card). */
+  /* Two per row, wide enough to read the maps; the fifth centered (four tracks, two per card). */
   .route-grid {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .route-card {
     grid-column: span 2;
   }
 
-  .route-card:nth-child(4) {
+  .route-card:nth-child(5) {
     grid-column: 2 / span 2;
   }
 }

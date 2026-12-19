@@ -1037,7 +1037,8 @@ test('booking form: a Can-Am route shows its own photo, sharp on a blurred copy 
     for (const route of ['a', 'b', 'c', 'd', 'e']) {
       const frame = (html.match(new RegExp(`<div class="photo-frame" data-booking-photo="canam-${route}" hidden>[\\s\\S]*?</div>`)) || [''])[0];
       assert.ok(frame, `${file}: route ${route} frame`);
-      assert.equal((frame.match(new RegExp(`canam-route-${route}\\.webp`, 'g')) || []).length, 2, `${file}: route ${route} photo twice`);
+      assert.match(frame, new RegExp(`<img class="photo-frame__bg" src="[^"]*canam-route-${route}-640\\.webp" alt=""`), `${file}: route ${route} small blurred copy`);
+      assert.match(frame, new RegExp(`<img src="[^"]*canam-route-${route}\\.webp" srcset=`), `${file}: route ${route} whole image`);
       assert.match(frame, /<img class="photo-frame__bg"[^>]*alt=""/, `${file}: decorative blurred copy`);
       assert.ok(frame.includes(`data-i18n-alt="canam.route-${route}.alt"`), `${file}: route ${route} alt`);
     }
@@ -1174,5 +1175,25 @@ test('terms, privacy of payment and FAQ: the Can-Am is priced per vehicle and co
     for (const key of ['faq.3.a', 'faq.11.a', 'tours.lead']) {
       assert.match(read(file).match(new RegExp(`data-i18n="${key.replace(/\./g, '\\.')}">([^<]*)<`))[1], /Can-Am/, `${file}: ${key}`);
     }
+  }
+});
+
+test('every Can-Am route shows the client\'s whole graphic (map, stops, photos), which opens full size', () => {
+  const words = { 'es/index.html': 'mapa', 'index.html': 'map', 'fr/index.html': 'carte', 'it/index.html': 'mappa' };
+  for (const [file, word] of Object.entries(words)) {
+    const html = read(file);
+    for (const route of ['a', 'b', 'c', 'd', 'e']) {
+      const card = html.split(`id="route-${route}"`)[1].split('class="route-card__body"')[0];
+      const image = `${file === 'index.html' ? '' : '../'}assets/img/canam-route-${route}.webp`;
+      assert.ok(card.includes(`<a class="route-card__zoom" href="${image}" target="_blank" rel="noopener">`), `${file}: route ${route} opens full size`);
+      assert.match(card, /width="1344" height="756"/, `${file}: route ${route} is the whole 16:9 graphic`);
+      const alt = card.match(/ alt="([^"]+)" data-i18n-alt="canam\.route-/)[1];
+      assert.ok(alt.toLowerCase().includes(word), `${file}: route ${route} alt names the ${word}: "${alt}"`);
+      assert.match(card, /data-i18n="canam\.zoom">[^<]+</, `${file}: route ${route} says so`);
+      assert.deepEqual({ ...webpSize(path.join(ROOT, `assets/img/canam-route-${route}.webp`)) }, { width: 1344, height: 756 });
+    }
+    const gallery = html.split('data-photos="canam"')[1].split('data-shots="canam"')[0];
+    assert.deepEqual([...gallery.matchAll(/<img src="[^"]*\/([\w-]+)\.webp" srcset=/g)].map((match) => match[1]),
+      ['tour-canam', 'canam-route-a', 'canam-route-b', 'canam-route-c', 'canam-route-d', 'canam-route-e'], `${file}: the tours menu, then the routes`);
   }
 });

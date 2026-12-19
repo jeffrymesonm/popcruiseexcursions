@@ -8,8 +8,10 @@
          of Can-Am). Route E adds the waterfall, a data-charge="extra" row charged per Can-Am. Routes of the same
          duration cost the same (the tests check it), so the tour card prices them by hours. The route field of the
          booking form names these tables (src/partials/booking.html).
-         Photos: crops of the route graphics the client sent (originals canam-ruta-*.jpeg and canam-menu.jpeg at the repo
-         root, out of git), without the text drawn on them. They are small: bigger boxes show them in a .photo-frame. -->
+         Images: the client's whole graphics (map, stops, photos; originals canam-ruta-*.jpeg and canam-menu.jpeg at the
+         repo root, out of git; routes B and E use the retouched copies canam-ruta-*-sin-nombre.jpeg), asked for by the client so visitors see each route. Their texts and prices are drawn on
+         them, in English: when a price or a stop changes, replace the graphic too. Each one opens full size in a new tab
+         (the map's small print needs it, above all on phones). -->
     <section class="section canam" id="canam" aria-labelledby="canam-title">
       <div class="container">
         <header class="section-head" data-reveal>
@@ -18,7 +20,10 @@
         </header>
         <ul class="route-grid" aria-labelledby="canam-title">
           <li class="route-card" id="route-a" data-reveal>
-            <img class="route-card__photo" src="assets/img/canam-route-a.webp" alt="Can-Am y guía a la orilla del agua, junto a la Represa Madre Vieja" data-i18n-alt="canam.route-a.alt" width="294" height="170" loading="lazy" decoding="async">
+            <a class="route-card__zoom" href="assets/img/canam-route-a.webp" target="_blank" rel="noopener">
+              <img class="route-card__photo" src="assets/img/canam-route-a.webp" srcset="assets/img/canam-route-a-640.webp 640w, assets/img/canam-route-a.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta A en Can-Am, 2 horas: mapa del recorrido y fotos de la Represa Madre Vieja y el Río Martinico" data-i18n-alt="canam.route-a.alt" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="route-card__zoom-label"><span data-i18n="canam.zoom">Ver el mapa en grande</span><svg aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></span>
+            </a>
             <div class="route-card__body">
               <h3 class="route-card__title" data-i18n="canam.route-a.name">Ruta A</h3>
               <p class="route-card__time" data-i18n="canam.route-a.time">2 horas</p>
@@ -43,7 +48,10 @@
             </div>
           </li>
           <li class="route-card" id="route-b" data-reveal style="--delay: 80ms">
-            <img class="route-card__photo" src="assets/img/canam-route-b.webp" alt="Can-Am azul con dos personas junto al Río Los Ciruelos" data-i18n-alt="canam.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
+            <a class="route-card__zoom" href="assets/img/canam-route-b.webp" target="_blank" rel="noopener">
+              <img class="route-card__photo" src="assets/img/canam-route-b.webp" srcset="assets/img/canam-route-b-640.webp 640w, assets/img/canam-route-b.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta B en Can-Am, 2 horas: mapa del recorrido y fotos de Playa Bergantín y el Río Los Ciruelos" data-i18n-alt="canam.route-b.alt" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="route-card__zoom-label"><span data-i18n="canam.zoom">Ver el mapa en grande</span><svg aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></span>
+            </a>
             <div class="route-card__body">
               <h3 class="route-card__title" data-i18n="canam.route-b.name">Ruta B</h3>
               <p class="route-card__time" data-i18n="canam.route-b.time">2 horas</p>
@@ -68,7 +76,10 @@
             </div>
           </li>
           <li class="route-card" id="route-c" data-reveal style="--delay: 160ms">
-            <img class="route-card__photo" src="assets/img/canam-route-c.webp" alt="Visitante junto al agua verde del Río Martinico, entre árboles" data-i18n-alt="canam.route-c.alt" width="324" height="230" loading="lazy" decoding="async">
+            <a class="route-card__zoom" href="assets/img/canam-route-c.webp" target="_blank" rel="noopener">
+              <img class="route-card__photo" src="assets/img/canam-route-c.webp" srcset="assets/img/canam-route-c-640.webp 640w, assets/img/canam-route-c.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta C en Can-Am, 3 horas: mapa del recorrido y fotos de Playa Bergantín, el Río Los Ciruelos y el Río Martinico" data-i18n-alt="canam.route-c.alt" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="route-card__zoom-label"><span data-i18n="canam.zoom">Ver el mapa en grande</span><svg aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></span>
+            </a>
             <div class="route-card__body">
               <h3 class="route-card__title" data-i18n="canam.route-c.name">Ruta C</h3>
               <p class="route-card__time" data-i18n="canam.route-c.time">3 horas</p>
@@ -94,7 +105,10 @@
             </div>
           </li>
           <li class="route-card" id="route-d" data-reveal style="--delay: 240ms">
-            <img class="route-card__photo" src="assets/img/canam-route-d.webp" alt="Can-Am azul con las luces encendidas entre las palmeras de Playa Bergantín" data-i18n-alt="canam.route-d.alt" width="330" height="212" loading="lazy" decoding="async">
+            <a class="route-card__zoom" href="assets/img/canam-route-d.webp" target="_blank" rel="noopener">
+              <img class="route-card__photo" src="assets/img/canam-route-d.webp" srcset="assets/img/canam-route-d-640.webp 640w, assets/img/canam-route-d.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta D en Can-Am, 4 horas: mapa del recorrido y fotos de Playa Bergantín, el Río Martinico, la Represa Madre Vieja y el Río Los Ciruelos" data-i18n-alt="canam.route-d.alt" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="route-card__zoom-label"><span data-i18n="canam.zoom">Ver el mapa en grande</span><svg aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></span>
+            </a>
             <div class="route-card__body">
               <h3 class="route-card__title" data-i18n="canam.route-d.name">Ruta D</h3>
               <p class="route-card__time" data-i18n="canam.route-d.time">4 horas</p>
@@ -121,7 +135,10 @@
             </div>
           </li>
           <li class="route-card" id="route-e" data-reveal style="--delay: 320ms">
-            <img class="route-card__photo" src="assets/img/canam-route-e.webp" alt="La cascada de Jamao cayendo a una poza turquesa, extra opcional de la Ruta E" data-i18n-alt="canam.route-e.alt" width="318" height="280" loading="lazy" decoding="async">
+            <a class="route-card__zoom" href="assets/img/canam-route-e.webp" target="_blank" rel="noopener">
+              <img class="route-card__photo" src="assets/img/canam-route-e.webp" srcset="assets/img/canam-route-e-640.webp 640w, assets/img/canam-route-e.webp 1344w" sizes="(max-width: 767px) 100vw, 544px" alt="Ruta E en Can-Am a Jamao, 4 horas: mapa del recorrido y fotos de los ríos El Paraíso y Las Espinas, la represa, el chorro y la cascada opcional" data-i18n-alt="canam.route-e.alt" width="1344" height="756" loading="lazy" decoding="async">
+              <span class="route-card__zoom-label"><span data-i18n="canam.zoom">Ver el mapa en grande</span><svg aria-hidden="true"><use href="#icon-arrow-up-right"/></svg></span>
+            </a>
             <div class="route-card__body">
               <h3 class="route-card__title" data-i18n="canam.route-e.name">Ruta E · Jamao</h3>
               <p class="route-card__time" data-i18n="canam.route-e.time">4 horas</p>
