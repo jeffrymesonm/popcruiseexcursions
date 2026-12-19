@@ -209,3 +209,68 @@ test('wasPriceErrors lists regular prices that are not above the price charged',
   // A wrong regular price is never shown.
   assert.equal(minWasPrice(parsePriceTables(wrong), 'falls'), null);
 });
+
+/** A per-person tour on offer, the combos' extra per person and a Can-Am route with a per-vehicle extra. */
+const COMBO_FIXTURE = `
+<table class="prices" data-prices="ride" data-deposit-percent="50">
+  <thead><tr><th scope="col">Grupo</th><th scope="col" data-option="basic">Por persona</th></tr></thead>
+  <tbody>
+    <tr data-min="1" data-max="2"><th scope="row">1 a 2</th><td><s>US$100</s> US$85</td></tr>
+    <tr data-min="3" data-max="50"><th scope="row">3 a 50</th><td><s>US$65</s> US$60</td></tr>
+  </tbody>
+</table>
+<table class="prices" data-prices="combo" data-pricing="combo" data-deposit-percent="50">
+  <thead><tr><th scope="col">Grupo</th><th scope="col" data-option="basic" data-i18n="combos.extraCol">Extra por persona</th></tr></thead>
+  <tbody>
+    <tr data-min="1" data-max="2"><th scope="row">1 a 2</th><td>+US$20</td></tr>
+    <tr data-min="3" data-max="50"><th scope="row">3 a 50</th><td>+US$10</td></tr>
+  </tbody>
+</table>
+<table class="prices" data-prices="canam-x" data-tour="canam" data-pricing="vehicle" data-deposit-percent="50">
+  <thead><tr><th scope="col">Can-Am</th><th scope="col" data-min="1">Por Can-Am</th></tr></thead>
+  <tbody>
+    <tr data-option="route-x" data-seats="4"><th scope="row"><span data-i18n="combos.canam.vehicle">Can-Am</span></th><td>US$425</td></tr>
+    <tr data-option="waterfall" data-charge="extra"><th scope="row"><span data-i18n="combos.waterfall">Cascada</span></th><td>+US$50</td></tr>
+  </tbody>
+</table>`;
+
+test('combo tables are per-person add-ons: their own scope, never "all"', () => {
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.equal(minPrice(tables, 'all'), 60);
+  assert.equal(minPrice(tables, 'combo'), 10);
+  assert.equal(scopePricing(tables, 'combo'), 'combo');
+});
+
+test('a vehicle table keeps its extra rows out of its vehicles and prices', () => {
+  const route = parsePriceTables(COMBO_FIXTURE).find((table) => table.id === 'canam-x');
+  assert.deepEqual(route.options, ['route-x']);
+  assert.deepEqual(route.optionKeys, ['combos.canam.vehicle']);
+  assert.deepEqual(route.extras, [{ option: 'waterfall', nameKey: 'combos.waterfall', price: 50 }]);
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.deepEqual([minPrice(tables, 'canam-x'), maxPrice(tables, 'canam-x'), priceCount(tables, 'canam-x')], [425, 425, 1]);
+  assert.deepEqual(parsePriceTables(FIXTURE).find((table) => table.id === 'quads').extras, []);
+});
+
+test('an "a+b" scope adds the lowest prices of its parts and never shows a crossed-out price', () => {
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.equal(minWasPrice(tables, 'ride'), 65);
+  assert.equal(minPrice(tables, 'ride+combo'), 70);
+  assert.equal(minWasPrice(tables, 'ride+combo'), null);
+  assert.equal(minPrice(tables, 'ride+nope'), null);
+});
+
+test('fillPriceFrom fills an "a+b" label without <s> and reports an unknown part', () => {
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.equal(fillPriceFrom('<strong data-price-from="ride+combo">x</strong>', tables).html, '<strong data-price-from="ride+combo">US$70</strong>');
+  assert.deepEqual(fillPriceFrom('<b data-price-from="ride+nope">x</b>', tables).unknown, ['ride+nope']);
+});
+
+test('combo and vehicle tables are copied for the booking form of other pages', () => {
+  assert.equal(formTablesHtml(COMBO_FIXTURE).length, 3);
+});
+
+test('a data-price-plain label shows only the price charged, without the crossed-out regular price', () => {
+  const tables = parsePriceTables(COMBO_FIXTURE);
+  assert.equal(fillPriceFrom('<b data-price-from="ride">x</b>', tables).html, '<s class="price-was">US$65</s> <b data-price-from="ride">US$60</b>');
+  assert.equal(fillPriceFrom('<b data-price-from="ride" data-price-plain>x</b>', tables).html, '<b data-price-from="ride" data-price-plain>US$60</b>');
+});

@@ -2450,6 +2450,20 @@ html:not(.js) .faq__icon {
   cursor: pointer;
 }
 
+.field__hint {
+  margin-top: 0.375rem;
+  padding-inline: 1.25rem;
+  color: var(--color-muted-fg);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+/* "Book by email" while the booking is being sent (booking.js ignores clicks meanwhile). */
+[data-booking-email][aria-disabled="true"] {
+  opacity: 0.65;
+  cursor: progress;
+}
+
 .field__error {
   margin-top: 0.375rem;
   padding-inline: 1.25rem;
@@ -2601,7 +2615,7 @@ html:not(.js) .faq__icon {
   gap: 0.2rem;
 }
 
-/* Boats only: subject to availability, confirm before paying. Same sun accent as .boat-availability, on dark. */
+/* Boats and combos only: subject to availability, confirm before paying. Same sun accent as .boat-availability, on dark. */
 .estimate__notice {
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
@@ -2772,6 +2786,28 @@ html:not(.js) .faq__icon {
 
 .contact__media img[hidden] {
   display: none;
+}
+
+/* A Can-Am route's photo (a small crop of the client's route graphic): whole and sharp in the middle, on a blurred
+   copy of itself that fills the box, so it is never blown up. booking.js shows or hides the frame like a photo. */
+.contact__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.contact__frame img {
+  position: relative;
+  object-fit: contain;
+}
+
+.contact__frame .contact__frame-bg {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  filter: blur(24px) saturate(1.15);
+  transform: scale(1.15);
 }
 
 @keyframes booking-photo-in {
@@ -3088,6 +3124,244 @@ html:not(.js) .faq__icon {
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
+}
+
+/* ============ Combos (src/partials/combos.html) ============ */
+.combo-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.combo-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 0.75rem 0.75rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+/* The two activities side by side with a "+" between them (decorative: the title names both). */
+.combo-card__photos {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-inner);
+}
+
+.combo-card__photos img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+}
+
+.combo-card__photos::after {
+  content: "+";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-sun);
+  color: var(--color-fg);
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1;
+  transform: translate(-50%, -50%);
+}
+
+.combo-card__title,
+.combo-card__desc,
+.combo-card .includes,
+.combo-card__prices {
+  padding-inline: 0.5rem;
+}
+
+.combo-card__title {
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+  text-wrap: balance;
+}
+
+.combo-card__desc {
+  color: var(--color-muted-fg);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+/* One entry per activity: its name, then its price below it (names and prices rarely fit on one line). The list
+   sits at the bottom of the card, so the buttons of a row line up whatever the length of the text above. */
+.combo-card__prices {
+  display: grid;
+  gap: 0.625rem;
+  margin-top: auto;
+  font-size: 0.9375rem;
+  line-height: 1.25;
+}
+
+.combo-card__prices > li {
+  display: grid;
+  padding-top: 0.625rem;
+  border-top: 1px solid var(--color-tag);
+}
+
+.combo-card__tour {
+  font-weight: 600;
+}
+
+.combo-card__unit {
+  color: var(--color-muted-fg);
+  font-size: 0.8125rem;
+}
+
+/* The Can-Am by its hours: duration on the left, price on the right. */
+.combo-card__rates {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+
+.combo-card__rates li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.combo-card__prices strong {
+  font-size: 1.125rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.combo-card .btn {
+  margin-inline: 0.5rem;
+}
+
+.combos__extra,
+.combos__routes {
+  margin-top: 3rem;
+}
+
+.combos__extra {
+  display: grid;
+  gap: 1rem;
+  max-width: 32rem;
+}
+
+.combos__subtitle {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.combos__note,
+.combos__lead {
+  color: var(--color-muted-fg);
+  line-height: 1.4;
+}
+
+.combos__lead {
+  max-width: 40rem;
+  margin-top: 0.5rem;
+}
+
+.route-grid {
+  display: grid;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.route-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--color-card);
+}
+
+/* Crops of the client's route graphics: small files, shown at card size only. */
+.route-card__photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.route-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.25rem;
+}
+
+.route-card__title {
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-tight);
+}
+
+.route-card__time {
+  margin-top: -0.5rem;
+  color: var(--color-muted-fg);
+  font-weight: 600;
+}
+
+.route-card__stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.route-card__stops li {
+  padding: 0.25rem 0.625rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-tag);
+  font-size: 0.875rem;
+}
+
+/* The price table closes every card at the same height. */
+.route-card .prices {
+  margin-top: auto;
+}
+
+@media (min-width: 768px) {
+  .combo-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* Five routes: three in the first row, two centered in the second (six half-width tracks, two per card). */
+  .route-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .route-card {
+    grid-column: span 2;
+  }
+
+  .route-card:nth-child(4) {
+    grid-column: 2 / span 2;
+  }
+}
+
+@media (min-width: 1024px) {
+  .combo-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* ============ Cruise ports block (home page → port pages) ============ */

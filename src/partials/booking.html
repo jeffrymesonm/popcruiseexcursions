@@ -17,6 +17,7 @@
                 <option value="buggy" data-i18n="tours.buggy.title">Buggies y ATV</option>
                 <option value="beach" data-i18n="tours.beach.title">Beach Day en Playa Dorada</option>
                 <option value="catamaran" data-i18n="tours.catamaran.title">Catamarán o yate privado</option>
+                <option value="combo" data-i18n="combos.option">Combos (dos actividades)</option>
               </select>
             </div>
 
@@ -33,7 +34,20 @@
               </select>
             </div>
 
-            <!-- Shown only for "Buggies y ATV": which vehicle (a row of the data-prices="buggy" table, same values and order).
+            <!-- Shown only for "Combos": which combo (src/partials/combos.html). data-combo-base says what it is priced on:
+                 "buggy" = a vehicle of the Vehicle field, "canam" = a route of the Can-Am route field, else the id of the
+                 per-person table it is built on ("horse"). Same values and order as the combo cards. -->
+            <div class="field" data-combo-field hidden>
+              <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
+              <select class="field__input field__input--select" id="booking-combo" name="combo">
+                <option value="city-buggy" data-combo-base="buggy" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="canam-beach" data-combo-base="canam" data-i18n="combos.canam-beach.title">Can-Am + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
+                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
+              </select>
+            </div>
+
+            <!-- Shown for "Buggies y ATV" and for the combo built on it (City Tour + Buggy): which vehicle (a row of the data-prices="buggy" table, same values and order).
                  The form books ceil(people / seats) vehicles of that kind. -->
             <div class="field" data-vehicle-field hidden>
               <label class="field__label" for="booking-vehicle" data-i18n="booking.vehicle">Vehículo</label>
@@ -44,6 +58,28 @@
                 <option value="buggy-family" data-i18n="tours.buggy.buggy-family">Buggy familiar</option>
               </select>
             </div>
+
+            <!-- Shown only for a combo whose data-combo-base is "canam": the Can-Am route, the vehicle row of the table named
+                 in its data-table (one table per route in src/partials/combos.html). The form books ceil(people / seats)
+                 Can-Am. -->
+            <div class="field" data-combo-vehicle-field hidden>
+              <label class="field__label" for="booking-combo-vehicle" data-i18n="booking.comboVehicle">Ruta en Can-Am</label>
+              <select class="field__input field__input--select" id="booking-combo-vehicle" name="comboVehicle">
+                <option value="route-a" data-table="canam-a" data-i18n="combos.route-a.option">Can-Am · Ruta A (2 h)</option>
+                <option value="route-b" data-table="canam-b" data-i18n="combos.route-b.option">Can-Am · Ruta B (2 h)</option>
+                <option value="route-c" data-table="canam-c" data-i18n="combos.route-c.option">Can-Am · Ruta C (3 h)</option>
+                <option value="route-d" data-table="canam-d" data-i18n="combos.route-d.option">Can-Am · Ruta D (4 h)</option>
+                <option value="route-e" data-table="canam-e" data-i18n="combos.route-e.option">Can-Am · Ruta E · Jamao (4 h)</option>
+              </select>
+            </div>
+
+            <!-- Shown only when the chosen vehicle's table has a per-vehicle extra (Route E: the waterfall). Off by default;
+                 its price stays in that table. -->
+            <label class="switch" data-waterfall-field hidden>
+              <input class="switch__input" type="checkbox" name="waterfall">
+              <span class="switch__track" aria-hidden="true"><span class="switch__thumb"></span></span>
+              <span class="switch__label" data-i18n="booking.waterfall">Agregar la cascada (solo Ruta E)</span>
+            </label>
 
             <!-- Shown only for tours whose price table has a zipline column. Off by default (client's choice). -->
             <label class="switch" data-zipline-field>
@@ -100,6 +136,8 @@
                      visitor confirms on WhatsApp or by email before paying the deposit. Inside the live region so it is
                      announced when it appears. -->
                 <p class="estimate__notice" data-boat-notice data-i18n="booking.boatNotice" hidden>Sujeto a disponibilidad: envíanos tu reserva por WhatsApp o por correo y te confirmamos si el barco está libre en tu fecha antes de que pagues el depósito.</p>
+                <!-- The same for "Combos": both activities must be free on the date, so they are confirmed before paying. -->
+                <p class="estimate__notice" data-combo-notice data-i18n="booking.comboNotice" hidden>Sujeto a disponibilidad: envíanos tu reserva por WhatsApp o por correo y te confirmamos las dos actividades en tu fecha antes de que pagues el depósito.</p>
               </div>
               <!-- Pay online: booking.js shows this block and fills the two amounts; paypal-checkout.js renders PayPal's
                    own button in [data-paypal-button], charges the chosen amount (deposit or full price) and, once the
@@ -109,7 +147,7 @@
                      To test with the sandbox ID, empty data-formspree-endpoint or mock it:
                      tools/test/paypal-checkout.test.mjs fails if Formspree is set with the sandbox ID.
                    - data-formspree-endpoint: https://formspree.io/f/<form id> of the form that emails
-                     popcruiseexcursions@gmail.com. -->
+                     popcruiseexcursions@gmail.com. "Book by email" sends through the same form. -->
               <div class="estimate__pay" data-paypal data-paypal-client-id="BAA3_hAuFKz1WLXkOsfir17jTVtriMKlp4U9GM4uQ-QhSAYZBRxxplEnQAGLF2SFW2aJqYzp2-8eNAZFkE" data-formspree-endpoint="https://formspree.io/f/xzerjbpg" hidden>
                 <fieldset class="estimate__pay-choice">
                   <legend class="estimate__label" data-i18n="booking.pay.title">Pagar con PayPal</legend>
@@ -137,15 +175,25 @@
                 <a href="https://wa.me/18296277733" target="_blank" rel="noopener">WhatsApp +1 (829) 627-7733</a> ·
                 <a href="mailto:popcruiseexcursions@gmail.com">popcruiseexcursions@gmail.com</a></p>
             </noscript>
-            <!-- Two ways to send the same booking: WhatsApp (submit, also Enter) or email (data-booking-email holds
-                 the address booking.js writes to; keep it equal to the other mailto: links in src/). -->
+            <!-- Two ways to send the same booking: WhatsApp (submit, also Enter) or email. "Book by email" first shows the
+                 email field below, then sends the booking to the team through Formspree (data-formspree-endpoint above),
+                 with the visitor's address as reply-to: their email app never opens. data-booking-email is the team's
+                 address, for the one case Formspree cannot be used (its script did not load): then the email app opens.
+                 Keep it equal to the other mailto: links in src/. -->
             <button class="btn btn--whatsapp btn--block" type="submit">
               <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
               <span data-i18n="booking.submit">Reservar por WhatsApp</span>
             </button>
+            <div class="field" data-email-step hidden>
+              <label class="field__label" for="booking-email" data-i18n="booking.emailField">Tu correo</label>
+              <input class="field__input" id="booking-email" name="email" type="email" inputmode="email" autocomplete="email" maxlength="120"
+                placeholder="nombre@ejemplo.com" data-i18n-placeholder="booking.emailPlaceholder" aria-describedby="booking-email-hint booking-email-error">
+              <p class="field__hint" id="booking-email-hint" data-i18n="booking.emailHint">Te respondemos a este correo para confirmar tu reserva.</p>
+              <p class="field__error" id="booking-email-error" data-error-for="email" hidden></p>
+            </div>
             <button class="btn btn--primary btn--block" type="button" data-booking-email="popcruiseexcursions@gmail.com">
               <svg aria-hidden="true"><use href="#icon-mail"/></svg>
-              <span data-i18n="booking.submitEmail">Reservar por correo</span>
+              <span data-email-label data-i18n="booking.submitEmail">Reservar por correo</span>
             </button>
             <!-- Live region: always in the page (never hidden, only emptied) so screen readers announce its updates. -->
             <p class="form__status" role="status" aria-live="polite" data-form-status></p>
@@ -156,7 +204,8 @@
           <p class="contact__email"><span data-i18n="booking.email">¿Más información o alguna pregunta? Escríbenos a</span> <a href="mailto:popcruiseexcursions@gmail.com">popcruiseexcursions@gmail.com</a></p>
         </div>
         <!-- Photo of what is being booked (booking.js): the one whose data-booking-photo is "tour:boat" or
-             "tour:vehicle", else "tour", else "default" (also the photo without JS). Hidden photos are lazy, so
+             "tour:vehicle", else "tour", else "default" (also the photo without JS). For a combo: "table:vehicle" of its
+             base ("buggy:atv"), else that table ("horse", or "canam-e": a frame holding the route photo), else "default". Hidden photos are lazy, so
              only the one shown downloads. Same files and alt keys as the tour cards and the boat picker. -->
         <div class="contact__media" data-reveal style="--delay: 120ms">
           <img data-booking-photo="default" src="assets/img/contact.webp" alt="Palmeras altas bajo un cielo azul" data-i18n-alt="booking.alt" width="1400" height="934" loading="lazy" decoding="async">
@@ -168,6 +217,29 @@
           <img data-booking-photo="buggy:buggy" src="assets/img/tour-buggy.webp" alt="Buggy rojo de dos plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt2" width="1280" height="852" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="buggy:buggy-family" src="assets/img/tour-buggy-family.webp" alt="Buggy familiar rojo de cuatro plazas en una playa de arena gris" data-i18n-alt="tours.buggy.alt5" width="1280" height="853" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="beach" src="assets/img/tour-beach.webp" alt="Tumbonas blancas y sombrillas verdes frente al mar en Playa Dorada" data-i18n-alt="tours.beach.alt" width="1030" height="786" loading="lazy" decoding="async" hidden>
+          <!-- Combos: City Tour + Buggy shows the chosen vehicle and a horseback combo the horses. A Can-Am route shows its card's photo, a crop too small for this
+               box: sharp and whole in the middle of a frame, on a blurred copy of itself (decorative, alt="") that fills
+               the box. Same files, sizes and alt keys as src/partials/combos.html. -->
+          <div class="contact__frame" data-booking-photo="canam-a" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-a.webp" alt="" width="294" height="170" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-a.webp" alt="Can-Am y guía a la orilla del agua, junto a la Represa Madre Vieja" data-i18n-alt="combos.route-a.alt" width="294" height="170" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-b" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-b.webp" alt="" width="460" height="220" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-b.webp" alt="Can-Am azul con dos personas junto al Río Los Ciruelos" data-i18n-alt="combos.route-b.alt" width="460" height="220" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-c" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-c.webp" alt="" width="324" height="230" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-c.webp" alt="Visitante junto al agua verde del Río Martinico, entre árboles" data-i18n-alt="combos.route-c.alt" width="324" height="230" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-d" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-d.webp" alt="" width="330" height="212" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-d.webp" alt="Can-Am azul con las luces encendidas entre las palmeras de Playa Bergantín" data-i18n-alt="combos.route-d.alt" width="330" height="212" loading="lazy" decoding="async">
+          </div>
+          <div class="contact__frame" data-booking-photo="canam-e" hidden>
+            <img class="contact__frame-bg" src="assets/img/combo-route-e.webp" alt="" width="318" height="280" loading="lazy" decoding="async">
+            <img src="assets/img/combo-route-e.webp" alt="La cascada de Jamao cayendo a una poza turquesa, extra opcional de la Ruta E" data-i18n-alt="combos.route-e.alt" width="318" height="280" loading="lazy" decoding="async">
+          </div>
           <img data-booking-photo="catamaran:viking" src="assets/img/boat-viking.webp" alt="Yate Viking blanco anclado en aguas turquesa" data-i18n-alt="boats.viking.alt" width="1000" height="750" loading="lazy" decoding="async" style="--focus: 62% 50%" hidden>
           <img data-booking-photo="catamaran:yacht-jacuzzi" src="assets/img/boat-yacht-jacuzzi.webp" alt="Yate de casco azul anclado frente a la costa" data-i18n-alt="boats.yacht-jacuzzi.alt" width="722" height="1000" loading="lazy" decoding="async" hidden>
           <img data-booking-photo="catamaran:fp43" src="assets/img/boat-fp43.webp" alt="Catamarán blanco navegando frente a la costa de Puerto Plata, visto desde el aire" data-i18n-alt="boats.fp43.alt" width="720" height="960" loading="lazy" decoding="async" hidden>

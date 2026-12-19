@@ -135,8 +135,8 @@ function memoryStorage(items = new Map()) {
 /**
  * Runs assets/js/paypal-checkout.js against stubs of the page, booking.js (SiteBooking), PayPal's SDK and fetch,
  * so the checkout wiring can be driven step by step: the form coming into view, PayPal's callbacks, Formspree.
- * @param {{blockHidden?: boolean, fetch?: function(): Promise, storage?: object}} [options] - Pay block hidden at
- *   start; fetch result; sessionStorage stand-in (memoryStorage()).
+ * @param {{blockHidden?: boolean, fetch?: function(): Promise, storage?: object, withoutSender?: boolean}} [options] -
+ *   Pay block hidden at start; fetch result; sessionStorage stand-in (memoryStorage()); formspree.js missing.
  * @returns {object} { log, state (mutable booking), block, slot, storage, listeners, intersect(), mutate(),
  *   loadSdk(), actions() }.
  */
@@ -186,6 +186,7 @@ function loadCheckout(options = {}) {
     IntersectionObserver: class { constructor(callback) { observers.intersection = callback; } observe() {} disconnect() {} }
   });
   context.window = context;
+  if (!options.withoutSender) vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/formspree.js'), 'utf8'), context);
   vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/paypal-checkout.js'), 'utf8'), context);
   const checkout = {
     log, state, block, slot, storage, listeners,
@@ -395,6 +396,10 @@ test('closing PayPal is not shown as an error', async () => {
   buttons.onCancel({ orderID: orderId });
   assert.equal(checkout.log.statuses.at(-1), 'booking.pay.cancelled');
   assert.equal(checkout.log.tones.at(-1), 'info');
+});
+
+test('without the Formspree sender the pay block never shows: a payment could not be reported to the team', () => {
+  assert.equal(loadCheckout({ withoutSender: true }).log.enabled, 0);
 });
 
 test('the checkout tells booking.js it is there, so the pay block never shows without it', () => {

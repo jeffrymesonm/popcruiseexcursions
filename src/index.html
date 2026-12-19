@@ -16,14 +16,19 @@
   Prices live ONLY in the .prices tables of this page: the per-person ones below and the boat ones in
   src/partials/boats.html (card 06, included below and on the catamaran page). The build (tools/lib/prices.mjs),
   prices.js and booking.js read them from there.
-  Four kinds of table: per person (default), data-pricing="charter" (one per boat in the
+  Five kinds of table: per person (default), data-pricing="charter" (one per boat in the
   "catamaran or yacht" card: a flat price for the whole boat up to the "flat" row's data-max, plus
   a price per extra person; the extra row has no data-max, so there is no group limit),
   data-pricing="transfer" (the boats' optional round-trip transport, one price per group range: an
   add-on, never a "from" price) and data-pricing="vehicle" (Buggies & ATVs, card 04: priced per vehicle,
   turned around: one row per vehicle with data-option = its id and data-seats = people it carries, one
   column per range of vehicles booked, th data-min / data-max, no data-max = no limit; the form books
-  ceil(people / seats) vehicles of the chosen kind; never part of the per-person "all" price).
+  ceil(people / seats) vehicles of the chosen kind; never part of the per-person "all" price; a row with
+  data-charge="extra" and no data-seats is not a vehicle but an optional add-on charged per vehicle, like the
+  Can-Am waterfall) and data-pricing="combo" (the combos' extra per person, one price per group range like a
+  per-person table: an add-on to the combo's base, never part of "all").
+  A "from" label may name parts joined by "+" (data-price-from="horse+combo"): it shows the sum of their lowest
+  prices, never crossed out.
   Boat tables are data-prices="boat-<id>", grouped by data-tour="catamaran", with the booking
   deposit in data-deposit (USD; keep it equal to the amount in that boat's note).
   Per-person tours are booked with a share of the total: data-deposit-percent on their table (keep it
@@ -556,6 +561,8 @@
       </div>
     </section>
 
+{{include:combos.html}}
+
     <!-- ============ Why us ============
          The ship photo is the Amber Cove hero, so it lists that hero's variants. Its 4:5 card is one column
          below 768 px (100vw), one of two up to 1023 px (47vw) and at most 360 px wide from 1024 px. -->
@@ -790,7 +797,7 @@
               </h3>
               <div class="faq__panel" id="faq-a11" role="region" aria-labelledby="faq-q11">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones también puedes pagar el total por adelantado.</p>
+                  <p class="faq__answer" data-i18n="faq.11.a">Reservas con un depósito por PayPal, Zelle o Cash App: el 50% del total en las excursiones y los combos, y un monto fijo en los catamaranes y yates (está en la ficha de cada barco). El resto lo pagas en persona el día de la excursión. En las excursiones también puedes pagar el total por adelantado. Los combos y los barcos se confirman primero: pagas el depósito cuando te confirmamos la disponibilidad.</p>
                 </div>
               </div>
             </div>
@@ -806,7 +813,8 @@
 {{include:footer.html}}
 
   <!-- Order matters: translations before i18n; i18n before the modules that read its strings;
-       whatsapp before booking (booking uses SiteWhatsApp); prices before booking (booking uses SitePrices). -->
+       whatsapp before booking (booking uses SiteWhatsApp); prices before booking (booking uses SitePrices);
+       formspree before booking and paypal-checkout (both send through SiteFormspree). -->
   <script src="assets/js/translations.js" defer></script>
   <script src="assets/js/translations-fr.js" defer data-lang-script="fr"></script>
   <script src="assets/js/translations-it.js" defer data-lang-script="it"></script>
@@ -822,6 +830,7 @@
   <script src="assets/js/reveal.js" defer></script>
   <script src="assets/js/whatsapp.js" defer></script>
   <script src="assets/js/prices.js" defer></script>
+  <script src="assets/js/formspree.js" defer></script>
   <script src="assets/js/booking.js" defer></script>
   <script src="assets/js/paypal-checkout.js" defer></script>
   <script src="assets/js/footer-year.js" defer></script>

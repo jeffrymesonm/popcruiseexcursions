@@ -14,8 +14,12 @@
  *   (tr data-option = its id, data-seats = people per vehicle, its name in the first data-i18n of
  *   the row's <th>) and each priced column is a range of vehicles booked (th data-min / data-max in
  *   the header; no data-max = no limit). Their prices are per vehicle: they count for their own
- *   scope, never for "all";
- * - the scope "all" means every per-person tour (charters, transfers and vehicles excluded);
+ *   scope, never for "all". A vehicle-table row with data-charge="extra" (and data-option, no data-seats) is not
+ *   a vehicle: it is an optional add-on charged per vehicle (the Can-Am waterfall), never a "from" price;
+ * - data-pricing="combo" tables (the combos' extra per person, one price per group size, like a per-person
+ *   table) are add-ons too: they count for their own scope, never for "all";
+ * - the scope "all" means every per-person tour (charters, transfers, vehicles and combos excluded);
+ * - a scope "a+b" (e.g. "horse+combo") is the sum of the lowest prices of its parts, never shown crossed out;
  * - a cell on offer puts its regular price first, crossed out: <td><s>US$140</s> US$120</td>. The price
  *   charged is the one outside the <s> (that is what "from" prices, offers and the booking form use); the
  *   <s> amount only goes on screen, before the "from" label of a scope whose lowest price is on offer.
@@ -34,15 +38,18 @@
  *   or on a tag nested in it), null when it has none. On vehicle rows it names the vehicle; on other rows
  *   it is the row label ("price.g1" on per-person rows, "price.to" on "1 to 15" charter rows).
  * @typedef {{min: number|null, max: number|null}} PriceColumn - Range of vehicles a price column covers.
- * @typedef {{id: string, tour: string|null, pricing: 'person'|'charter'|'transfer'|'vehicle', deposit: number|null,
+ * @typedef {{option: string|null, nameKey: string|null, price: number|null}} VehicleExtra - An optional add-on
+ *   charged per vehicle: a vehicle-table row with data-charge="extra" (its data-option, the first data-i18n key of
+ *   its <th>, its price).
+ * @typedef {{id: string, tour: string|null, pricing: 'person'|'charter'|'transfer'|'vehicle'|'combo', deposit: number|null,
  *   depositPercent: number|null, options: string[], optionKeys: Array<string|null>, columns: PriceColumn[],
- *   rows: PriceRow[]}} PriceTable
+ *   extras: VehicleExtra[], rows: PriceRow[]}} PriceTable
  *   options / optionKeys are the price columns (th data-option) of every table except vehicle ones, where
- *   they are the rows (one per vehicle). columns is only filled for vehicle tables.
+ *   they are the vehicle rows (extra rows left out). columns and extras are only filled for vehicle tables.
  */
 
 /** data-pricing values other than the default per-person model. */
-const PRICING_MODELS = ['charter', 'transfer', 'vehicle'];
+const PRICING_MODELS = ['charter', 'transfer', 'vehicle', 'combo'];
 
 /** Models of the boats card (booked through the boat field of the form, never copied to other pages). */
 const BOAT_MODELS = ['charter', 'transfer'];
@@ -130,7 +137,9 @@ export function parsePriceTables(html) {
       was: [...rowHtml.matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/g)].map((match) => parseWas(match[1]))
     }));
     // Vehicle tables are turned around: their options are the rows and their header cells are vehicle counts.
+    // Their data-charge="extra" rows are per-vehicle add-ons, not vehicles.
     const isVehicle = pricing === 'vehicle';
+    const vehicles = rows.filter((row) => row.charge !== 'extra');
     const optionCells = [...head.matchAll(/<th\b([^>]*\sdata-option="[^"]+"[^>]*)>/g)].map((match) => match[1]);
     const columnCells = [...head.matchAll(/<th\b([^>]*\sdata-min="[^"]+"[^>]*)>/g)].map((match) => match[1]);
     return {
@@ -139,10 +148,13 @@ export function parsePriceTables(html) {
       pricing,
       deposit: Number.isFinite(deposit) && deposit > 0 ? deposit : null,
       depositPercent: Number.isFinite(depositPercent) && depositPercent > 0 ? depositPercent : null,
-      options: isVehicle ? rows.map((row) => row.option) : optionCells.map((cellAttrs) => attribute(cellAttrs, 'data-option')),
-      optionKeys: isVehicle ? rows.map((row) => row.nameKey) : optionCells.map((cellAttrs) => attribute(cellAttrs, 'data-i18n')),
+      options: isVehicle ? vehicles.map((row) => row.option) : optionCells.map((cellAttrs) => attribute(cellAttrs, 'data-option')),
+      optionKeys: isVehicle ? vehicles.map((row) => row.nameKey) : optionCells.map((cellAttrs) => attribute(cellAttrs, 'data-i18n')),
       columns: isVehicle
         ? columnCells.map((cellAttrs) => ({ min: wholeNumber(cellAttrs, 'data-min'), max: wholeNumber(cellAttrs, 'data-max') }))
+        : [],
+      extras: isVehicle
+        ? rows.filter((row) => row.charge === 'extra').map((row) => ({ option: row.option, nameKey: row.nameKey, price: row.cells[0] }))
         : [],
       rows
     };
@@ -150,11 +162,11 @@ export function parsePriceTables(html) {
 }
 
 /**
- * Markup of every per-person and vehicle price table of a page (neither charter nor transfer), exactly
+ * Markup of every per-person, vehicle and combo price table of a page (neither charter nor transfer), exactly
  * as written. The build copies them, hidden, into pages that have the booking form but not the tour
  * cards (the catamaran page, which already has the boat tables), so the form can price every tour there too.
  * @param {string} html - Page or template markup.
- * @returns {string[]} One "<table …>…</table>" string per per-person or vehicle table, in document order.
+ * @returns {string[]} One "<table …>…</table>" string per per-person, vehicle or combo table, in document order.
  */
 export function formTablesHtml(html) {
   return [...html.matchAll(TABLE)]
@@ -200,24 +212,30 @@ function scopePrices(tables, scope) {
 }
 
 /**
- * Lowest bookable price of a scope (the "from" price).
+ * Lowest bookable price of a scope (the "from" price). A scope "a+b" adds the lowest prices of its parts (a
+ * horseback combo: the cheapest ride plus the lowest extra per person).
  * @param {PriceTable[]} tables - Parsed tables.
- * @param {string} scope - Table id, data-tour group or "all".
- * @returns {number|null} USD, or null when the scope has no price.
+ * @param {string} scope - Table id, data-tour group, "all", or parts joined by "+".
+ * @returns {number|null} USD, or null when the scope (or any of its parts) has no price.
  */
 export function minPrice(tables, scope) {
+  if (scope.includes('+')) {
+    const parts = scope.split('+').map((part) => minPrice(tables, part));
+    return parts.includes(null) ? null : parts.reduce((sum, amount) => sum + amount, 0);
+  }
   const prices = scopePrices(tables, scope);
   return prices.length ? Math.min(...prices) : null;
 }
 
 /**
  * Regular price of the lowest bookable price of a scope, when that price is on offer: the crossed-out
- * amount shown before its "from" label.
+ * amount shown before its "from" label. An "a+b" scope never has one (the combos show no offer).
  * @param {PriceTable[]} tables - Parsed tables.
- * @param {string} scope - Table id, data-tour group or "all".
+ * @param {string} scope - Table id, data-tour group, "all", or parts joined by "+".
  * @returns {number|null} USD, or null when the "from" price is not on offer (or the scope has no price).
  */
 export function minWasPrice(tables, scope) {
+  if (scope.includes('+')) return null;
   const low = minPrice(tables, scope);
   const offers = scopeCells(tables, scope)
     .filter((cell) => cell.price === low && cell.was !== null && cell.was > cell.price)
@@ -263,7 +281,7 @@ export function priceCount(tables, scope) {
  * Pricing model of a scope (what one of its prices buys: a person, a whole boat, a vehicle).
  * @param {PriceTable[]} tables - Parsed tables.
  * @param {string} scope - Table id, data-tour group or "all".
- * @returns {'person'|'charter'|'vehicle'|null} The model its bookable tables share, or null when the
+ * @returns {'person'|'charter'|'vehicle'|'combo'|null} The model its bookable tables share, or null when the
  *   scope has no table or mixes models.
  */
 export function scopePricing(tables, scope) {
@@ -284,7 +302,8 @@ export function formatUsd(amount) {
 /**
  * Writes the "from" price of every [data-price-from] element into the markup, so the static HTML
  * shows the right price without JavaScript. When that price is on offer, its regular price goes right
- * before the element, crossed out: <s class="price-was">US$55</s> <strong data-price-from…>US$50</strong>.
+ * before the element, crossed out: <s class="price-was">US$55</s> <strong data-price-from…>US$50</strong>,
+ * unless the element carries data-price-plain (the combo cards show no offer).
  * @param {string} html - Page markup.
  * @param {PriceTable[]} tables - Parsed tables (from src/index.html).
  * @returns {{html: string, unknown: string[]}} Filled markup, and the scopes without a price (sorted, unique).
@@ -298,7 +317,7 @@ export function fillPriceFrom(html, tables) {
       return match;
     }
     const filled = `<${tag}${attrs}>${formatUsd(amount)}${closing}`;
-    const was = minWasPrice(tables, scope);
+    const was = /\sdata-price-plain\b/.test(attrs) ? null : minWasPrice(tables, scope);
     return was === null ? filled : `<s class="price-was">${formatUsd(was)}</s> ${filled}`;
   });
   return { html: output, unknown: [...unknown].sort() };
