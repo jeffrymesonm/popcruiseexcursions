@@ -1613,34 +1613,6 @@ button {
   font-size: 0.875rem;
 }
 
-/* Prices by duration (Can-Am card), read from the tables of the routes: looks like a .prices table. */
-.rates {
-  padding: 0.6rem 1rem 0;
-  border-radius: var(--radius-inner);
-  background: var(--color-bg);
-  font-size: 0.9375rem;
-  line-height: 1.25;
-}
-
-.rates__unit {
-  padding-bottom: 0.45rem;
-  color: var(--color-muted-fg);
-  font-size: 0.8125rem;
-}
-
-.rates li {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.75rem;
-  padding-block: 0.65rem;
-  border-top: 1px solid var(--color-tag);
-}
-
-.rates strong {
-  font-variant-numeric: tabular-nums;
-}
-
 /* Where a tour leaves from (boats: Sosúa beach), with a map pin. */
 .tour-card__place {
   display: flex;
@@ -1661,7 +1633,7 @@ button {
 }
 
 /* Boats card notices: the price is for the whole private boat, not per person (other operators sell seats),
-   and boats and combos are subject to availability (check on WhatsApp or by email before paying). */
+   and boats are subject to availability (check on WhatsApp or by email before paying). */
 .boat-private,
 .availability {
   margin-top: 0.75rem;
@@ -1674,7 +1646,7 @@ button {
   line-height: 1.4;
 }
 
-/* Boats card: optional round-trip transport (port ↔ Sosúa), one table for every boat. */
+/* Boats and Can-Am cards: optional round-trip transport, one table for every boat or route. */
 .boat-transfer {
   margin-top: 1.5rem;
   padding-top: 1.25rem;
@@ -1884,7 +1856,7 @@ button {
 }
 
 /*
- * ============ Boats (tour card 07: boat picker + one panel per boat) ============
+ * ============ Boats (tour card 07: boat picker + one panel per boat) and Can-Am (card 06: the same, per route) ============
  * boat-tabs.js shows one .boat-panel and one .boat-photo at a time ([hidden] on the rest).
  * Phones and tablets: the tabs are a strip that scrolls sideways. Desktop: a 3 × 2 grid.
  * Without JS (no .js class on <html>) the tabs are hidden and every panel is listed.
@@ -2090,20 +2062,55 @@ html:not(.js) .boat-photo__name {
   line-height: 1.2;
 }
 
+/* Can-Am route: the client's whole graphic (map, stops, photos), never cropped; the link opens it full size. */
+.route-map {
+  display: block;
+  color: var(--color-fg);
+}
+
+.route-map__photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius-inner);
+}
+
+.route-map__label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding-top: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.route-map__label svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.4;
+}
+
 /*
- * Tablet and up: this card is taller than the others (six boats), so the photo keeps a square
+ * Tablet and up: these cards are taller than the others (six boats, five routes), so the photo keeps a square
  * frame that follows the panel while it scrolls (with its thumbnails), instead of stretching to the
  * card's full height and showing only a slice of the boat (and its name far below the tabs).
  */
 @media (min-width: 768px) {
-  .tour-card--boats .tour-card__visual {
+  .tour-card--boats .tour-card__visual,
+  .tour-card--routes .tour-card__visual {
     position: sticky;
     top: 1.5rem;
     align-self: start;
     order: 0;
   }
 
-  .tour-card--boats .tour-card__media {
+  .tour-card--boats .tour-card__media,
+  .tour-card--routes .tour-card__media {
+    flex: none;
     aspect-ratio: 1 / 1;
   }
 }
@@ -2645,7 +2652,7 @@ html:not(.js) .faq__icon {
   gap: 0.2rem;
 }
 
-/* Boats and combos only: subject to availability, confirm before paying. Same sun accent as .availability, on dark. */
+/* Boats and Can-Am tours only: subject to availability, confirm before paying. Same sun accent as .availability, on dark. */
 .estimate__notice {
   margin-top: 0.5rem;
   padding: 0.5rem 0.75rem;
@@ -3253,23 +3260,13 @@ html:not(.js) .faq__icon {
   letter-spacing: var(--tracking-tight);
 }
 
-.combos__availability {
-  width: fit-content;
-  max-width: 46rem;
-  margin: 0 auto 1.5rem;
-}
-
-/* Under the button of a combo or a Can-Am route. */
-.combo-card__note,
-.route-card__note {
+/* Under the button of a combo. */
+.combo-card__note {
+  padding-inline: 0.5rem;
   color: var(--color-muted-fg);
   font-size: 0.8125rem;
   line-height: 1.35;
   text-align: center;
-}
-
-.combo-card__note {
-  padding-inline: 0.5rem;
 }
 
 .combos__note {
@@ -3277,108 +3274,9 @@ html:not(.js) .faq__icon {
   line-height: 1.4;
 }
 
-/* ============ Can-Am routes (src/partials/canam.html) ============ */
-.route-grid {
-  display: grid;
-  gap: 1rem;
-}
-
-.route-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: var(--radius);
-  background: var(--color-card);
-}
-
-/* The client's whole graphic of the route (map, stops, photos): never cropped; the link opens it full size. */
-.route-card__photo {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 16 / 9;
-}
-
-.route-card__zoom {
-  display: block;
-  color: var(--color-fg);
-}
-
-.route-card__zoom-label {
-  display: flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.75rem 1.25rem 0;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.route-card__zoom-label svg {
-  flex: none;
-  width: 1rem;
-  height: 1rem;
-  stroke-width: 2.4;
-}
-
-.route-card__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 0.75rem;
-  padding: 1.25rem;
-}
-
-.route-card__title {
-  margin: 0;
-  font-size: 1.375rem;
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--tracking-tight);
-}
-
-.route-card__time {
-  margin-top: -0.5rem;
-  color: var(--color-muted-fg);
-  font-weight: 600;
-}
-
-.route-card__stops {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.375rem;
-}
-
-.route-card__stops li {
-  padding: 0.25rem 0.625rem;
-  border-radius: var(--radius-pill);
-  background: var(--color-tag);
-  font-size: 0.875rem;
-}
-
-/* The price table closes every card at the same height. */
-.route-card .prices {
-  margin-top: auto;
-}
-
 @media (min-width: 768px) {
   .combo-grid {
     grid-template-columns: 1fr 1fr;
-  }
-
-  /* Two per row, wide enough to read the maps; the fifth centered (four tracks, two per card). */
-  .route-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-
-  .route-card {
-    grid-column: span 2;
-  }
-
-  .route-card:nth-child(5) {
-    grid-column: 2 / span 2;
   }
 }
 

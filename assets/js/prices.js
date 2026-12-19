@@ -13,8 +13,10 @@
  * Boat tables are named data-prices="boat-<id>" and grouped with data-tour="catamaran"; their
  * data-deposit attribute is the deposit (USD) that books the boat. Per-person tables carry
  * data-deposit-percent instead: the share of the group's total that books the tour.
- * The boats' optional round-trip transport is one more table, data-pricing="transfer" (one price for
- * the whole group per size range): an add-on that booking.js adds, never a "from" price.
+ * A tour's optional round-trip transport is one more table, data-pricing="transfer" with that tour's data-tour: an
+ * add-on that booking.js adds, never a "from" price. The boats' has one price for the whole group per size range; the
+ * Can-Am's is written like a charter table (a data-charge="flat" row for the group up to its data-max, plus a
+ * data-charge="extra" row per person above that).
  * Buggies & ATVs use data-pricing="vehicle", a table turned around: one body row per vehicle
  * (tr data-option = its id, data-seats = people it carries) and one price column per range of
  * vehicles booked (thead th data-min / data-max; no data-max = no limit). A group books
@@ -276,13 +278,36 @@
   }
 
   /**
-   * Price of the boats' optional round-trip transport (table data-pricing="transfer") for a group.
+   * Finds the table of a tour's optional round-trip transport.
+   * @param {string} tourId - Tour id (data-tour), e.g. "catamaran" or "canam".
+   * @returns {HTMLTableElement|null} The table, or null when the tour sells no transport apart.
+   */
+  function transferTable(tourId) {
+    return document.querySelector('table[data-pricing="transfer"][data-tour="' + tourId + '"]');
+  }
+
+  /**
+   * Whether a tour's transport is an optional add-on with its own price (it has a transport table).
+   * @param {string} tourId - Tour id.
+   * @returns {boolean} True when it can be added to the booking.
+   */
+  function hasTransfer(tourId) {
+    return transferTable(tourId) !== null;
+  }
+
+  /**
+   * Price of a tour's optional round-trip transport (table data-pricing="transfer") for a group.
+   * @param {string} tourId - Tour id, e.g. "catamaran" or "canam".
    * @param {number} people - Group size.
    * @returns {number|null} USD for the whole group, or null when no row covers that size (or no table).
    */
-  function transfer(people) {
-    var element = document.querySelector('table[data-pricing="transfer"]');
+  function transfer(tourId, people) {
+    var element = transferTable(tourId);
     if (!element) return null;
+    if (element.querySelector('tbody tr[data-charge="flat"]')) {
+      var flat = charterQuote(element, people);
+      return flat && flat.total;
+    }
     var price = null;
     element.querySelectorAll('tbody tr').forEach(function (row) {
       if (people >= rowNumber(row, 'data-min') && people <= rowNumber(row, 'data-max')) {
@@ -293,11 +318,12 @@
   }
 
   /**
-   * Largest group the round-trip transport table covers.
+   * Largest group a tour's transport table has a price for (boats: above it, the transport is quoted).
+   * @param {string} tourId - Tour id.
    * @returns {number|null} People, or null when there is no transport table.
    */
-  function transferMax() {
-    var element = document.querySelector('table[data-pricing="transfer"]');
+  function transferMax(tourId) {
+    var element = transferTable(tourId);
     return element ? maxPeople(element.getAttribute('data-prices')) : null;
   }
 
@@ -397,7 +423,7 @@
   window.SitePrices = {
     options: options, quote: quote, maxPeople: maxPeople, minPrice: minPrice,
     deposit: deposit, depositPercent: depositPercent, format: format,
-    transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell,
+    hasTransfer: hasTransfer, transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell,
     vehicleExtra: vehicleExtra, withVehicleExtra: withVehicleExtra, comboTotal: comboTotal
   };
 })();

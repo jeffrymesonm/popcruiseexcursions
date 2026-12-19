@@ -167,3 +167,25 @@ test('in the page, a Can-Am table offers its route, not its extra row, and price
   const quote = prices.quote('canam-e', 6, 'route-e');
   assert.deepEqual([quote.total, quote.vehicles], [850, 2]);
 });
+
+test('Can-Am transport: US$125 for a group of up to 8, then US$25 more per person; no other tour sells one here', () => {
+  const prices = loadSitePricesOnRealTables();
+  assert.deepEqual([1, 8, 9, 10, 50].map((people) => prices.transfer('canam', people)), [125, 125, 150, 175, 1175]);
+  assert.equal(prices.hasTransfer('canam'), true);
+  for (const tour of ['horse', 'buggy', 'combo', 'catamaran']) {
+    assert.equal(prices.hasTransfer(tour), false, tour);
+    assert.equal(prices.transfer(tour, 4), null, tour);
+  }
+  assert.equal(prices.minPrice('canam'), 275, 'never the "from" price');
+});
+
+test('boat transport keeps its own price per group size, up to 45 people, next to the Can-Am one', () => {
+  const html = ['canam.html', 'boats.html'].map((name) => fs.readFileSync(path.join(ROOT, 'src/partials', name), 'utf8')).join('');
+  const context = vm.createContext({ document: fakeDocument([...html.matchAll(/<table[\s\S]*?<\/table>/g)].map(([table]) => table).join('\n')) });
+  context.window = context;
+  vm.runInContext(fs.readFileSync(path.join(ROOT, 'assets/js/prices.js'), 'utf8'), context);
+  const prices = context.SitePrices;
+  assert.deepEqual([1, 8, 9, 16, 28, 45, 46].map((people) => prices.transfer('catamaran', people)), [160, 160, 195, 300, 375, 595, null]);
+  assert.equal(prices.transferMax('catamaran'), 45);
+  assert.equal(prices.transfer('canam', 9), 150);
+});
