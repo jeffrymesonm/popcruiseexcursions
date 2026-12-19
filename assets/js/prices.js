@@ -214,29 +214,45 @@
   }
 
   /**
+   * Adds an optional per-vehicle extra (the Can-Am waterfall) to a vehicle quote. Kept apart from the DOM so it can
+   * be tested.
+   * @param {{total: number, perVehicle: number, vehicles: number, seats: number}|null} base - quote() result.
+   * @param {number} perVehicle - Price of the extra per vehicle (vehicleExtra()).
+   * @returns {{total: number, perPerson: null, perVehicle: number, vehicles: number, seats: number,
+   *   addonPerVehicle: number}|null} A new quote with the extra in its total, or null without a quote.
+   */
+  function withVehicleExtra(base, perVehicle) {
+    if (!base) return null;
+    return {
+      total: base.total + perVehicle * base.vehicles,
+      perPerson: null,
+      perVehicle: base.perVehicle,
+      vehicles: base.vehicles,
+      seats: base.seats,
+      addonPerVehicle: perVehicle
+    };
+  }
+
+  /**
    * Combo arithmetic: the base quote (a vehicle or a per-person tour), plus the extra per person for the whole
-   * group, plus an optional add-on per vehicle. Kept apart from the DOM so it can be tested.
+   * group. Kept apart from the DOM so it can be tested.
    * @param {{total: number, perPerson: number|null, perVehicle?: number, vehicles?: number, seats?: number}|null} base -
    *   quote() result for the combo's base.
    * @param {number|null} extraPerPerson - The combo's extra per person for this group size.
    * @param {number} people - Group size.
-   * @param {number} addonPerVehicle - Add-on per vehicle (0 when none).
    * @returns {{total: number, perPerson: number|null, perVehicle: number|null, vehicles: number|null,
-   *   seats: number|null, extraPerPerson: number, addonPerVehicle: number}|null} The breakdown (perPerson only for
-   *   a per-person base: its price plus the extra), or null without a base or an extra.
+   *   seats: number|null, extraPerPerson: number}|null} The breakdown (perPerson only for a per-person base: its
+   *   price plus the extra), or null without a base or an extra.
    */
-  function comboTotal(base, extraPerPerson, people, addonPerVehicle) {
+  function comboTotal(base, extraPerPerson, people) {
     if (!base || typeof extraPerPerson !== 'number') return null;
-    var vehicles = base.vehicles || null;
-    var perPerson = typeof base.perPerson === 'number' ? base.perPerson + extraPerPerson : null;
     return {
-      total: base.total + extraPerPerson * people + addonPerVehicle * (vehicles || 0),
-      perPerson: perPerson,
+      total: base.total + extraPerPerson * people,
+      perPerson: typeof base.perPerson === 'number' ? base.perPerson + extraPerPerson : null,
       perVehicle: typeof base.perVehicle === 'number' ? base.perVehicle : null,
-      vehicles: vehicles,
+      vehicles: base.vehicles || null,
       seats: base.seats || null,
-      extraPerPerson: extraPerPerson,
-      addonPerVehicle: addonPerVehicle
+      extraPerPerson: extraPerPerson
     };
   }
 
@@ -382,6 +398,6 @@
     options: options, quote: quote, maxPeople: maxPeople, minPrice: minPrice,
     deposit: deposit, depositPercent: depositPercent, format: format,
     transfer: transfer, transferMax: transferMax, vehicleTotal: vehicleTotal, parseCell: parseCell,
-    vehicleExtra: vehicleExtra, comboTotal: comboTotal
+    vehicleExtra: vehicleExtra, withVehicleExtra: withVehicleExtra, comboTotal: comboTotal
   };
 })();

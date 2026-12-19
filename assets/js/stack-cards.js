@@ -108,7 +108,7 @@
   [reducedMotion, stacked].forEach(function (query) {
     if (typeof query.addEventListener === 'function') query.addEventListener('change', measure);
   });
-  // Heights also change without a resize: photos and fonts loading, or another boat picked in card 06.
+  // Heights also change without a resize: photos and fonts loading, or another boat picked in card 07.
   if (typeof window.ResizeObserver === 'function') {
     var observer = new window.ResizeObserver(measure);
     cards.forEach(function (card) { observer.observe(card); });
