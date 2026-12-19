@@ -607,12 +607,12 @@ function priceLines(scope, tables, dict, boatNames) {
 function comboPriceLines(tables, dict, combos) {
   const combo = tables.find((table) => table.pricing === 'combo');
   if (!combo) return [];
-  // Combos on a vehicle ("vehicle") first, then those on a per-person tour, grouped by that tour's table.
+  // Combos on a Can-Am route ("vehicle") first, then those on a per-person tour, grouped by that tour's table.
   const bases = [...new Set(combos.map((item) => item.base))];
   const kinds = bases.map((base) => {
     const names = combos.filter((item) => item.base === base).map((item) => item.name).join(' and ');
     const pricedOn = base === 'vehicle'
-      ? `the price of a vehicle of the ${dict['tours.buggy.title']} tour or of a Can-Am route`
+      ? 'the price of a Can-Am route per Can-Am'
       : `the ${dict[`tours.${base}.title`] || base} price per person`;
     return `${names}: ${pricedOn}, plus the extra per person`;
   });

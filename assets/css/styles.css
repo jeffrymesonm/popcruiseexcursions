@@ -3143,6 +3143,7 @@ html:not(.js) .faq__icon {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: var(--focus, 50% 50%);
 }
 
 .combo-card__photos::after {
@@ -3194,7 +3195,7 @@ html:not(.js) .faq__icon {
   line-height: 1.25;
 }
 
-.combo-card__prices li {
+.combo-card__prices > li {
   display: grid;
   padding-top: 0.625rem;
   border-top: 1px solid var(--color-tag);
@@ -3202,6 +3203,25 @@ html:not(.js) .faq__icon {
 
 .combo-card__tour {
   font-weight: 600;
+}
+
+.combo-card__unit {
+  color: var(--color-muted-fg);
+  font-size: 0.8125rem;
+}
+
+/* The Can-Am by its hours: duration on the left, price on the right. */
+.combo-card__rates {
+  display: grid;
+  gap: 0.125rem;
+  margin-top: 0.25rem;
+}
+
+.combo-card__rates li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
 }
 
 .combo-card__prices strong {
@@ -3310,8 +3330,17 @@ html:not(.js) .faq__icon {
     grid-template-columns: 1fr 1fr;
   }
 
+  /* Five routes: three in the first row, two centered in the second (six half-width tracks, two per card). */
   .route-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .route-card {
+    grid-column: span 2;
+  }
+
+  .route-card:nth-child(4) {
+    grid-column: 2 / span 2;
   }
 }
 

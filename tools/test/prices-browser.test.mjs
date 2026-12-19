@@ -111,6 +111,8 @@ test('Can-Am routes: one Can-Am per 4 people, at the route price', () => {
   assert.deepEqual(quoteVehicle(5, 'canam-b', 'route-b'), { total: 550, perVehicle: 275, vehicles: 2 });
   assert.deepEqual(quoteVehicle(9, 'canam-b', 'route-b'), { total: 825, perVehicle: 275, vehicles: 3 });
   assert.deepEqual(quoteVehicle(6, 'canam-e', 'route-e'), { total: 850, perVehicle: 425, vehicles: 2 });
+  assert.deepEqual(quoteVehicle(4, 'canam-a', 'route-a'), { total: 275, perVehicle: 275, vehicles: 1 });
+  assert.deepEqual(quoteVehicle(8, 'canam-d', 'route-d'), { total: 850, perVehicle: 425, vehicles: 2 });
 });
 
 test('the real combo table: extra per person by group size, and the Route E waterfall', () => {

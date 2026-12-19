@@ -12,7 +12,7 @@
  *   the message repeats. For a boat, the visitor can add the round-trip transport port ↔ Sosúa
  *   (switch off by default; price from the transfer table, more than its largest group = "we quote it").
  * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, for a combo on a vehicle, the
- *   vehicle or Can-Am route (each option names its price table in data-table), plus the Route E waterfall when the
+ *   Can-Am route (each option names its price table in data-table), plus the Route E waterfall when the
  *   chosen table has a per-vehicle extra. A combo costs its base (vehicles × price per vehicle, or the horseback price
  *   per person), plus the extra per person of the data-pricing="combo" table, plus the extra per vehicle when booked
  *   (SitePrices.comboTotal). Like the boats they depend on availability: the form shows a notice, offers no online
@@ -37,7 +37,7 @@
  *   can name its own tour with data-default-tour (the catamaran page: data-default-tour="catamaran").
  * - The photo next to the form follows the selection: the chosen boat or vehicle, else the tour
  *   ([data-booking-photo] = "tour:boat", "tour:vehicle" or "tour"; "default" when none matches). A combo shows
- *   its base ("buggy:atv", "horse", or the frame of a Can-Am route's photo, "canam-e").
+ *   its base ("horse", or the frame of a Can-Am route's photo, "canam-e").
  * Dates: the earliest allowed date is "today" in Puerto Plata (America/Santo_Domingo), because
  * the tour happens there, whatever the visitor's own time zone is.
  */
@@ -262,7 +262,7 @@
   }
 
   /**
-   * What the chosen combo is priced on (its data-combo-base): the vehicle or Can-Am route of the combo vehicle
+   * What the chosen combo is priced on (its data-combo-base): the Can-Am route of the combo vehicle
    * field (its table is that option's data-table), or a per-person tour (the table data-combo-base names).
    * @returns {{tableId: string, option: string, vehicle: boolean}} Price table id, option (vehicle id or "basic")
    *   and whether the base is a vehicle.
@@ -505,7 +505,7 @@
     if (tour === VEHICLE_TOUR) wanted.unshift(tour + ':' + vehicleSelect.value);
     if (tour === COMBO_TOUR) {
       var base = comboBase();
-      wanted = [base.tableId + ':' + base.option, base.tableId, 'default'];
+      wanted = [base.tableId, 'default'];
     }
     var shown = null;
     for (var i = 0; i < wanted.length && !shown; i++) {
@@ -635,7 +635,7 @@
    * Names what is being booked, in the message language: the tour plus the boat, vehicle or combo (and its
    * vehicle) and the zipline or waterfall choice when the form shows those fields.
    * @returns {string} e.g. "Buggies y ATV — Buggy", "Charcos de Damajagua (con zipline)" or "Combos (dos
-   *   actividades) — Buggy + Beach Day — Can-Am · Ruta E · Jamao (4 h) (con la cascada)".
+   *   actividades) — Can-Am + Beach Day — Can-Am · Ruta E · Jamao (4 h) (con la cascada)".
    */
   function messageTourName() {
     var tourName = messageText(tourSelect.options[tourSelect.selectedIndex]);
@@ -823,7 +823,7 @@
    * estimate. Ids the form does not offer are ignored (the field keeps its value: the first combo on page load).
    * @param {string|null} tourId - Tour option value, e.g. "damajagua".
    * @param {string|null} boatId - Boat option value, e.g. "libreterre".
-   * @param {string|null} [comboId] - Combo option value, e.g. "city-buggy".
+   * @param {string|null} [comboId] - Combo option value, e.g. "city-canam".
    * @returns {boolean} True when the form offers that tour (and it is now selected).
    */
   function preselect(tourId, boatId, comboId) {
