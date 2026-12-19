@@ -960,7 +960,6 @@ test('booking form: combos with their combo and vehicle, the Can-Am with its rou
       assert.ok(html.includes(hidden), `${file}: ${hidden}`);
     }
     for (const id of ['combo', 'canam-a', 'canam-b', 'canam-c', 'canam-d', 'canam-e']) assert.ok(html.includes(`data-prices="${id}"`), `${file}: table ${id}`);
-    assert.ok(html.includes('data-booking-photo="canam-e"'), `${file}: Can-Am route photo`);
   }
   for (const [file, start] of [['es/index.html', 'Sujeto a disponibilidad'], ['index.html', 'Subject to availability'],
     ['fr/index.html', 'Sous réserve de disponibilité'], ['it/index.html', 'Soggetto a disponibilità']]) {
@@ -1031,18 +1030,20 @@ test('combos and Can-Am routes say what they include', () => {
   }
 });
 
-test('booking form: a Can-Am route shows its own photo, sharp on a blurred copy of itself', () => {
-  for (const file of ['es/index.html', 'puerto-plata-catamaran/index.html']) {
+test('the Can-Am route graphics appear only in the routes section; the card and the form show real photos', () => {
+  for (const file of [...MAIN_PAGES, 'puerto-plata-catamaran/index.html']) {
     const html = read(file);
-    for (const route of ['a', 'b', 'c', 'd', 'e']) {
-      const frame = (html.match(new RegExp(`<div class="photo-frame" data-booking-photo="canam-${route}" hidden>[\\s\\S]*?</div>`)) || [''])[0];
-      assert.ok(frame, `${file}: route ${route} frame`);
-      assert.match(frame, new RegExp(`<img class="photo-frame__bg" src="[^"]*canam-route-${route}-640\\.webp" alt=""`), `${file}: route ${route} small blurred copy`);
-      assert.match(frame, new RegExp(`<img src="[^"]*canam-route-${route}\\.webp" srcset=`), `${file}: route ${route} whole image`);
-      assert.match(frame, /<img class="photo-frame__bg"[^>]*alt=""/, `${file}: decorative blurred copy`);
-      assert.ok(frame.includes(`data-i18n-alt="canam.route-${route}.alt"`), `${file}: route ${route} alt`);
-    }
-    assert.ok(!html.includes('data-booking-photo="combo"'), `${file}: no buggy stand-in for the routes`);
+    const section = (html.match(/<section class="section canam" id="canam"[\s\S]*?<\/section>/) || [''])[0];
+    assert.ok(!html.replace(section, '').includes('canam-route-'), `${file}: no route graphic outside the section`);
+    assert.match(html, /<img data-booking-photo="canam" src="[^"]*tour-canam-3\.webp" srcset=[^>]*data-i18n-alt="tours\.canam\.alt3"/, `${file}: form photo`);
+    if (!section) continue;
+    const gallery = html.split('data-photos="canam"')[1].split('</li>')[0];
+    const photos = [...gallery.matchAll(/<img data-photo="(\d)" src="[^"]*\/([\w-]+)\.webp" srcset="[^"]+" sizes="[^"]+" alt="([^"]+)"/g)];
+    assert.deepEqual(photos.map((match) => [match[1], match[2]]),
+      [1, 2, 3, 4, 5, 6, 7].map((n) => [String(n), n === 1 ? 'tour-canam' : `tour-canam-${n}`]), `${file}: seven photos in order`);
+    assert.equal(new Set(photos.map((match) => match[3])).size, 7, `${file}: each with its own description`);
+    assert.deepEqual([...gallery.matchAll(/data-shot="(\d)"><img src="[^"]*tour-canam-(\d)-thumb\.webp"/g)].map((match) => match[1] + match[2]),
+      ['11', '22', '33', '44', '55', '66', '77'], `${file}: a thumbnail for each`);
   }
 });
 
@@ -1192,9 +1193,6 @@ test('every Can-Am route shows the client\'s whole graphic (map, stops, photos),
       assert.match(card, /data-i18n="canam\.zoom">[^<]+</, `${file}: route ${route} says so`);
       assert.deepEqual({ ...webpSize(path.join(ROOT, `assets/img/canam-route-${route}.webp`)) }, { width: 1344, height: 756 });
     }
-    const gallery = html.split('data-photos="canam"')[1].split('data-shots="canam"')[0];
-    assert.deepEqual([...gallery.matchAll(/<img src="[^"]*\/([\w-]+)\.webp" srcset=/g)].map((match) => match[1]),
-      ['tour-canam', 'canam-route-a', 'canam-route-b', 'canam-route-c', 'canam-route-d', 'canam-route-e'], `${file}: the tours menu, then the routes`);
   }
 });
 

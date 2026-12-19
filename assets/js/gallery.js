@@ -150,9 +150,7 @@
         var item = frame.querySelector('[data-photo="' + button.getAttribute('data-shot') + '"]');
         if (!item) return;
         var isVideo = item.tagName === 'VIDEO';
-        // A .photo-frame holds its photo inside (the blurred copy behind it has an empty alt).
-        var photo = item.tagName === 'DIV' ? item.querySelector('img:not([alt=""])') : item;
-        var description = isVideo ? item.getAttribute('aria-label') : photo && photo.getAttribute('alt');
+        var description = isVideo ? item.getAttribute('aria-label') : item.getAttribute('alt');
         if (!description) return;
         button.setAttribute('aria-label', isVideo ? (t('gallery.video') || 'Video') + ': ' + description : description);
       });
