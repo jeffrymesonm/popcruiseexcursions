@@ -14,9 +14,9 @@
  * - Can-Am tours (tour "canam", src/partials/canam.html): the visitor picks the route (each option names its price
  *   table in data-table) and, when that table has a per-vehicle extra, may add it (Route E: the waterfall).
  * - Combos (tour "combo", src/partials/combos.html): the visitor picks the combo and, when it is built on the
- *   buggies, the vehicle (the same field as "Buggies & ATVs"). A combo costs its base (vehicles × price per vehicle,
- *   or the horseback price per person) plus the extra per person of the data-pricing="combo" table
- *   (SitePrices.comboTotal).
+ *   buggies, the vehicle (the same field as "Buggies & ATVs"). A combo costs its two tours (vehicles × price per
+ *   vehicle or the horseback price per person, and the City Tour or Beach Day price per person) plus the extra per
+ *   person of the data-pricing="combo" table (SitePrices.comboTotal).
  *   They are booked and paid like any other tour.
  * - Like the boats, Can-Am tours depend on availability: the form shows a notice, offers no online payment, and the
  *   message carries the 50% deposit (of the total with the transport, when added).
@@ -281,13 +281,32 @@
   }
 
   /**
-   * What the chosen combo is priced on (its data-combo-base): "buggy", a vehicle of the Vehicle field (the same one
+   * First tour of the chosen combo (its data-combo-base): "buggy", a vehicle of the Vehicle field (the same one
    * the buggy tour uses), or a per-person tour (the table data-combo-base names).
    * @returns {{tableId: string, option: string}} Price table id and option (vehicle id or "basic").
    */
   function comboBase() {
     var base = comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-base');
     return { tableId: base, option: base === VEHICLE_TOUR ? vehicleSelect.value : 'basic' };
+  }
+
+  /**
+   * Second tour of the chosen combo, always priced per person (its data-combo-second).
+   * @returns {string} Tour id and price table id, "city" or "beach".
+   */
+  function comboSecond() {
+    return comboSelect.options[comboSelect.selectedIndex].getAttribute('data-combo-second');
+  }
+
+  /**
+   * Option of the tour field for a tour, to name it inside a combo.
+   * @param {string} tourId - Tour id, e.g. "city".
+   * @returns {HTMLOptionElement} Its option (its text is the tour's name in the page language).
+   */
+  function tourOption(tourId) {
+    return Array.prototype.filter.call(tourSelect.options, function (option) {
+      return option.value === tourId;
+    })[0];
   }
 
   /**
@@ -301,7 +320,7 @@
   }
 
   /**
-   * Price of a combo for a group: its base plus the extra per person.
+   * Price of a combo for a group: both tours plus the extra per person.
    * @param {number} count - Group size (1 to MAX_PEOPLE).
    * @returns {{state: string, price?: Object, count?: number, max?: number|null}} Same shape as currentQuote():
    *   "priced" (price = SitePrices.comboTotal() result) or "large" (no row covers that group).
@@ -310,7 +329,8 @@
     var prices = window.SitePrices;
     var base = comboBase();
     var extra = prices.quote(COMBO_TABLE, count, 'basic');
-    var price = prices.comboTotal(prices.quote(base.tableId, count, base.option), extra && extra.perPerson, count);
+    var price = prices.comboTotal(prices.quote(base.tableId, count, base.option),
+      prices.quote(comboSecond(), count, 'basic'), extra && extra.perPerson, count);
     if (!price) return { state: 'large', max: prices.maxPeople(COMBO_TABLE) };
     return { state: 'priced', price: price, count: count };
   }
@@ -431,16 +451,21 @@
    * @returns {string} e.g. "US$65 por persona × 8 personas", "3 × Buggy · US$100 por vehículo
    *   (5 personas)", "Barco privado completo, hasta 15 personas", "US$1,000 por el barco + 2 ×
    *   US$25 por persona adicional" ; with the waterfall, "2 × Can-Am · Ruta E · Jamao (4 h) ·
-   *   US$425 por vehículo (6 personas) + 2 × US$50 cascada"; for a combo on a vehicle, "2 × Buggy · US$120 por
-   *   vehículo + 3 × US$15 por persona" (a horseback combo reads like a per-person tour).
+   *   US$425 por vehículo (6 personas) + 2 × US$50 cascada"; for a combo, "2 × Buggy · US$120 por vehículo +
+   *   3 × US$20 City Tour Puerto Plata + 3 × US$15 de extra" or "2 × (US$85 Cabalgata + US$30 City Tour Puerto Plata +
+   *   US$20 de extra)".
    */
   function priceDetail(price, count) {
     var format = window.SitePrices.format;
-    if (price.extraPerPerson !== undefined && price.vehicles) {
-      return fill(t('booking.estimate.comboVehicle'), {
+    if (price.extraPerPerson !== undefined) {
+      return fill(t(price.vehicles ? 'booking.estimate.comboVehicle' : 'booking.estimate.comboPerson'), {
         count: price.vehicles,
         vehicle: vehicleSelect.options[vehicleSelect.selectedIndex].textContent.trim(),
-        price: format(price.perVehicle),
+        price: format(price.perVehicle || 0),
+        base: format(price.basePerPerson || 0),
+        baseTour: tourOption(comboBase().tableId).textContent.trim(),
+        second: format(price.secondPerPerson),
+        tour: tourOption(comboSecond()).textContent.trim(),
         persons: count,
         extra: format(price.extraPerPerson)
       });
@@ -686,9 +711,15 @@
     var result = currentQuote();
     var format = window.SitePrices.format;
     var priceLine = tm('booking.msg.toConfirm');
-    if (result.state === 'priced' && result.price.extraPerPerson !== undefined && result.price.vehicles) {
-      priceLine = fill(tm('booking.msg.comboVehicle'), {
-        price: format(result.price.perVehicle), extra: format(result.price.extraPerPerson), total: format(result.price.total)
+    if (result.state === 'priced' && result.price.extraPerPerson !== undefined) {
+      priceLine = fill(tm(result.price.vehicles ? 'booking.msg.comboVehicle' : 'booking.msg.comboPerson'), {
+        price: format(result.price.perVehicle || 0),
+        base: format(result.price.basePerPerson || 0),
+        baseTour: messageText(tourOption(comboBase().tableId)),
+        second: format(result.price.secondPerPerson),
+        tour: messageText(tourOption(comboSecond())),
+        extra: format(result.price.extraPerPerson),
+        total: format(result.price.total)
       });
     } else if (result.state === 'priced' && result.price.perPerson !== null) {
       priceLine = format(result.price.perPerson) + ' ' + tm('price.perPerson') + ', ' + tm('booking.msg.total') + ' ' + format(result.price.total);

@@ -20,7 +20,7 @@
  * - data-pricing="combo" tables (the combos' extra per person, one price per group size, like a per-person
  *   table) are add-ons too: they count for their own scope, never for "all";
  * - the scope "all" means every per-person tour (charters, transfers, vehicles and combos excluded);
- * - a scope "a+b" (e.g. "horse+combo") is the sum of the lowest prices of its parts, never shown crossed out;
+ * - a scope "a+b" (e.g. "horse+city+combo") is the sum of the lowest prices of its parts, never shown crossed out;
  * - a cell on offer puts its regular price first, crossed out: <td><s>US$140</s> US$120</td>. The price
  *   charged is the one outside the <s> (that is what "from" prices, offers and the booking form use); the
  *   <s> amount only goes on screen, before the "from" label of a scope whose lowest price is on offer.

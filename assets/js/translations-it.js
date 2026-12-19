@@ -266,7 +266,7 @@ window.SITE_TRANSLATIONS.it = {
 
   // Combos (src/partials/combos.html)
   'combos.title': 'Combo: due avventure in un giorno',
-  'combos.lead': 'Unisci due escursioni nella tua giornata a terra, con il trasporto di andata e ritorno dal porto. Paghi il quad o il buggy, o la passeggiata a cavallo, più un piccolo supplemento a persona per la seconda attività.',
+  'combos.lead': 'Unisci due escursioni nella tua giornata a terra, con il trasporto di andata e ritorno dal porto. Paghi il prezzo di ogni escursione, più un supplemento a persona in base alla dimensione del gruppo.',
   'combos.city-buggy.title': 'City Tour + Buggy',
   'combos.city-buggy.desc': 'Visita Puerto Plata con una guida e poi sali su un quad o un buggy tra strade sterrate e campagna.',
   'combos.buggy-beach.title': 'Buggy + Giornata al mare',
@@ -278,6 +278,7 @@ window.SITE_TRANSLATIONS.it = {
   'combos.total': 'Totale',
   'combos.book': 'Prenota questo combo',
   'combos.extra.title': 'Supplemento a persona',
+  'combos.extra.short': 'Supplemento combo',
   'combos.caption': 'Supplemento a persona dei combo in base alla dimensione del gruppo',
   'combos.extraCol': 'Supplemento a persona',
   'combos.note': 'Si prenotano con il 50% del totale, come le altre escursioni, e puoi pagare con PayPal nel modulo di prenotazione. Trasporto di andata e ritorno dal porto incluso.',
@@ -420,7 +421,8 @@ window.SITE_TRANSLATIONS.it = {
   'booking.estimate.charter': 'Barca privata intera, fino a {max} persone',
   'booking.estimate.charterExtra': '{base} per la barca + {count} × {extra} per persona in più',
   'booking.estimate.vehicle': '{count} × {vehicle} · {price} a veicolo ({people})',
-  'booking.estimate.comboVehicle': '{count} × {vehicle} · {price} a veicolo + {persons} × {extra} a persona',
+  'booking.estimate.comboVehicle': '{count} × {vehicle} · {price} a veicolo + {persons} × {second} {tour} + {persons} × {extra} di supplemento',
+  'booking.estimate.comboPerson': '{persons} × ({base} {baseTour} + {second} {tour} + {extra} di supplemento)',
   'booking.estimate.vehicleAddon': '+ {count} × {price} cascata',
   'booking.estimate.noTransfer': 'trasporto non incluso',
   'booking.estimate.withTransfer': '+ {amount} di trasporto andata e ritorno',

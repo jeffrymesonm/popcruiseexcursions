@@ -266,7 +266,7 @@ window.SITE_TRANSLATIONS.fr = {
 
   // Combos (src/partials/combos.html)
   'combos.title': 'Combos\u00a0: deux aventures en une journée',
-  'combos.lead': 'Réunissez deux excursions pendant votre journée à terre, avec le transport aller-retour depuis le port. Vous payez le quad ou le buggy, ou la balade à cheval, plus un petit supplément par personne pour la deuxième activité.',
+  'combos.lead': 'Réunissez deux excursions pendant votre journée à terre, avec le transport aller-retour depuis le port. Vous payez le prix de chaque excursion, plus un supplément par personne selon la taille du groupe.',
   'combos.city-buggy.title': 'City Tour + Buggy',
   'combos.city-buggy.desc': 'Visitez Puerto Plata avec un guide, puis montez en quad ou en buggy sur les chemins de terre et dans la campagne.',
   'combos.buggy-beach.title': 'Buggy + Journée plage',
@@ -278,6 +278,7 @@ window.SITE_TRANSLATIONS.fr = {
   'combos.total': 'Total',
   'combos.book': 'Réserver ce combo',
   'combos.extra.title': 'Supplément par personne',
+  'combos.extra.short': 'Supplément combo',
   'combos.caption': 'Supplément par personne des combos selon la taille du groupe',
   'combos.extraCol': 'Supplément par personne',
   'combos.note': 'Ils se réservent avec 50\u00a0% du total, comme les autres excursions, et vous pouvez payer avec PayPal dans le formulaire de réservation. Transport aller-retour depuis le port inclus.',
@@ -420,7 +421,8 @@ window.SITE_TRANSLATIONS.fr = {
   'booking.estimate.charter': 'Bateau privé entier, jusqu’à {max} personnes',
   'booking.estimate.charterExtra': '{base} pour le bateau + {count} × {extra} par personne supplémentaire',
   'booking.estimate.vehicle': '{count} × {vehicle} · {price} par véhicule ({people})',
-  'booking.estimate.comboVehicle': '{count} × {vehicle} · {price} par véhicule + {persons} × {extra} par personne',
+  'booking.estimate.comboVehicle': '{count} × {vehicle} · {price} par véhicule + {persons} × {second} {tour} + {persons} × {extra} de supplément',
+  'booking.estimate.comboPerson': '{persons} × ({base} {baseTour} + {second} {tour} + {extra} de supplément)',
   'booking.estimate.vehicleAddon': '+ {count} × {price} cascade',
   'booking.estimate.noTransfer': 'transport non inclus',
   'booking.estimate.withTransfer': '+ {amount} de transport aller-retour',

@@ -972,7 +972,8 @@ test('combos section: four combos and the extra per person, in every main versio
     }
     assert.ok(section.includes('data-prices="combo" data-pricing="combo" data-deposit-percent="50"'), `${file}: extra table`);
     assert.ok(!/canam|Can-Am/i.test(section), `${file}: the Can-Am is another excursion`);
-    assert.equal((section.match(/data-price-from="horse\+combo"[^>]*>US\$70</g) || []).length, 2, `${file}: horseback combos from US$70`);
+    assert.equal((section.match(/data-price-from="horse\+city\+combo"[^>]*>US\$82</g) || []).length, 1, `${file}: horseback + city from US$82`);
+    assert.equal((section.match(/data-price-from="horse\+beach\+combo"[^>]*>US\$85</g) || []).length, 1, `${file}: horseback + beach from US$85`);
     assert.equal((section.match(/data-price-from="combo"[^>]*>US\$10</g) || []).length, 4, `${file}: every combo + US$10`);
     assert.ok(!/<s>|price-was|offer-badge/.test(section), `${file}: no year-end offer in the combos`);
   }
@@ -994,8 +995,8 @@ test('booking form: combos with their combo and vehicle; the Can-Am with its rou
     const html = read(file);
     assert.deepEqual(options(html, 'booking-tour').map(([, value]) => value),
       ['damajagua', 'city', 'horse', 'buggy', 'beach', 'canam', 'catamaran', 'combo'], `${file}: tours in page order`);
-    assert.deepEqual(options(html, 'booking-combo').map(([, value, attrs]) => [value, attr(attrs, 'data-combo-base')]),
-      [['city-buggy', 'buggy'], ['buggy-beach', 'buggy'], ['city-horse', 'horse'], ['horse-beach', 'horse']], file);
+    assert.deepEqual(options(html, 'booking-combo').map(([, value, attrs]) => [value, attr(attrs, 'data-combo-base'), attr(attrs, 'data-combo-second')]),
+      [['city-buggy', 'buggy', 'city'], ['buggy-beach', 'buggy', 'beach'], ['city-horse', 'horse', 'city'], ['horse-beach', 'horse', 'beach']], file);
     assert.deepEqual(options(html, 'booking-route').map(([, value, attrs]) => [value, attr(attrs, 'data-table')]),
       ['a', 'b', 'c', 'd', 'e'].map((route) => [`route-${route}`, `canam-${route}`]), `${file}: the Can-Am routes`);
     assert.ok(html.indexOf('data-combo-field') < html.indexOf('data-vehicle-field'), `${file}: the combo is asked before its vehicle`);
@@ -1014,17 +1015,23 @@ test('booking form: combos with their combo and vehicle; the Can-Am with its rou
   }
   const dicts = loadDictionaries(DICTIONARY_FILES.map((file) => path.join(ROOT, file)));
   for (const lang of ['es', 'en', 'fr', 'it']) {
-    for (const key of ['booking.estimate.comboVehicle', 'booking.estimate.vehicleAddon']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
+    assert.ok(dicts[lang]['booking.estimate.vehicleAddon'], `${lang}: waterfall`);
+    for (const key of ['booking.estimate.comboVehicle', 'booking.estimate.comboPerson']) {
+      for (const part of ['{second}', '{tour}', '{extra}', '{persons}']) assert.ok((dicts[lang][key] || '').includes(part), `${lang}: ${key} names ${part}`);
+    }
   }
   for (const lang of ['es', 'en']) {
-    for (const key of ['booking.msg.comboVehicle', 'booking.msg.withWaterfall', 'booking.msg.withoutWaterfall']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
+    for (const key of ['booking.msg.comboVehicle', 'booking.msg.comboPerson']) {
+      for (const part of ['{second}', '{tour}', '{extra}', '{total}']) assert.ok((dicts[lang][key] || '').includes(part), `${lang}: ${key} names ${part}`);
+    }
+    for (const key of ['booking.msg.withWaterfall', 'booking.msg.withoutWaterfall']) assert.ok(dicts[lang][key], `${lang}: ${key}`);
   }
 });
 
 test('llms.txt lists the combos with the extra per person', () => {
   const llms = read('llms.txt');
   assert.ok(llms.includes('- [Combos: two adventures in one day](https://popcruiseexcursions.com/#combos): '), llms);
-  assert.ok(llms.includes('From US$10 per person on top of the activity price.'));
+  assert.ok(llms.includes('From US$10 per person on top of the price of each tour.'));
   assert.ok(llms.includes('  - 1 to 2 people: +US$20 per person\n'));
   assert.ok(llms.includes('  - 15 to 50 people: +US$10 per person\n'));
   assert.match(llms.split('#combos): ')[1], /\n  - 50% of the total to book\n/);
@@ -1054,8 +1061,10 @@ test('terms, FAQ and combos section: combos are booked and paid like any tour, o
 test('llms.txt names the four combos and what each is priced on', () => {
   const llms = read('llms.txt');
   assert.ok(llms.includes('  - Combos: City Tour + Buggy, Buggy + Beach Day, City Tour + Horseback Riding, Horseback Riding + Beach Day\n'), llms);
-  assert.ok(llms.includes('  - City Tour + Buggy and Buggy + Beach Day: the price of a vehicle of the Buggies & ATVs tour, plus the extra per person\n'));
-  assert.ok(llms.includes('  - City Tour + Horseback Riding and Horseback Riding + Beach Day: the Horseback riding price per person, plus the extra per person\n'));
+  assert.ok(llms.includes('  - City Tour + Buggy: the price of a vehicle of the Buggies & ATVs tour, plus the City Tour price per person, plus the extra per person\n'));
+  assert.ok(llms.includes('  - Buggy + Beach Day: the price of a vehicle of the Buggies & ATVs tour, plus the Beach Day price per person, plus the extra per person\n'));
+  assert.ok(llms.includes('  - City Tour + Horseback Riding: the Horseback riding price per person, plus the City Tour price per person, plus the extra per person\n'));
+  assert.ok(llms.includes('  - Horseback Riding + Beach Day: the Horseback riding price per person, plus the Beach Day price per person, plus the extra per person\n'));
 });
 
 test('the booking message can add up a Can-Am with the waterfall (its own price line in es and en)', () => {
@@ -1143,15 +1152,17 @@ test('the privacy policy says a booking by email goes through Formspree with the
   assert.equal(paragraph(en, 'privacy.updated'), 'Last updated: December 19, 2026.');
 });
 
-test('every combo card prices its base tour, then "+" the second one per person', () => {
+test('every combo card prices both tours, then "+" the extra per person', () => {
   const BUGGY = ['tours.buggy.title', 'buggy', 'US$75'];
   const HORSE = ['tours.horse.title', 'horse', 'US$60'];
-  const TOTAL = ['combos.total', 'horse+combo', 'US$70'];
+  const CITY = ['tours.city.short', 'city', 'US$12'];
+  const BEACH = ['tours.beach.short', 'beach', 'US$15'];
+  const EXTRA = ['combos.extra.short', 'combo', 'US$10'];
   const expected = {
-    'city-buggy': [BUGGY, ['tours.city.short', 'combo', 'US$10']],
-    'buggy-beach': [BUGGY, ['tours.beach.short', 'combo', 'US$10']],
-    'city-horse': [HORSE, ['tours.city.short', 'combo', 'US$10'], TOTAL],
-    'horse-beach': [HORSE, ['tours.beach.short', 'combo', 'US$10'], TOTAL]
+    'city-buggy': [BUGGY, CITY, EXTRA],
+    'buggy-beach': [BUGGY, BEACH, EXTRA],
+    'city-horse': [HORSE, CITY, EXTRA, ['combos.total', 'horse+city+combo', 'US$82']],
+    'horse-beach': [HORSE, BEACH, EXTRA, ['combos.total', 'horse+beach+combo', 'US$85']]
   };
   for (const file of MAIN_PAGES) {
     const html = read(file);
@@ -1166,7 +1177,7 @@ test('every combo card prices its base tour, then "+" the second one per person'
         else if (!key.startsWith('price.')) name = key;
       }
       assert.deepEqual(found, lines, `${file}: ${id}`);
-      assert.equal((list.match(/>\+ </g) || []).length, 1, `${file}: ${id}: one "+"`);
+      assert.equal((list.match(/>\+ </g) || []).length, 2, `${file}: ${id}: both added with "+"`);
     }
   }
 });
