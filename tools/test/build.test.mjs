@@ -424,16 +424,17 @@ test('the Can-Am card says transport is not in the price and what it costs: US$1
   assert.ok(read('llms.txt').includes('  - Optional round-trip transport from the port: US$125 for a group of up to 8 people, +US$25 per extra person\n'));
 });
 
-test('the Can-Am card and the FAQ say the tours start from the cruise ports', () => {
-  const says = { 'es/index.html': ['Los tours inician desde tu puerto', 'Los tours en Can-Am inician desde los puertos'],
-    'index.html': ['Tours start from your cruise port', 'Can-Am tours start from the ports'],
-    'fr/index.html': ['Les excursions partent de votre port', 'Les excursions en Can-Am partent des ports'],
-    'it/index.html': ['I tour partono dal tuo porto', 'I tour in Can-Am partono dai porti'] };
-  for (const [file, [card, faq]] of Object.entries(says)) {
+test('the Can-Am card and the FAQ say the Can-Am are not at the port: the transport waits there and takes you to them', () => {
+  const says = { 'es/index.html': ['Los Can-Am no están en el puerto', 'El transporte te espera en Amber Cove o Taíno Bay', 'Si llegas por tu cuenta, te confirmamos el punto de encuentro'],
+    'index.html': ['The Can-Am are not at the port', 'Our transport waits for you at Amber Cove or Taíno Bay', 'If you come on your own, we confirm the meeting point'],
+    'fr/index.html': ['Les Can-Am ne sont pas au port', 'Le transport vous attend à Amber Cove ou Taíno Bay', 'Si vous venez par vos propres moyens, nous vous confirmons le point de rendez-vous'],
+    'it/index.html': ['I Can-Am non sono al porto', 'Il trasporto ti aspetta ad Amber Cove o Taíno Bay', 'Se vieni per conto tuo, ti confermiamo il punto d’incontro'] };
+  for (const [file, phrases] of Object.entries(says)) {
     const html = read(file);
-    const place = html.split('id="tour-canam"')[1].split('data-picker="route"')[0].match(/<p class="tour-card__place">[\s\S]*?data-i18n="tours\.canam\.place">([^<]*)</);
-    assert.ok(place && place[1].startsWith(card) && place[1].includes('Amber Cove') && place[1].includes('Taíno Bay'), `${file}: card`);
-    assert.ok(html.match(/data-i18n="faq\.1\.a">([^<]*)</)[1].includes(faq), `${file}: FAQ 1`);
+    const place = (html.split('id="tour-canam"')[1].split('data-picker="route"')[0]
+      .match(/<p class="tour-card__place">[\s\S]*?data-i18n="tours\.canam\.place">([^<]*)</) || [])[1] || '';
+    for (const phrase of phrases) assert.ok(place.includes(phrase), `${file}: card says "${phrase}", got "${place}"`);
+    assert.ok(html.match(/data-i18n="faq\.1\.a">([^<]*)</)[1].includes(phrases[0]), `${file}: FAQ 1`);
   }
 });
 
