@@ -35,16 +35,15 @@
               </select>
             </div>
 
-            <!-- Shown only for "Combos": which combo (src/partials/combos.html). It costs both its tours plus the
-                 extra per person. data-combo-base is the first one: "buggy" = a vehicle of the Vehicle field, else the id of its
-                 per-person table ("horse"); data-combo-second is the per-person table of the other ("city", "beach"). Same values and order as the combo cards. -->
+            <!-- Shown only for "Combos": which combo (src/partials/combos.html). data-combo-base says what it is priced on:
+                 "buggy" = a vehicle of the Vehicle field, else the id of the per-person table it is built on ("horse"). Same values and order as the combo cards. -->
             <div class="field" data-combo-field hidden>
               <label class="field__label" for="booking-combo" data-i18n="booking.combo">Combo</label>
               <select class="field__input field__input--select" id="booking-combo" name="combo">
-                <option value="city-buggy" data-combo-base="buggy" data-combo-second="city" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
-                <option value="buggy-beach" data-combo-base="buggy" data-combo-second="beach" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</option>
-                <option value="city-horse" data-combo-base="horse" data-combo-second="city" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
-                <option value="horse-beach" data-combo-base="horse" data-combo-second="beach" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
+                <option value="city-buggy" data-combo-base="buggy" data-i18n="combos.city-buggy.title">City Tour + Buggy</option>
+                <option value="buggy-beach" data-combo-base="buggy" data-i18n="combos.buggy-beach.title">Buggy + Beach Day</option>
+                <option value="city-horse" data-combo-base="horse" data-i18n="combos.city-horse.title">City Tour + Cabalgata</option>
+                <option value="horse-beach" data-combo-base="horse" data-i18n="combos.horse-beach.title">Cabalgata + Beach Day</option>
               </select>
             </div>
 

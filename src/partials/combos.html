@@ -2,21 +2,19 @@
          Two activities on one day ashore, with round-trip transport from the port. Shared partial src/partials/combos.html,
          included by src/index.html after the tours. Booked like any other tour: 50% of the total, or the full price, also
          with PayPal in the booking form.
-         A combo costs both tours at their own prices (as if booked apart), plus the extra per person of the
-         data-pricing="combo" table below, all for the size of the group:
-         - City Tour + Buggy, Buggy + Beach Day: the vehicles of the "Buggies y ATV" card (table "buggy"), plus the City Tour
-           or the Beach Day per person (tables "city", "beach"), plus the extra;
-         - City Tour + Horseback Riding, Horseback Riding + Beach Day: the same with the horseback price per person ("horse").
+         A combo costs its base plus the extra per person of the data-pricing="combo" table below:
+         - City Tour + Buggy, Buggy + Beach Day: a vehicle of the "Buggies y ATV" card (table "buggy");
+         - City Tour + Horseback Riding, Horseback Riding + Beach Day: the horseback price per person (table "horse").
          The Can-Am is another excursion (src/partials/canam.html), never part of a combo.
-         Each card lists the "from" price of both tours and of the extra; the horseback cards, priced per person
-         throughout, add the total (data-price-from="horse+city+combo").
-         data-price-plain keeps the year-end regular price of the tours off these cards.
+         Each card lists the "from" price of its base, then "+" the second activity at the lowest extra per person; the
+         horseback cards, priced per person throughout, add the total (data-price-from="horse+combo").
+         data-price-plain keeps the year-end regular price of the base tours off these cards.
          No year-end offer here: no crossed-out prices and no offer badge. -->
     <section class="section combos" id="combos" aria-labelledby="combos-title">
       <div class="container">
         <header class="section-head" data-reveal>
           <h2 class="section-head__title" id="combos-title" data-i18n="combos.title">Combos: dos aventuras en un día</h2>
-          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el precio de cada una, más un extra por persona según el tamaño del grupo.</p>
+          <p class="section-head__lead" data-i18n="combos.lead">Junta dos excursiones en tu día en tierra, con transporte ida y vuelta desde el puerto. Pagas el ATV o buggy, o la cabalgata, y un extra pequeño por persona por la segunda actividad.</p>
         </header>
 
         <ul class="combo-grid">
@@ -32,8 +30,7 @@
             </ul>
             <ul class="combo-card__prices">
               <li><span class="combo-card__tour"><span data-i18n="tours.buggy.title">Buggies y ATV</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="buggy" data-price-plain>US$75</strong> <span data-i18n="price.perVehicle">por vehículo</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="city" data-price-plain>US$12</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="combos.extra.short">Extra del combo</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-buggy" data-i18n="combos.book">Reservar este combo</a>
             <p class="combo-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
@@ -50,8 +47,7 @@
             </ul>
             <ul class="combo-card__prices">
               <li><span class="combo-card__tour"><span data-i18n="tours.buggy.title">Buggies y ATV</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="buggy" data-price-plain>US$75</strong> <span data-i18n="price.perVehicle">por vehículo</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="tours.beach.short">Beach Day</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="beach" data-price-plain>US$15</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="combos.extra.short">Extra del combo</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour">+ <span data-i18n="tours.beach.short">Beach Day</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="buggy-beach" data-i18n="combos.book">Reservar este combo</a>
             <p class="combo-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
@@ -68,9 +64,8 @@
             </ul>
             <ul class="combo-card__prices">
               <li><span class="combo-card__tour"><span data-i18n="tours.horse.title">Cabalgata</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse" data-price-plain>US$60</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="city" data-price-plain>US$12</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="combos.extra.short">Extra del combo</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour"><span data-i18n="combos.total">Total</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse+city+combo" data-price-plain>US$82</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour">+ <span data-i18n="tours.city.short">City Tour</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour"><span data-i18n="combos.total">Total</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse+combo" data-price-plain>US$70</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="city-horse" data-i18n="combos.book">Reservar este combo</a>
             <p class="combo-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
@@ -87,9 +82,8 @@
             </ul>
             <ul class="combo-card__prices">
               <li><span class="combo-card__tour"><span data-i18n="tours.horse.title">Cabalgata</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse" data-price-plain>US$60</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="tours.beach.short">Beach Day</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="beach" data-price-plain>US$15</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour">+ <span data-i18n="combos.extra.short">Extra del combo</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
-              <li><span class="combo-card__tour"><span data-i18n="combos.total">Total</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse+beach+combo" data-price-plain>US$85</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour">+ <span data-i18n="tours.beach.short">Beach Day</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="combo" data-price-plain>US$10</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
+              <li><span class="combo-card__tour"><span data-i18n="combos.total">Total</span></span> <span class="combo-card__amount"><span data-i18n="price.from">desde</span> <strong data-price-from="horse+combo" data-price-plain>US$70</strong> <span data-i18n="price.perPerson">por persona</span></span></li>
             </ul>
             <a class="btn btn--sun" href="#booking" data-book="combo" data-book-combo="horse-beach" data-i18n="combos.book">Reservar este combo</a>
             <p class="combo-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>

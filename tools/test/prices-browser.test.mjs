@@ -91,22 +91,19 @@ test('no quote without seats, without a covering column or without a price', () 
   assert.equal(prices.vehicleTotal(1, 1, columns, [null, 75]), null);
 });
 
-test('a combo adds both tours and the extra per person', () => {
+test('a combo adds the extra per person to the base quote', () => {
   const prices = loadSitePrices();
   const buggies = { total: 240, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2 };
-  assert.deepEqual({ ...prices.comboTotal(buggies, { total: 60, perPerson: 20 }, 15, 3) },
-    { total: 345, basePerPerson: null, secondPerPerson: 20, extraPerPerson: 15, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2 });
-  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, { total: 60, perPerson: 30 }, 20, 2) },
-    { total: 270, basePerPerson: 85, secondPerPerson: 30, extraPerPerson: 20, perPerson: 135, perVehicle: null, vehicles: null, seats: null });
+  assert.deepEqual({ ...prices.comboTotal(buggies, 15, 3) },
+    { total: 285, perPerson: null, perVehicle: 120, vehicles: 2, seats: 2, extraPerPerson: 15 });
+  assert.deepEqual({ ...prices.comboTotal({ total: 170, perPerson: 85 }, 20, 2) },
+    { total: 210, perPerson: 105, perVehicle: null, vehicles: null, seats: null, extraPerPerson: 20 });
 });
 
-test('no combo price without the price of both tours and the extra', () => {
+test('no combo price without a base quote or an extra', () => {
   const prices = loadSitePrices();
-  const horse = { total: 170, perPerson: 85 };
-  const city = { total: 60, perPerson: 30 };
-  assert.equal(prices.comboTotal(null, city, 20, 2), null);
-  assert.equal(prices.comboTotal(horse, null, 20, 2), null);
-  assert.equal(prices.comboTotal(horse, city, null, 2), null);
+  assert.equal(prices.comboTotal(null, 20, 2), null);
+  assert.equal(prices.comboTotal({ total: 170, perPerson: 85 }, null, 2), null);
 });
 
 test('a per-vehicle extra (the Can-Am waterfall) is charged once per vehicle, on a copy of the quote', () => {
@@ -151,23 +148,11 @@ function loadSitePricesOnRealTables() {
   return context.SitePrices;
 }
 
-test('the real combos: 2 people in one buggy with the City Tour pay US$220, and every group size adds both tours and its extra', () => {
-  const prices = loadSitePricesOnRealTables();
-  const total = (people, base, option, second) => {
-    const extra = prices.quote('combo', people, 'basic').perPerson;
-    return prices.comboTotal(prices.quote(base, people, option), prices.quote(second, people, 'basic'), extra, people).total;
-  };
-  assert.equal(total(2, 'buggy', 'buggy', 'city'), 120 + 2 * 30 + 2 * 20);
-  assert.equal(total(4, 'buggy', 'buggy-family', 'beach'), 160 + 4 * 30 + 4 * 15);
-  assert.equal(total(6, 'horse', 'basic', 'city'), 6 * (65 + 15 + 12));
-  assert.equal(total(20, 'horse', 'basic', 'beach'), 20 * (60 + 15 + 10));
-});
-
 test('in the page, "all" leaves the combo extra out and "a+b" adds the lowest prices', () => {
   const prices = loadSitePricesOnRealTables();
   assert.equal(prices.minPrice('all'), 12);
   assert.equal(prices.minPrice('combo'), 10);
-  assert.equal(prices.minPrice('horse+city+combo'), 82);
+  assert.equal(prices.minPrice('horse+combo'), 70);
   assert.equal(prices.minPrice('horse+nope'), null);
 });
 

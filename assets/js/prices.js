@@ -25,8 +25,7 @@
  * data-charge="extra" is not a vehicle but an optional add-on charged per vehicle (the Can-Am waterfall,
  * vehicleExtra()); it is never a "from" price.
  * The combos' extra per person is one more table, data-pricing="combo" (one price per person per group size, read
- * like a per-person table): a combo costs its two tours (vehicles or a per-person tour, and a per-person tour) plus
- * that extra (comboTotal()).
+ * like a per-person table): a combo costs its base (a vehicle or a per-person tour) plus that extra (comboTotal()).
  * It counts for its own scope, never for "all".
  * A cell on offer puts its regular price first, crossed out (<td><s>US$140</s> US$120</td>): only the
  * amount outside the <s> is charged. The build writes the crossed-out "from" prices; this script leaves them.
@@ -237,29 +236,25 @@
   }
 
   /**
-   * Combo arithmetic: both tours at their own prices, plus the extra per person for the whole group. Kept apart from the DOM so it can be tested.
+   * Combo arithmetic: the base quote (a vehicle or a per-person tour), plus the extra per person for the whole
+   * group. Kept apart from the DOM so it can be tested.
    * @param {{total: number, perPerson: number|null, perVehicle?: number, vehicles?: number, seats?: number}|null} base -
-   *   quote() result for the combo's first tour (vehicles or a per-person tour).
-   * @param {{perPerson: number|null}|null} second - quote() result for its second tour (always per person).
+   *   quote() result for the combo's base.
    * @param {number|null} extraPerPerson - The combo's extra per person for this group size.
    * @param {number} people - Group size.
-   * @returns {{total: number, basePerPerson: number|null, secondPerPerson: number, extraPerPerson: number,
-   *   perPerson: number|null, perVehicle: number|null, vehicles: number|null, seats: number|null}|null} The breakdown
-   *   (basePerPerson and perPerson, the sum of the three, only when the first tour is per person), or null when the
-   *   price of a tour or the extra is missing.
+   * @returns {{total: number, perPerson: number|null, perVehicle: number|null, vehicles: number|null,
+   *   seats: number|null, extraPerPerson: number}|null} The breakdown (perPerson only for a per-person base: its
+   *   price plus the extra), or null without a base or an extra.
    */
-  function comboTotal(base, second, extraPerPerson, people) {
-    if (!base || !second || typeof second.perPerson !== 'number' || typeof extraPerPerson !== 'number') return null;
-    var isPerPerson = typeof base.perPerson === 'number';
+  function comboTotal(base, extraPerPerson, people) {
+    if (!base || typeof extraPerPerson !== 'number') return null;
     return {
-      total: base.total + (second.perPerson + extraPerPerson) * people,
-      basePerPerson: isPerPerson ? base.perPerson : null,
-      secondPerPerson: second.perPerson,
-      extraPerPerson: extraPerPerson,
-      perPerson: isPerPerson ? base.perPerson + second.perPerson + extraPerPerson : null,
+      total: base.total + extraPerPerson * people,
+      perPerson: typeof base.perPerson === 'number' ? base.perPerson + extraPerPerson : null,
       perVehicle: typeof base.perVehicle === 'number' ? base.perVehicle : null,
       vehicles: base.vehicles || null,
-      seats: base.seats || null
+      seats: base.seats || null,
+      extraPerPerson: extraPerPerson
     };
   }
 
@@ -352,7 +347,7 @@
    * Lowest price of one table, of a tour that groups several tables (the boats share
    * data-tour="catamaran"), or the lowest price per person of every per-person tour (vehicle
    * prices are per vehicle and combo prices are add-ons, so "all" leaves them out). Parts joined by "+"
-   * add up (a horseback combo: "horse+city+combo").
+   * add up (a horseback combo: "horse+combo").
    * Extra rows are skipped: they are add-ons, not a price you can book on its own.
    * @param {string} tourId - Table id (data-prices), group id (data-tour), "all", or parts joined by "+".
    * @returns {number|null} USD, or null when nothing is priced (or a part has no price).

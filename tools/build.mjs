@@ -625,40 +625,42 @@ function canamPriceLines(tables, dict) {
 }
 
 /**
- * Price lines of the combos for llms.txt: which combos there are and the two tours each one adds (the booking form's
+ * Price lines of the combos for llms.txt: which combos there are and what each is priced on (the booking form's
  * combo picker), the extra per person by group size (the data-pricing="combo" table) and how they are booked.
  * @param {Array<object>} tables - Parsed price tables.
  * @param {Record<string, string>} dict - English dictionary.
- * @param {Array<{name: string, base: string, second: string}>} combos - The combos of the booking form, in order (comboOptionsOf).
+ * @param {Array<{name: string, base: string}>} combos - The combos of the booking form, in order (comboOptionsOf).
  * @returns {string[]} The lines ([] when there is no combo table).
  */
 function comboPriceLines(tables, dict, combos) {
   const combo = tables.find((table) => table.pricing === 'combo');
   if (!combo) return [];
-  // Both tours of each combo: a vehicle of the buggy tour or a per-person tour, plus a per-person tour.
-  const prices = combos.map(({ name, base, second }) => {
+  // Grouped by what they are priced on: a vehicle of the buggy tour or a per-person tour.
+  const kinds = [...new Set(combos.map((item) => item.base))].map((base) => {
+    const names = combos.filter((item) => item.base === base).map((item) => item.name).join(' and ');
     const title = dict[`tours.${base}.title`] || base;
-    const first = scopePricing(tables, base) === 'vehicle' ? `the price of a vehicle of the ${title} tour` : `the ${title} price per person`;
-    return `${name}: ${first}, plus the ${dict[`tours.${second}.short`] || second} price per person, plus the extra per person`;
+    const pricedOn = scopePricing(tables, base) === 'vehicle'
+      ? `the price of a vehicle of the ${title} tour`
+      : `the ${title} price per person`;
+    return `${names}: ${pricedOn}, plus the extra per person`;
   });
   const names = combos.length ? [`Combos: ${combos.map((item) => item.name).join(', ')}`] : [];
   const extras = combo.rows
     .filter((row) => row.min !== null && row.max !== null && row.cells[0] !== null)
     .map((row) => `${row.min} to ${row.max} people: +${formatUsd(row.cells[0])} per person`);
   const deposit = combo.depositPercent ? [`${combo.depositPercent}% of the total to book`] : [];
-  return [...names, ...prices, ...extras, ...deposit];
+  return [...names, ...kinds, ...extras, ...deposit];
 }
 
 /**
  * Combos of the booking form's combo picker, as written on a rendered page.
  * @param {string} html - Rendered page (English).
- * @returns {Array<{name: string, base: string, second: string}>} Each combo's name and the price tables of its two tours
- *   (data-combo-base, data-combo-second), in order.
+ * @returns {Array<{name: string, base: string}>} Each combo's name and data-combo-base (the price table it is built on), in order.
  */
 function comboOptionsOf(html) {
   const select = (html.match(/<select\b[^>]*\bid="booking-combo"[^>]*>([\s\S]*?)<\/select>/) || [null, ''])[1];
-  return [...select.matchAll(/<option value="[^"]+" data-combo-base="([^"]+)" data-combo-second="([^"]+)"[^>]*>([^<]*)<\/option>/g)]
-    .map((match) => ({ name: decodeEntities(match[3]).trim(), base: match[1], second: match[2] }));
+  return [...select.matchAll(/<option value="[^"]+" data-combo-base="([^"]+)"[^>]*>([^<]*)<\/option>/g)]
+    .map((match) => ({ name: decodeEntities(match[2]).trim(), base: match[1] }));
 }
 
 /**
@@ -703,7 +705,7 @@ function buildLlms({ site, dictEn, tables, mainTemplate, templates, rendered, er
       name: textOf(dictEn, 'combos.title', errors, where),
       url: `${absoluteUrl(site.origin, homePath(config.DEFAULT_LANG))}#combos`,
       description: textOf(dictEn, 'combos.lead', errors, where),
-      from: `${formatUsd(comboFrom)} per person on top of the price of each tour`,
+      from: `${formatUsd(comboFrom)} per person on top of the activity price`,
       priceLines: comboPriceLines(tables, dictEn, comboOptionsOf(home ? home.html : ''))
     });
   }
