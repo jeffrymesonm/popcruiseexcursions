@@ -1613,8 +1613,9 @@ button {
   font-size: 0.875rem;
 }
 
-/* Where a tour leaves from (boats: Sosúa beach), with a map pin. */
-.tour-card__place {
+/* Where a tour leaves from (boats: Sosúa beach), with a map pin; the minimum age, with a person. */
+.tour-card__place,
+.tour-card__age {
   display: flex;
   align-items: flex-start;
   gap: 0.45rem;
@@ -1624,7 +1625,8 @@ button {
   line-height: 1.35;
 }
 
-.tour-card__place svg {
+.tour-card__place svg,
+.tour-card__age svg {
   width: 1.125rem;
   height: 1.125rem;
   flex: none;

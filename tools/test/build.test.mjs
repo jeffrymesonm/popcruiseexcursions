@@ -1206,8 +1206,13 @@ test('minimum ages (client, 2026-12-21): Damajagua 8, horseback 7, buggies 5, on
     for (const [tour, text] of Object.entries(ages)) {
       const start = html.indexOf(`<li class="tour-card" id="tour-${tour}"`);
       const card = html.slice(start, html.indexOf('tour-card__visual', start));
-      const note = (card.match(/<p class="tour-card__note">[\s\S]*?<\/p>/) || [''])[0];
-      assert.equal(decodeEntities((note.match(new RegExp(`data-i18n="tours\\.${tour}\\.age">([^<]*)<`)) || [])[1] || ''), text, `${file}: ${tour} card`);
+      // Under the description, above the prices: the bottom of a stacked card is soon covered by the next one.
+      const age = (card.match(/<p class="tour-card__age">[\s\S]*?<\/p>/) || [''])[0];
+      assert.ok(age.includes('<use href="#icon-user"/>'), `${file}: ${tour}: the age has its icon`);
+      assert.equal(textOf(age, `tours.${tour}.age`), text, `${file}: ${tour} card`);
+      assert.ok(card.indexOf(`tours.${tour}.desc`) < card.indexOf('tour-card__age') && card.indexOf('tour-card__age') < card.indexOf('<table'), `${file}: ${tour}: under the description`);
+      const note = (card.match(/<p class="tour-card__note[\s\S]*?<\/p>/) || [''])[0];
+      assert.ok(!note.includes('.age'), `${file}: ${tour}: not in the small print`);
     }
     const combos = html.match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/)[0].split('<li class="combo-card"').slice(1);
     for (const [id, tour] of Object.entries(COMBO_AGE)) {
