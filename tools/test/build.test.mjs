@@ -17,6 +17,7 @@ import { build, assetVersion } from '../build.mjs';
 import { parsePriceTables, minPrice, formatUsd } from '../lib/prices.mjs';
 import { PAGES, DICTIONARY_FILES } from '../site.config.mjs';
 import { loadDictionaries } from '../lib/dictionaries.mjs';
+import { decodeEntities } from '../lib/translate.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const ORIGIN = 'https://popcruiseexcursions.com';
@@ -244,7 +245,7 @@ test('JSON-LD describes the business, seven tours and the FAQ', () => {
   const falls = trips.find((trip) => trip['@id'].endsWith('#tour-damajagua'));
   assert.equal(falls.offers.lowPrice, 50);
   assert.equal(falls.offers.highPrice, 120);
-  assert.equal(graph.find((node) => node['@type'] === 'FAQPage').mainEntity.length, 11);
+  assert.equal(graph.find((node) => node['@type'] === 'FAQPage').mainEntity.length, 12);
 });
 
 test('title targets both ports', () => {
@@ -255,10 +256,10 @@ test('title targets both ports', () => {
   assert.match(html.match(/<h1[\s\S]*?<\/h1>/)[0], /Puerto Plata/);
 });
 
-test('eleven FAQs in every main version', () => {
+test('twelve FAQs in every main version', () => {
   for (const file of MAIN_PAGES) {
     const faq = graphOf(read(file)).find((node) => node['@type'] === 'FAQPage');
-    assert.equal(faq.mainEntity.length, 11, file);
+    assert.equal(faq.mainEntity.length, 12, file);
   }
 });
 
@@ -1039,7 +1040,6 @@ test('terms, FAQ and combos section: combos are booked and paid like any tour, o
   assert.ok(textOf('booking-terms/index.html', 'terms.payment.text').includes('On the excursions and combos you can also pay the full price in advance'));
   assert.ok(!textOf('es/terminos-de-reserva/index.html', 'terms.book.text').includes('combos'));
   assert.ok(!textOf('booking-terms/index.html', 'terms.book.text').includes('combos'));
-  assert.ok(read('booking-terms/index.html').includes('Last updated: December 19, 2026.'));
   const faq = { 'es/index.html': 'Los tours en Can-Am y los barcos se confirman primero', 'index.html': 'Can-Am tours and boats are confirmed first',
     'fr/index.html': 'Les excursions en Can-Am et les bateaux sont confirmés d’abord', 'it/index.html': 'I tour in Can-Am e le barche si confermano prima' };
   for (const [file, phrase] of Object.entries(faq)) assert.ok(textOf(file, 'faq.11.a').includes(phrase), `${file}: "${phrase}"`);
@@ -1049,7 +1049,7 @@ test('terms, FAQ and combos section: combos are booked and paid like any tour, o
     assert.match(textOf(file, 'combos.note'), /PayPal/, `${file}: payable with PayPal`);
     const cards = section.split('<li class="combo-card"').slice(1);
     assert.equal(cards.length, 4, file);
-    for (const card of cards) assert.match(card.split('<li class="combo-card"')[0], /data-book="combo"[\s\S]*<p class="combo-card__note" data-i18n="tours\.deposit">/, `${file}: every card says its deposit`);
+    for (const card of cards) assert.match(card.split('<li class="combo-card"')[0], /data-book="combo"[\s\S]*<p class="combo-card__note"><span data-i18n="tours\.deposit">/, `${file}: every card says its deposit`);
   }
 });
 
@@ -1131,6 +1131,97 @@ test('booking by email asks for the visitor\'s email in the form and sends throu
     assert.ok(dicts[lang]['booking.sentEmailPaid'].includes('{email}') && dicts[lang]['booking.sentEmailPaid'].includes('{code}'), `${lang}: keeps the booking code of a paid booking`);
     assert.ok(!/app|messagerie/i.test(dicts[lang]['booking.sentEmail'].replace(/WhatsApp/g, '')), `${lang}: no email app any more`);
   }
+});
+
+test('the cancellation policy the client sent: terms page (es, en), FAQ 7 on every page with it, llms.txt; no old terms', () => {
+  const textOf = (html, key) => (html.match(new RegExp(`data-i18n="${key.replace(/\./g, '\\.')}">([^<]*)<`)) || [])[1];
+  const terms = {
+    'es/terminos-de-reserva/index.html': {
+      'terms.cancel.title': 'Política de cancelación y reembolso',
+      'terms.cancel.week': '7 días o más antes de la excursión: reembolso del 100&nbsp;%.',
+      'terms.cancel.days': 'De 3 a 6 días antes de la excursión: reembolso del 50&nbsp;%.',
+      'terms.cancel.late': 'Menos de 72 horas antes de la excursión: no se realizarán reembolsos.',
+      'terms.cancel.cruise': 'Cancelación de escala del crucero: reembolso del 100&nbsp;% si la naviera cancela la escala programada en Puerto Plata.',
+      'terms.cancel.text': 'Importante: Todas las solicitudes de cancelación deben presentarse por escrito (por WhatsApp o por correo). Los reembolsos se calculan sobre el importe total pagado por la reserva.',
+      'terms.cancel.changes': 'Los cambios de fecha están sujetos a disponibilidad y a la aprobación de Puerto Plata Cruise Excursions.',
+      'terms.updated': 'Última actualización: 21 de diciembre de 2026.'
+    },
+    'booking-terms/index.html': {
+      'terms.cancel.title': 'Cancellation and refund policy',
+      'terms.cancel.week': '7 days or more before the tour: 100% refund.',
+      'terms.cancel.days': '3 to 6 days before the tour: 50% refund.',
+      'terms.cancel.late': 'Less than 72 hours before the tour: no refunds.',
+      'terms.cancel.cruise': 'Cruise port call cancelled: 100% refund if the cruise line cancels the scheduled call at Puerto Plata.',
+      'terms.cancel.text': 'Important: All cancellation requests must be made in writing (by WhatsApp or email). Refunds are calculated on the total amount paid for the booking.',
+      'terms.cancel.changes': 'Date changes are subject to availability and to approval by Puerto Plata Cruise Excursions.',
+      'terms.updated': 'Last updated: December 21, 2026.'
+    }
+  };
+  for (const [file, texts] of Object.entries(terms)) {
+    const html = read(file);
+    for (const [key, text] of Object.entries(texts)) assert.equal(textOf(html, key), text, `${file}: ${key}`);
+    const list = (html.match(/<ul class="legal__list">([\s\S]*?)<\/ul>/) || [])[1] || '';
+    assert.deepEqual([...list.matchAll(/data-i18n="([^"]+)"/g)].map((match) => match[1]),
+      ['terms.cancel.week', 'terms.cancel.days', 'terms.cancel.late', 'terms.cancel.cruise'], `${file}: the four cases, as a list`);
+  }
+  const es = 'Si cancelas con 7 días o más de anticipación, te devolvemos el 100% de lo pagado; de 3 a 6 días antes, el 50%; con menos de 72 horas, no hay reembolso. Si la naviera cancela la escala en Puerto Plata, te devolvemos el 100%. La cancelación se pide por escrito, por WhatsApp o por correo.';
+  const en = 'If you cancel 7 or more days ahead, we refund 100% of what you paid; 3 to 6 days ahead, 50%; with less than 72 hours, there is no refund. If the cruise line cancels the call at Puerto Plata, we refund 100%. Cancellations are requested in writing, by WhatsApp or email.';
+  const faq = {
+    'es/index.html': es,
+    'es/catamaran-puerto-plata/index.html': es,
+    'index.html': en,
+    'puerto-plata-catamaran/index.html': en,
+    'fr/index.html': 'Si vous annulez 7 jours ou plus à l’avance, nous vous remboursons 100\u00a0% du montant payé\u202f; de 3 à 6 jours avant, 50\u00a0%\u202f; à moins de 72\u00a0heures, aucun remboursement. Si la compagnie de croisière annule l’escale à Puerto Plata, nous vous remboursons 100\u00a0%. L’annulation se demande par écrit, par WhatsApp ou par e-mail.',
+    'it/index.html': 'Se cancelli 7 o più giorni prima, ti rimborsiamo il 100% di quanto pagato; da 3 a 6 giorni prima, il 50%; a meno di 72 ore, nessun rimborso. Se la compagnia di crociera cancella lo scalo a Puerto Plata, ti rimborsiamo il 100%. La cancellazione si chiede per iscritto, via WhatsApp o e-mail.'
+  };
+  for (const [file, text] of Object.entries(faq)) {
+    const html = read(file);
+    assert.equal(decodeEntities(textOf(html, 'faq.7.a') || ''), text, `${file}: FAQ 7`);
+    assert.ok(html.includes(JSON.stringify(text).slice(1, -1)) || html.includes(text), `${file}: FAQ 7 in the JSON-LD too`);
+  }
+  assert.ok(read('llms.txt').includes(en), 'llms.txt');
+  const old = /\b10 (días|days|jours|giorni)\b|\b90(&nbsp;|\u00a0)?%/;
+  for (const file of [...MAIN_PAGES, ...LEGAL_PAGES.map((page) => page.file), 'es/catamaran-puerto-plata/index.html', 'puerto-plata-catamaran/index.html', 'llms.txt']) {
+    assert.ok(!old.test(read(file).replace(/<style[\s\S]*?<\/style>/g, '')), `${file}: no old cancellation terms`);
+  }
+});
+
+test('minimum ages (client, 2026-12-21): Damajagua 8, horseback 7, buggies 5, on their cards, the combos and FAQ 12', () => {
+  const AGES = {
+    'es/index.html': { damajagua: 'Edad mínima: 8 años.', horse: 'Edad mínima: 7 años.', buggy: 'Edad mínima: 5 años.' },
+    'index.html': { damajagua: 'Minimum age: 8 years.', horse: 'Minimum age: 7 years.', buggy: 'Minimum age: 5 years.' },
+    'fr/index.html': { damajagua: 'Âge minimum\u00a0: 8\u00a0ans.', horse: 'Âge minimum\u00a0: 7\u00a0ans.', buggy: 'Âge minimum\u00a0: 5\u00a0ans.' },
+    'it/index.html': { damajagua: 'Età minima: 8 anni.', horse: 'Età minima: 7 anni.', buggy: 'Età minima: 5 anni.' }
+  };
+  const FAQ_12 = {
+    'es/index.html': ['¿Hay una edad mínima?', 'Sí: 8 años en los Charcos de Damajagua, 7 en la cabalgata y 5 en los buggies y ATV. Los combos piden la misma edad que su buggy o su cabalgata. Si viajas con niños en otra excursión, escríbenos antes de reservar.'],
+    'index.html': ['Is there a minimum age?', 'Yes: 8 years for the Damajagua Waterfalls, 7 for horseback riding and 5 for the buggies and ATVs. Combos ask for the same age as their buggy or horseback ride. Traveling with children on another tour? Message us before you book.'],
+    'fr/index.html': ['Y a-t-il un âge minimum\u202f?', 'Oui\u00a0: 8\u00a0ans pour les cascades de Damajagua, 7\u00a0ans pour la balade à cheval et 5\u00a0ans pour les buggies et les quads. Les combos demandent le même âge que leur buggy ou leur balade à cheval. Vous voyagez avec des enfants pour une autre excursion\u202f? Écrivez-nous avant de réserver.'],
+    'it/index.html': ['C’è un’età minima?', 'Sì: 8 anni per le cascate di Damajagua, 7 per la passeggiata a cavallo e 5 per buggy e quad. I combo chiedono la stessa età del loro buggy o della passeggiata a cavallo. Viaggi con bambini per un’altra escursione? Scrivici prima di prenotare.']
+  };
+  const COMBO_AGE = { 'city-buggy': 'buggy', 'buggy-beach': 'buggy', 'city-horse': 'horse', 'horse-beach': 'horse' };
+  const textOf = (html, key) => decodeEntities((html.match(new RegExp(`data-i18n="${key.replace(/\./g, '\\.')}">([^<]*)<`)) || [])[1] || '');
+  for (const [file, ages] of Object.entries(AGES)) {
+    const html = read(file);
+    for (const [tour, text] of Object.entries(ages)) {
+      const start = html.indexOf(`<li class="tour-card" id="tour-${tour}"`);
+      const card = html.slice(start, html.indexOf('tour-card__visual', start));
+      const note = (card.match(/<p class="tour-card__note">[\s\S]*?<\/p>/) || [''])[0];
+      assert.equal(decodeEntities((note.match(new RegExp(`data-i18n="tours\\.${tour}\\.age">([^<]*)<`)) || [])[1] || ''), text, `${file}: ${tour} card`);
+    }
+    const combos = html.match(/<section class="section combos" id="combos"[\s\S]*?<\/section>/)[0].split('<li class="combo-card"').slice(1);
+    for (const [id, tour] of Object.entries(COMBO_AGE)) {
+      const card = combos.find((part) => part.includes(`data-book-combo="${id}"`));
+      assert.equal(textOf(card, `tours.${tour}.age`), ages[tour], `${file}: combo ${id}`);
+    }
+    for (const tour of ['city', 'beach', 'catamaran', 'canam']) assert.ok(!html.includes(`tours.${tour}.age`), `${file}: no age for ${tour}`);
+    const [question, answer] = FAQ_12[file];
+    assert.equal(textOf(html, 'faq.12.q'), question, `${file}: FAQ 12 question`);
+    assert.equal(textOf(html, 'faq.12.a'), answer, `${file}: FAQ 12 answer`);
+    const faq = graphOf(html).find((node) => node['@type'] === 'FAQPage');
+    assert.ok(faq.mainEntity.some((item) => item.name === question && item.acceptedAnswer.text === answer), `${file}: FAQ 12 in the JSON-LD`);
+  }
+  assert.ok(read('llms.txt').includes(FAQ_12['index.html'][1]), 'llms.txt');
 });
 
 test('the privacy policy says a booking by email goes through Formspree with the visitor\'s email', () => {

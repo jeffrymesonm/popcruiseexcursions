@@ -8,7 +8,8 @@
  * the breadcrumbs reuse port.crumbs and port.home (src/i18n/ports.js).
  * Confirmed facts only: FAQ 1, 3, 7, 8 and 11 of the home page, and what the site's code does. No legal
  * name, tax ID (RNC) or address, and no rules on weather, no-shows, minors, liability or how and when
- * refunds are paid, until the client confirms them. When a text changes, change it in both languages and
+ * refunds are paid, until the client confirms them. The cancellation policy (terms.cancel.*) is the client's
+ * text of 2026-12-21. The minimum ages (client, 2026-12-21) are on the tour cards and in FAQ 12. When a text changes, change it in both languages and
  * update its "Last updated" date (privacy.updated, terms.updated).
  */
 window.SITE_TRANSLATIONS = window.SITE_TRANSLATIONS || {};
@@ -54,9 +55,14 @@ window.SITE_TRANSLATIONS.en = Object.assign(window.SITE_TRANSLATIONS.en || {}, {
   'terms.transport.text': 'The excursions include round-trip transport from the port where your cruise docks, Amber Cove or Taíno Bay. On Can-Am tours, and on catamarans and yachts, which leave from Sosúa beach, transport is optional and priced by group size.',
   'terms.payment.title': 'Deposit and payment',
   'terms.payment.text': 'Your booking is secured with a deposit by PayPal, Zelle or Cash App: 50% of the total on the excursions and combos, and a fixed amount on catamarans and yachts (shown on each boat’s card). The rest is paid in person on the day of the tour. On the excursions and combos you can also pay the full price in advance; Can-Am tours are not paid on the website but once we confirm availability.',
-  'terms.cancel.title': 'Cancellation and refunds',
-  'terms.cancel.text': 'If you cancel 10 or more days ahead, we refund 100% of what you paid; with less than 10 days, 50%. If your cruise ship doesn’t reach Puerto Plata, we refund 90%. To cancel, message us on WhatsApp or by email.',
+  'terms.cancel.title': 'Cancellation and refund policy',
+  'terms.cancel.week': '7 days or more before the tour: 100% refund.',
+  'terms.cancel.days': '3 to 6 days before the tour: 50% refund.',
+  'terms.cancel.late': 'Less than 72 hours before the tour: no refunds.',
+  'terms.cancel.cruise': 'Cruise port call cancelled: 100% refund if the cruise line cancels the scheduled call at Puerto Plata.',
+  'terms.cancel.text': 'Important: All cancellation requests must be made in writing (by WhatsApp or email). Refunds are calculated on the total amount paid for the booking.',
+  'terms.cancel.changes': 'Date changes are subject to availability and to approval by Puerto Plata Cruise Excursions.',
   'terms.timing.title': 'Timing and your ship',
   'terms.timing.text': 'We plan each tour around your ship’s departure time. When you book, tell us your ship’s name and your all-aboard time.',
-  'terms.updated': 'Last updated: December 19, 2026.'
+  'terms.updated': 'Last updated: December 21, 2026.'
 });

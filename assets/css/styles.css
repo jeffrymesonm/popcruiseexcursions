@@ -3269,6 +3269,11 @@ html:not(.js) .faq__icon {
   text-align: center;
 }
 
+/* The minimum age goes on its own line under the deposit, so it never breaks in two. */
+.combo-card__age {
+  display: block;
+}
+
 .combos__note {
   color: var(--color-muted-fg);
   line-height: 1.4;
@@ -3557,6 +3562,17 @@ html:not(.js) .faq__icon {
 
 .legal p {
   margin-top: 0.75rem;
+}
+
+/* A list of cases (the cancellation policy): bulleted, unlike the site's other lists. */
+.legal .legal__list {
+  margin-top: 0.75rem;
+  padding-left: 1.25rem;
+  list-style: disc;
+}
+
+.legal .legal__list li + li {
+  margin-top: 0.375rem;
 }
 
 .legal .legal__lead {

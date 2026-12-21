@@ -322,7 +322,7 @@
               </ul>
               <div class="tour-card__actions">
                 <a class="btn btn--sun" href="#booking" data-book="damajagua" data-i18n="tours.book">Reservar este tour</a>
-                <p class="tour-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
+                <p class="tour-card__note"><span data-i18n="tours.deposit">Se reserva con el 50% del total.</span> <span data-i18n="tours.damajagua.age">Edad mínima: 8 años.</span></p>
               </div>
             </div>
             <!-- Photo column, same in every tour card: tapping a thumbnail shows that photo
@@ -434,7 +434,7 @@
               </ul>
               <div class="tour-card__actions">
                 <a class="btn btn--sun" href="#booking" data-book="horse" data-i18n="tours.book">Reservar este tour</a>
-                <p class="tour-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
+                <p class="tour-card__note"><span data-i18n="tours.deposit">Se reserva con el 50% del total.</span> <span data-i18n="tours.horse.age">Edad mínima: 7 años.</span></p>
               </div>
             </div>
             <div class="tour-card__visual">
@@ -482,7 +482,7 @@
               </ul>
               <div class="tour-card__actions">
                 <a class="btn btn--sun" href="#booking" data-book="buggy" data-i18n="tours.book">Reservar este tour</a>
-                <p class="tour-card__note" data-i18n="tours.deposit">Se reserva con el 50% del total.</p>
+                <p class="tour-card__note"><span data-i18n="tours.deposit">Se reserva con el 50% del total.</span> <span data-i18n="tours.buggy.age">Edad mínima: 5 años.</span></p>
               </div>
             </div>
             <div class="tour-card__visual">
@@ -794,6 +794,19 @@
             </div>
             <div class="faq__item" data-faq-item>
               <h3 class="faq__question">
+                <button class="faq__trigger" type="button" id="faq-q12" aria-expanded="false" aria-controls="faq-a12" data-faq-trigger>
+                  <span data-i18n="faq.12.q">¿Hay una edad mínima?</span>
+                  <span class="faq__icon" aria-hidden="true"><svg><use href="#icon-plus"/></svg></span>
+                </button>
+              </h3>
+              <div class="faq__panel" id="faq-a12" role="region" aria-labelledby="faq-q12">
+                <div class="faq__panel-inner">
+                  <p class="faq__answer" data-i18n="faq.12.a">Sí: 8 años en los Charcos de Damajagua, 7 en la cabalgata y 5 en los buggies y ATV. Los combos piden la misma edad que su buggy o su cabalgata. Si viajas con niños en otra excursión, escríbenos antes de reservar.</p>
+                </div>
+              </div>
+            </div>
+            <div class="faq__item" data-faq-item>
+              <h3 class="faq__question">
                 <button class="faq__trigger" type="button" id="faq-q7" aria-expanded="false" aria-controls="faq-a7" data-faq-trigger>
                   <span data-i18n="faq.7.q">¿Cuál es la política de cancelación?</span>
                   <span class="faq__icon" aria-hidden="true"><svg><use href="#icon-plus"/></svg></span>
@@ -801,7 +814,7 @@
               </h3>
               <div class="faq__panel" id="faq-a7" role="region" aria-labelledby="faq-q7">
                 <div class="faq__panel-inner">
-                  <p class="faq__answer" data-i18n="faq.7.a">Si cancelas con 10 días o más de anticipación, te devolvemos el 100% de lo pagado; con menos de 10 días, el 50%. Si tu crucero no llega a Puerto Plata, te devolvemos el 90%.</p>
+                  <p class="faq__answer" data-i18n="faq.7.a">Si cancelas con 7 días o más de anticipación, te devolvemos el 100% de lo pagado; de 3 a 6 días antes, el 50%; con menos de 72 horas, no hay reembolso. Si la naviera cancela la escala en Puerto Plata, te devolvemos el 100%. La cancelación se pide por escrito, por WhatsApp o por correo.</p>
                 </div>
               </div>
             </div>
