@@ -599,6 +599,12 @@ window.SITE_TRANSLATIONS = {
     'footer.pay': 'We accept',
     'footer.place': 'Puerto Plata, Dominican Republic',
     'footer.privacy': 'Privacy',
-    'footer.terms': 'Booking terms'
+    'footer.terms': 'Booking terms',
+    'footer.cookies': 'Cookie settings',
+    'consent.label': 'Cookies',
+    'consent.text': 'May we count your visit with Google Analytics? It uses cookies and shows us which pages are useful.',
+    'consent.more': 'What it collects',
+    'consent.yes': 'Accept',
+    'consent.no': 'No, thanks'
   }
 };

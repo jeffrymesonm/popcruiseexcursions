@@ -857,7 +857,18 @@
       }
       lastEmailSent = booking;
       renderEmailSent(fields.email);
+      announce('email');
     });
+  }
+
+  /**
+   * Announces that a booking left the form, for the visit statistics (analytics.js): the channel and nothing else,
+   * never a word of the booking.
+   * @param {'whatsapp'|'email'|'paypal'} channel - How it was sent, or paid.
+   * @returns {void}
+   */
+  function announce(channel) {
+    window.dispatchEvent(new CustomEvent('booking:sent', { detail: { channel: channel } }));
   }
 
   /**
@@ -882,6 +893,7 @@
     window.SiteWhatsApp.open(buildMessage());
     // Once paid, "no status" shows the payment status, which keeps the booking code in view.
     renderStatus(paidResult ? null : 'booking.sent', 'success');
+    announce('whatsapp');
   }
 
   // Submit (the WhatsApp button, or Enter in a field) → WhatsApp; the email button, or Enter in its field → email.
@@ -1022,6 +1034,7 @@
     renderPayPal();
     renderStatus(null);
     if (options && options.quiet) return;
+    announce('paypal');
     statusElement.tabIndex = -1;
     statusElement.focus();
   }

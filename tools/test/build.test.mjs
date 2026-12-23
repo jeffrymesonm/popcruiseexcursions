@@ -1237,8 +1237,8 @@ test('the privacy policy says a booking by email goes through Formspree with the
   assert.match(paragraph(en, 'privacy.data.text'), /your email address/);
   for (const html of [es, en]) assert.match(paragraph(html, 'privacy.channels.text'), /Formspree/);
   assert.ok(!es.includes('se abre tu aplicación de correo') && !en.includes('opens your email app'), 'no email app any more');
-  assert.equal(paragraph(es, 'privacy.updated'), 'Última actualización: 19 de diciembre de 2026.');
-  assert.equal(paragraph(en, 'privacy.updated'), 'Last updated: December 19, 2026.');
+  assert.equal(paragraph(es, 'privacy.updated'), 'Última actualización: 23 de diciembre de 2026.');
+  assert.equal(paragraph(en, 'privacy.updated'), 'Last updated: December 23, 2026.');
 });
 
 test('every combo card prices its base tour, then "+" the second one per person', () => {

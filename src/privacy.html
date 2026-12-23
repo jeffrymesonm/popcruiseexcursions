@@ -5,13 +5,14 @@
   "node tools/build.mjs".
   Spanish copy lives here; English in src/i18n/legal.js (privacy.* and legal.* keys). Confirmed facts only:
   what the booking form asks for, WhatsApp, email (the form sends it through Formspree), PayPal / Zelle / Cash App, the language choice kept in
-  localStorage ("site-lang"), GitHub Pages hosting, fonts, images and videos served from the site itself, and
+  localStorage ("site-lang"), the visit statistics (assets/js/analytics.js: Google Analytics, only after a yes; the
+  answer in localStorage, "site-statistics"), GitHub Pages hosting, fonts, images and videos served from the site itself, and
   the PayPal checkout (PayPal's script and its cookies, the paid booking emailed through Formspree, the payment
   status in sessionStorage: "pce-paid", "pce-unsent-email"). No
   legal name, RNC or address until the client confirms them (README, "Pendiente de confirmar con el cliente").
-  Keep it true: if the site ever loads something from another server or stores something new in the browser
-  (analytics, a map, a payment script), update "Lo que guarda tu navegador" and the date at the end, in both
-  languages.
+  Keep it true: if the site ever loads something else from another server or stores something new in the browser
+  (a map, a payment script, more statistics), update "Lo que guarda tu navegador" or "Estadísticas de visitas" and
+  the date at the end, in both languages.
 -->
 <html lang="es">
 <head>
@@ -77,7 +78,12 @@
           <p data-i18n="privacy.payments.paypal">Si pagas con PayPal desde el formulario de reserva, el pago lo procesa PayPal: al llegar al formulario se carga el script de PayPal, que puede usar sus propias cookies para prevenir fraudes. Al completar el pago, tu reserva, el importe, el código de reserva, el número de la transacción y el nombre y el correo de tu cuenta PayPal nos llegan por correo a través de Formspree (Estados Unidos). Mientras la pestaña siga abierta, tu navegador guarda el estado del pago (almacenamiento de sesión), para no pedirte el pago otra vez si recargas la página y para reenviarnos el aviso si no llegó a salir.</p>
 
           <h2 data-i18n="privacy.browser.title">Lo que guarda tu navegador</h2>
-          <p data-i18n="privacy.browser.text">El sitio no usa cookies propias, ni herramientas de análisis, ni publicidad. Si eliges un idioma, tu navegador lo recuerda (almacenamiento local) para mostrarte el sitio en ese idioma la próxima vez; puedes borrarlo desde la configuración de tu navegador. Las fuentes, imágenes y vídeos se sirven desde nuestro propio sitio.</p>
+          <p data-i18n="privacy.browser.text">El sitio no muestra publicidad, y las únicas cookies propias son las de las estadísticas de visitas, si las aceptas. Si eliges un idioma o respondes al aviso de estadísticas, tu navegador lo recuerda (almacenamiento local) para la próxima vez; puedes borrarlo desde la configuración de tu navegador. Las fuentes, imágenes y vídeos se sirven desde nuestro propio sitio.</p>
+
+          <h2 id="visit-statistics" data-i18n="privacy.statistics.title">Estadísticas de visitas</h2>
+          <p data-i18n="privacy.statistics.text">Para saber cuántas personas visitan el sitio y qué excursiones les interesan usamos Google Analytics, un servicio de Google, solo si lo aceptas en el aviso. Hasta entonces, tu navegador no pide nada a Google Analytics. Si dices que no, el sitio funciona igual.</p>
+          <p data-i18n="privacy.statistics.data">Si aceptas, tu navegador guarda dos cookies, _ga y _ga_XHK7MBLPXJ, hasta dos años; llevan un número al azar que distingue un navegador de otro, no tu nombre. Google recibe las páginas que abres, hasta dónde lees, los enlaces a otras webs que sigues, la web de la que vienes, tu ubicación aproximada (como la ciudad) y el tipo de dispositivo y de navegador. También contamos que alguien ha reservado, y si fue por WhatsApp, por correo o con PayPal, pero no enviamos a Google lo que escribes en el formulario: ni tu nombre, ni tu correo, ni los datos de tu excursión. Hemos desactivado el uso de estas estadísticas para publicidad.</p>
+          <p data-i18n="privacy.statistics.change">Puedes cambiar tu respuesta cuando quieras con “Opciones de cookies”, al pie de cada página. Si la cambias a no, las estadísticas se detienen y borramos esas dos cookies.</p>
 
           <h2 data-i18n="privacy.hosting.title">Alojamiento del sitio</h2>
           <p data-i18n="privacy.hosting.text">El sitio está alojado en GitHub Pages (GitHub, Inc., Estados Unidos). Como cualquier servidor web, GitHub registra datos técnicos de cada visita, como la dirección IP, para mantener el servicio seguro.</p>
@@ -88,7 +94,7 @@
           <h2 data-i18n="privacy.rights.title">Tus derechos</h2>
           <p data-i18n="privacy.rights.text">Puedes pedirnos ver, corregir o borrar tus datos escribiéndonos por WhatsApp o por correo. Te responderemos lo antes posible, conforme a la ley aplicable (en la República Dominicana, la Ley 172-13 de protección de datos personales; si visitas desde la Unión Europea, el Reglamento General de Protección de Datos).</p>
 
-          <p class="legal__updated" data-i18n="privacy.updated">Última actualización: 19 de diciembre de 2026.</p>
+          <p class="legal__updated" data-i18n="privacy.updated">Última actualización: 23 de diciembre de 2026.</p>
         </div>
       </div>
     </div>
@@ -104,5 +110,6 @@
   <script src="assets/js/menu.js" defer></script>
   <script src="assets/js/whatsapp.js" defer></script>
   <script src="assets/js/footer-year.js" defer></script>
+  <script src="assets/js/analytics.js" defer></script>
 </body>
 </html>

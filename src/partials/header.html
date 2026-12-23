@@ -1,5 +1,15 @@
   <a class="skip-link" href="#main" data-menu-inert data-i18n="nav.skip">Saltar al contenido</a>
 
+  <!-- The question about visit statistics (analytics.js shows it and does what it says). It comes early in the page so
+       the keyboard reaches it first; the two answers look the same on purpose. -->
+  <section class="consent" aria-label="Cookies" data-i18n-aria-label="consent.label" data-consent data-id="{{analytics-id}}" data-host="{{site-host}}" data-menu-inert hidden>
+    <p class="consent__text"><span data-i18n="consent.text">¿Podemos contar tu visita con Google Analytics? Usa cookies y nos muestra qué páginas son útiles.</span> <a href="{{page-url:privacy}}#visit-statistics" hreflang="{{page-lang:privacy}}" data-i18n="consent.more">Qué datos recoge</a></p>
+    <div class="consent__answers">
+      <button class="btn consent__answer" type="button" data-consent-answer="yes" data-i18n="consent.yes">Acepto</button>
+      <button class="btn consent__answer" type="button" data-consent-answer="no" data-i18n="consent.no">No, gracias</button>
+    </div>
+  </section>
+
   <!-- ============ Navigation ============ -->
   <header class="nav" data-nav>
     <div class="nav__inner container">

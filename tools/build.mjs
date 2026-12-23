@@ -315,6 +315,9 @@ function markerResolver({ page, lang, urlPath, seoHead, readPartial, hasBooking 
     if (name === 'root' && arg === null) return rootPrefix(urlPath);
     // {{book-url}}: the booking form of this page when it has one (home, catamaran page), else the home page's.
     if (name === 'book-url' && arg === null) return hasBooking ? '#booking' : `${relativeUrl(urlPath, homePath(lang))}#booking`;
+    // {{analytics-id}} / {{site-host}}: what analytics.js measures with, and the only domain it measures on.
+    if (name === 'analytics-id' && arg === null) return config.SITE.analyticsId;
+    if (name === 'site-host' && arg === null) return new URL(config.SITE.origin).hostname;
     if (name === 'current' && arg) return arg === lang ? ' aria-current="page"' : '';
     if (name === 'seo-head' && arg === null) return seoHead;
     if (name === 'root-redirect' && arg === null) return urlPath === '/' ? readPartial('root-redirect.html') : '';

@@ -18,7 +18,7 @@
   </script>
 
   <link rel="preload" href="../assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../assets/css/styles.css?v=7341a71f">
+  <link rel="stylesheet" href="../assets/css/styles.css?v=fbad1c4a">
   <title data-i18n="privacy.meta.title">Privacy policy | Puerto Plata Cruise Excursions</title>
   <meta name="description" content="What the Puerto Plata Cruise Excursions booking form asks for, where it goes, and how to ask us to delete it." data-i18n-content="privacy.meta.description">
   <meta property="og:type" content="website">
@@ -93,6 +93,14 @@
   </svg>
 
   <a class="skip-link" href="#main" data-menu-inert data-i18n="nav.skip">Skip to content</a>
+
+  <section class="consent" aria-label="Cookies" data-i18n-aria-label="consent.label" data-consent data-id="G-XHK7MBLPXJ" data-host="popcruiseexcursions.com" data-menu-inert hidden>
+    <p class="consent__text"><span data-i18n="consent.text">May we count your visit with Google Analytics? It uses cookies and shows us which pages are useful.</span> <a href="./#visit-statistics" hreflang="en" data-i18n="consent.more">What it collects</a></p>
+    <div class="consent__answers">
+      <button class="btn consent__answer" type="button" data-consent-answer="yes" data-i18n="consent.yes">Accept</button>
+      <button class="btn consent__answer" type="button" data-consent-answer="no" data-i18n="consent.no">No, thanks</button>
+    </div>
+  </section>
 
   <header class="nav" data-nav>
     <div class="nav__inner container">
@@ -173,7 +181,12 @@
           <p data-i18n="privacy.payments.paypal">If you pay with PayPal from the booking form, PayPal processes the payment: when you reach the form, PayPal’s script loads, and it may use its own cookies to prevent fraud. Once you pay, your booking, the amount, the booking code, the transaction number and the name and email of your PayPal account reach us by email through Formspree (United States). While the tab stays open, your browser keeps the payment status (session storage), so reloading the page doesn’t ask you to pay again and the notice still reaches us if it failed to go out.</p>
 
           <h2 data-i18n="privacy.browser.title">What your browser keeps</h2>
-          <p data-i18n="privacy.browser.text">The site sets no cookies of its own, and uses no analytics and no advertising. If you choose a language, your browser remembers it (local storage) to show you the site in that language next time; you can clear it in your browser settings. Fonts, images and videos are served from our own site.</p>
+          <p data-i18n="privacy.browser.text">The site shows no advertising, and the only cookies of its own are those of the visit statistics, if you accept them. If you choose a language or answer the notice about statistics, your browser remembers it (local storage) for next time; you can clear it in your browser settings. Fonts, images and videos are served from our own site.</p>
+
+          <h2 id="visit-statistics" data-i18n="privacy.statistics.title">Visit statistics</h2>
+          <p data-i18n="privacy.statistics.text">To know how many people visit the site and which tours interest them, we use Google Analytics, a service from Google, only if you accept it in the notice. Until then, your browser requests nothing from Google Analytics. If you say no, the site works just the same.</p>
+          <p data-i18n="privacy.statistics.data">If you accept, your browser keeps two cookies, _ga and _ga_XHK7MBLPXJ, for up to two years; they hold a random number that tells one browser from another, not your name. Google receives the pages you open, how far you read, the links you follow to other websites, the website you came from, your approximate location (such as the city) and the kind of device and browser. We also count that someone has booked, and whether it was on WhatsApp, by email or with PayPal, but we do not send Google what you write in the form: not your name, your email or the details of your tour. We have turned off the use of these statistics for advertising.</p>
+          <p data-i18n="privacy.statistics.change">You can change your answer at any time with “Cookie settings”, at the foot of every page. If you change it to no, the statistics stop and we delete those two cookies.</p>
 
           <h2 data-i18n="privacy.hosting.title">Where the site is hosted</h2>
           <p data-i18n="privacy.hosting.text">The site is hosted on GitHub Pages (GitHub, Inc., United States). Like any web server, GitHub logs technical data about each visit, such as the IP address, to keep the service secure.</p>
@@ -184,7 +197,7 @@
           <h2 data-i18n="privacy.rights.title">Your rights</h2>
           <p data-i18n="privacy.rights.text">You can ask us to see, correct or delete your data by messaging us on WhatsApp or by email. We will answer as soon as possible, under the applicable law (in the Dominican Republic, Law 172-13 on personal data protection; if you visit from the European Union, the General Data Protection Regulation).</p>
 
-          <p class="legal__updated" data-i18n="privacy.updated">Last updated: December 19, 2026.</p>
+          <p class="legal__updated" data-i18n="privacy.updated">Last updated: December 23, 2026.</p>
         </div>
       </div>
     </div>
@@ -244,6 +257,7 @@
         <p>© <span data-year>2026</span> Puerto Plata Cruise Excursions · popcruiseexcursions.com</p>
         <a class="footer__link" href="./" hreflang="en" data-i18n="footer.privacy">Privacy</a>
         <a class="footer__link" href="../booking-terms/" hreflang="en" data-i18n="footer.terms">Booking terms</a>
+        <span class="footer__link" hidden><button type="button" data-consent-open data-i18n="footer.cookies">Cookie settings</button></span>
         <a class="footer__link" href="../#booking" data-i18n="nav.book">Book now</a>
       </div>
     </div>
@@ -253,11 +267,12 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="../assets/js/translations.js?v=972c3c86" defer></script>
+  <script src="../assets/js/translations.js?v=b980954b" defer></script>
   <script src="../assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="../assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="../assets/js/menu.js?v=a3e6bf1c" defer></script>
-  <script src="../assets/js/whatsapp.js?v=660d3e5a" defer></script>
+  <script src="../assets/js/whatsapp.js?v=07f4d6ff" defer></script>
   <script src="../assets/js/footer-year.js?v=d34a11d1" defer></script>
+  <script src="../assets/js/analytics.js?v=138d0f9f" defer></script>
 </body>
 </html>

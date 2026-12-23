@@ -633,7 +633,7 @@ test('the privacy policy tells what paying with PayPal shares and keeps (English
   assert.deepEqual(site.errors, []);
   // PayPal's own script and cookies, the paid booking emailed through Formspree, the payment status in the tab.
   const expected = {
-    'privacy/index.html': ['PayPal’s script loads', 'its own cookies', 'through Formspree', 'session storage', 'no cookies of its own'],
+    'privacy/index.html': ['PayPal’s script loads', 'its own cookies', 'through Formspree', 'session storage', 'the only cookies of its own'],
     'es/privacidad/index.html': ['el script de PayPal', 'sus propias cookies', 'a través de Formspree', 'almacenamiento de sesión', 'cookies propias']
   };
   for (const [file, phrases] of Object.entries(expected)) {

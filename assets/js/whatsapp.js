@@ -38,7 +38,8 @@
   /**
    * Opens the chat in a new tab (the WhatsApp app on phones).
    * A temporary link is clicked instead of window.open so it runs inside the visitor's click
-   * and popup blockers let it through.
+   * and popup blockers let it through. The link is never added to the page: its address carries the
+   * booking, name included, and Google Analytics (analytics.js) records every click it sees in the page.
    * @param {string} message - Text to prefill in the chat.
    * @returns {void}
    */
@@ -47,9 +48,7 @@
     link.href = url(message);
     link.target = '_blank';
     link.rel = 'noopener';
-    document.body.appendChild(link);
     link.click();
-    link.remove();
   }
 
   /**

@@ -18,7 +18,7 @@
   </script>
 
   <link rel="preload" href="../../assets/fonts/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../../assets/css/styles.css?v=7341a71f">
+  <link rel="stylesheet" href="../../assets/css/styles.css?v=fbad1c4a">
   <title data-i18n="privacy.meta.title">Política de privacidad | Puerto Plata Cruise Excursions</title>
   <meta name="description" content="Qué datos pide el formulario de reserva de Puerto Plata Cruise Excursions, a dónde van y cómo pedir que los borremos." data-i18n-content="privacy.meta.description">
   <meta property="og:type" content="website">
@@ -93,6 +93,14 @@
   </svg>
 
   <a class="skip-link" href="#main" data-menu-inert data-i18n="nav.skip">Saltar al contenido</a>
+
+  <section class="consent" aria-label="Cookies" data-i18n-aria-label="consent.label" data-consent data-id="G-XHK7MBLPXJ" data-host="popcruiseexcursions.com" data-menu-inert hidden>
+    <p class="consent__text"><span data-i18n="consent.text">¿Podemos contar tu visita con Google Analytics? Usa cookies y nos muestra qué páginas son útiles.</span> <a href="./#visit-statistics" hreflang="es" data-i18n="consent.more">Qué datos recoge</a></p>
+    <div class="consent__answers">
+      <button class="btn consent__answer" type="button" data-consent-answer="yes" data-i18n="consent.yes">Acepto</button>
+      <button class="btn consent__answer" type="button" data-consent-answer="no" data-i18n="consent.no">No, gracias</button>
+    </div>
+  </section>
 
   <header class="nav" data-nav>
     <div class="nav__inner container">
@@ -173,7 +181,12 @@
           <p data-i18n="privacy.payments.paypal">Si pagas con PayPal desde el formulario de reserva, el pago lo procesa PayPal: al llegar al formulario se carga el script de PayPal, que puede usar sus propias cookies para prevenir fraudes. Al completar el pago, tu reserva, el importe, el código de reserva, el número de la transacción y el nombre y el correo de tu cuenta PayPal nos llegan por correo a través de Formspree (Estados Unidos). Mientras la pestaña siga abierta, tu navegador guarda el estado del pago (almacenamiento de sesión), para no pedirte el pago otra vez si recargas la página y para reenviarnos el aviso si no llegó a salir.</p>
 
           <h2 data-i18n="privacy.browser.title">Lo que guarda tu navegador</h2>
-          <p data-i18n="privacy.browser.text">El sitio no usa cookies propias, ni herramientas de análisis, ni publicidad. Si eliges un idioma, tu navegador lo recuerda (almacenamiento local) para mostrarte el sitio en ese idioma la próxima vez; puedes borrarlo desde la configuración de tu navegador. Las fuentes, imágenes y vídeos se sirven desde nuestro propio sitio.</p>
+          <p data-i18n="privacy.browser.text">El sitio no muestra publicidad, y las únicas cookies propias son las de las estadísticas de visitas, si las aceptas. Si eliges un idioma o respondes al aviso de estadísticas, tu navegador lo recuerda (almacenamiento local) para la próxima vez; puedes borrarlo desde la configuración de tu navegador. Las fuentes, imágenes y vídeos se sirven desde nuestro propio sitio.</p>
+
+          <h2 id="visit-statistics" data-i18n="privacy.statistics.title">Estadísticas de visitas</h2>
+          <p data-i18n="privacy.statistics.text">Para saber cuántas personas visitan el sitio y qué excursiones les interesan usamos Google Analytics, un servicio de Google, solo si lo aceptas en el aviso. Hasta entonces, tu navegador no pide nada a Google Analytics. Si dices que no, el sitio funciona igual.</p>
+          <p data-i18n="privacy.statistics.data">Si aceptas, tu navegador guarda dos cookies, _ga y _ga_XHK7MBLPXJ, hasta dos años; llevan un número al azar que distingue un navegador de otro, no tu nombre. Google recibe las páginas que abres, hasta dónde lees, los enlaces a otras webs que sigues, la web de la que vienes, tu ubicación aproximada (como la ciudad) y el tipo de dispositivo y de navegador. También contamos que alguien ha reservado, y si fue por WhatsApp, por correo o con PayPal, pero no enviamos a Google lo que escribes en el formulario: ni tu nombre, ni tu correo, ni los datos de tu excursión. Hemos desactivado el uso de estas estadísticas para publicidad.</p>
+          <p data-i18n="privacy.statistics.change">Puedes cambiar tu respuesta cuando quieras con “Opciones de cookies”, al pie de cada página. Si la cambias a no, las estadísticas se detienen y borramos esas dos cookies.</p>
 
           <h2 data-i18n="privacy.hosting.title">Alojamiento del sitio</h2>
           <p data-i18n="privacy.hosting.text">El sitio está alojado en GitHub Pages (GitHub, Inc., Estados Unidos). Como cualquier servidor web, GitHub registra datos técnicos de cada visita, como la dirección IP, para mantener el servicio seguro.</p>
@@ -184,7 +197,7 @@
           <h2 data-i18n="privacy.rights.title">Tus derechos</h2>
           <p data-i18n="privacy.rights.text">Puedes pedirnos ver, corregir o borrar tus datos escribiéndonos por WhatsApp o por correo. Te responderemos lo antes posible, conforme a la ley aplicable (en la República Dominicana, la Ley 172-13 de protección de datos personales; si visitas desde la Unión Europea, el Reglamento General de Protección de Datos).</p>
 
-          <p class="legal__updated" data-i18n="privacy.updated">Última actualización: 19 de diciembre de 2026.</p>
+          <p class="legal__updated" data-i18n="privacy.updated">Última actualización: 23 de diciembre de 2026.</p>
         </div>
       </div>
     </div>
@@ -244,6 +257,7 @@
         <p>© <span data-year>2026</span> Puerto Plata Cruise Excursions · popcruiseexcursions.com</p>
         <a class="footer__link" href="./" hreflang="es" data-i18n="footer.privacy">Privacidad</a>
         <a class="footer__link" href="../terminos-de-reserva/" hreflang="es" data-i18n="footer.terms">Términos de reserva</a>
+        <span class="footer__link" hidden><button type="button" data-consent-open data-i18n="footer.cookies">Opciones de cookies</button></span>
         <a class="footer__link" href="../#booking" data-i18n="nav.book">Reservar</a>
       </div>
     </div>
@@ -253,11 +267,12 @@
     <svg aria-hidden="true"><use href="#icon-whatsapp"/></svg>
   </a>
 
-  <script src="../../assets/js/translations.js?v=972c3c86" defer></script>
+  <script src="../../assets/js/translations.js?v=b980954b" defer></script>
   <script src="../../assets/js/i18n.js?v=470a43c2" defer></script>
   <script src="../../assets/js/hero-intro.js?v=e116a445" defer></script>
   <script src="../../assets/js/menu.js?v=a3e6bf1c" defer></script>
-  <script src="../../assets/js/whatsapp.js?v=660d3e5a" defer></script>
+  <script src="../../assets/js/whatsapp.js?v=07f4d6ff" defer></script>
   <script src="../../assets/js/footer-year.js?v=d34a11d1" defer></script>
+  <script src="../../assets/js/analytics.js?v=138d0f9f" defer></script>
 </body>
 </html>

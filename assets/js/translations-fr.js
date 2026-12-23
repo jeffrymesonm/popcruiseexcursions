@@ -467,5 +467,11 @@ window.SITE_TRANSLATIONS.fr = {
   'footer.place': 'Puerto Plata, République dominicaine',
   // The legal pages exist in English and Spanish only: these links open the English ones.
   'footer.privacy': 'Confidentialité',
-  'footer.terms': 'Conditions de réservation'
+  'footer.terms': 'Conditions de réservation',
+  'footer.cookies': 'Paramètres des cookies',
+  'consent.label': 'Cookies',
+  'consent.text': 'Pouvons-nous compter votre visite avec Google Analytics ? Il utilise des cookies et nous montre quelles pages sont utiles.',
+  'consent.more': 'Ce qu’il collecte',
+  'consent.yes': 'J’accepte',
+  'consent.no': 'Non, merci'
 };
